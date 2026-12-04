@@ -2,7 +2,7 @@
 .client-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .client-mark { display: grid; flex: none; place-items: center; width: 40px; height: 40px; font-size: 20px; }
 .client-title p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-.urgent { color: var(--warning); font-weight: 650; }
+.urgent { color: var(--warning); font-weight: 600; }
 .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .sticky-toolbar { position: sticky; top: var(--topbar-height, 56px); z-index: 5; display: block; margin-bottom: var(--section-gap); }
 .status-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: var(--section-gap); padding: 8px var(--panel-padding); font-size: 13px; }
@@ -23,7 +23,7 @@ form > .ui-banner { margin-bottom: var(--section-gap); }
 .charges { display: grid; gap: 6px; margin: 0; font-size: 13px; }
 .charges div { display: flex; justify-content: space-between; gap: 10px; }
 .charges dt { color: var(--muted); }
-.charges dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; text-align: end; }
+.charges dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
 .charges .total { padding-top: 6px; border-top: 1px solid var(--border); }
 .charges .total dd { color: var(--accent-hover); font-size: 16px; }
 .seat-meter { display: grid; gap: 5px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px; }
@@ -40,7 +40,7 @@ small.over { font-size: 12px; line-height: 1.35; }
 .module-row:hover { background: var(--canvas); }
 .module-row.off { cursor: default; opacity: .72; }
 .module-copy { display: grid; flex: 1; gap: 1px; min-width: 0; }
-.module-copy strong { font-size: 13px; font-weight: 650; }
+.module-copy strong { font-size: 13px; font-weight: 600; }
 .module-copy small { color: var(--muted); font-size: 12px; }
 .module-tags { flex: none; }
 .short { width: 140px; }
@@ -49,10 +49,10 @@ td app-select-field { min-width: 170px; }
 .row-actions { width: 44px; text-align: end; }
 .empty-note { margin: 0; padding: 12px var(--panel-padding); border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
 .add-row { display: grid; gap: 8px; padding: 12px var(--panel-padding) 14px; border-top: 1px solid var(--border); background: var(--canvas); }
-.add-row h3 { margin: 0; font-size: 13px; font-weight: 680; }
+.add-row h3 { margin: 0; font-size: 13px; font-weight: 600; }
 .add-action { display: flex; align-items: flex-end; }
 .role-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; margin: 4px 0 0; font-size: 12px; }
-.role-notes dt { font-weight: 650; }
+.role-notes dt { font-weight: 600; }
 .role-notes dd { margin: 0; color: var(--muted); }
 .read-value { display: flex; align-items: center; min-height: var(--field-height); font-size: 13px; font-weight: 600; }
 .pad { padding-top: 10px; }

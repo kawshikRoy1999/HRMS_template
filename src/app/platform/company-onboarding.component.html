@@ -17,14 +17,17 @@
   <form class="wizard" #onboardForm ngNoForm novalidate (submit)="save($event, onboardForm)">
     <nav appPanel class="stepper" aria-label="Onboarding steps">
       <ol>
-        @for (item of steps; track item.id; let i = $index) {
+        @for (item of steps(); track item.id; let i = $index) {
           @let state = stepState()[i];
+          @if (i === 0 || steps()[i - 1].group !== item.group) { <li class="step-group" aria-hidden="true">{{ item.group }}</li> }
           <li>
             <button type="button" class="step-link" [class.current]="i === stepIndex()" [class.done]="i < stepIndex() || (i <= reached() && i !== stepIndex() && !state.missing)"
               [disabled]="i > reached()" [attr.aria-current]="i === stepIndex() ? 'step' : null" (click)="goTo(i)">
-              <span class="step-marker" aria-hidden="true">@if (i !== stepIndex() && i <= reached() && !state.missing && i < steps.length - 1) { <app-icon name="check" /> } @else { {{ i + 1 }} }</span>
+              <span class="step-marker" aria-hidden="true">@if (i !== stepIndex() && i <= reached() && !state.missing && i < steps().length - 1) { <app-icon name="check" /> } @else { {{ i + 1 }} }</span>
               <span class="step-text"><strong>{{ item.title }}</strong><small>
                 @if (state.total) { {{ state.missing && i <= reached() ? state.missing + ' required left' : state.filled + ' of ' + state.total + ' filled' }} }
+                @else if (item.id === 'plan') { {{ chosenPlan().name }} · {{ plan().seats }} seats }
+                @else if (item.id === 'setup') { {{ chosenTemplates().length }} templates{{ imported().rows.length ? ' · ' + imported().rows.length + ' employees' : '' }} }
                 @else if (item.id === 'admin') { {{ admins().length ? admins().length + ' with access' : invite().name ? 'Invite ready' : 'Optional' }} }
                 @else { {{ item.detail }} }
               </small></span>
@@ -48,11 +51,11 @@
       <header class="step-header">
         <span class="ui-tone step-icon" aria-hidden="true"><app-icon [name]="$any(step().icon)" /></span>
         <div>
-          <p class="step-count">Step {{ stepIndex() + 1 }} of {{ steps.length }}</p>
+          <p class="step-count">Step {{ stepIndex() + 1 }} of {{ steps().length }}</p>
           <h2 id="step-title" tabindex="-1">{{ step().title }}</h2>
           <p class="note">{{ step().detail }}.@if (step().keys.length) { Fields marked <span class="ui-required">*</span> are required. }</p>
         </div>
-        <div class="step-progress" aria-hidden="true"><span [style.width.%]="(stepIndex() + 1) / steps.length * 100"></span></div>
+        <div class="step-progress" aria-hidden="true"><span [style.width.%]="(stepIndex() + 1) / steps().length * 100"></span></div>
       </header>
 
       <div class="step-body">
@@ -76,9 +79,72 @@
                 <app-select-field><select appControl id="invite-role" [ngModel]="invite().role" (ngModelChange)="patchInvite({ role: $event })">@for (item of roles; track item.role) { <option [value]="item.role">{{ item.role }}</option> }</select></app-select-field></div>
             </div>
           }
+          @case ('plan') {
+            <fieldset class="plan-cards"><legend class="sr-only">Plan</legend>
+              @for (item of plans; track item.id) {
+                <label class="plan-card" [class.selected]="plan().planId === item.id">
+                  <input type="radio" name="plan" [value]="item.id" [checked]="plan().planId === item.id" (change)="patchPlan({ planId: item.id })">
+                  <strong>{{ item.name }}</strong>
+                  <span class="plan-price">{{ rupees.format(item.pricePerSeat) }}<small> / employee / month</small></span>
+                  <small>{{ item.summary }}</small>
+                  <small class="sub">Min {{ item.minimumSeats }} seats · up to {{ item.maximumCompanies }} {{ item.maximumCompanies === 1 ? 'company' : 'companies' }}</small>
+                </label>
+              }
+            </fieldset>
+            <div class="ui-form-grid step-grid">
+              <div class="ui-field"><label for="plan-cycle">Billing cycle</label>
+                <app-select-field><select appControl id="plan-cycle" [ngModel]="plan().billingCycle" (ngModelChange)="patchPlan({ billingCycle: $event })">@for (item of cycles; track item.cycle) { <option [value]="item.cycle">{{ item.cycle }}{{ item.discount ? ' (' + item.discount * 100 + '% off)' : '' }}</option> }</select></app-select-field></div>
+              <div class="ui-field"><label for="plan-seats">Seats</label>
+                <input appControl id="plan-seats" type="number" [min]="chosenPlan().minimumSeats" max="100000" step="1" [ngModel]="plan().seats" (ngModelChange)="patchPlan({ seats: +$event })">
+                <small class="ui-field-hint">At least {{ chosenPlan().minimumSeats }} on {{ chosenPlan().name }}.</small></div>
+              <div class="ui-field"><label for="plan-start">Start as</label>
+                <app-select-field><select appControl id="plan-start" [ngModel]="plan().start === 'active' ? 'active' : 'trial-' + plan().trialDays" (ngModelChange)="$event === 'active' ? patchPlan({ start: 'active' }) : patchPlan({ start: 'trial', trialDays: $event === 'trial-14' ? 14 : 30 })">
+                  <option value="trial-14">14-day trial</option><option value="trial-30">30-day trial</option><option value="active">Active (billing starts today)</option></select></app-select-field></div>
+            </div>
+            <fieldset class="module-switches"><legend>Modules</legend>
+              @for (module of selectableModules; track module.key) {
+                <label class="switch-row"><input type="checkbox" role="switch" [checked]="plan().modules.includes(module.key)" [disabled]="!!module.locked" (change)="toggleModule(module.key, $any($event.target).checked)">
+                  <span>{{ module.label }}@if (module.locked) { <small class="sub">Always on</small> }</span></label>
+              }
+            </fieldset>
+            <div class="estimate" role="status">
+              <span><small>Per {{ plan().billingCycle === 'Monthly' ? 'month' : plan().billingCycle === 'Quarterly' ? 'quarter' : 'year' }}</small><strong>{{ rupees.format(estimate().invoice) }}</strong></span>
+              <span><small>Monthly equivalent</small><strong>{{ rupees.format(estimate().monthly) }}</strong></span>
+              <span class="note">{{ plan().seats }} seats × {{ rupees.format(estimate().perSeat) }}@if (plan().start === 'trial') { · first invoice after the {{ plan().trialDays }}-day trial }</span>
+            </div>
+          }
+          @case ('setup') {
+            <fieldset class="module-switches"><legend>Starter templates</legend>
+              @for (item of templates; track item.key) {
+                <label class="switch-row"><input type="checkbox" [checked]="chosenTemplates().includes(item.key)" (change)="toggleTemplate(item.key, $any($event.target).checked)">
+                  <span><strong>{{ item.title }}</strong><small class="sub">{{ item.detail }}</small></span></label>
+              }
+            </fieldset>
+            <section class="import" aria-labelledby="import-title">
+              <h3 id="import-title">Import employees <span class="ui-optional">Optional</span></h3>
+              <p class="note">Upload a CSV with the columns <code>{{ importColumns }}</code>. It is checked in your browser; only valid rows are added when you activate.</p>
+              <div class="import-actions">
+                <label appButton="secondary" for="import-file"><app-icon name="upload" /> Choose CSV</label>
+                <input id="import-file" class="sr-only" type="file" accept=".csv,text/csv" (change)="readCsv($any($event.target))">
+                <a appButton="quiet" [href]="templateHref" download="employee-import-template.csv"><app-icon name="download" /> Download template</a>
+                @if (csvName()) { <span class="sub">{{ csvName() }}</span><button type="button" appButton="quiet" (click)="clearCsv()"><app-icon name="trash" /> Remove</button> }
+              </div>
+              @if (csv()) {
+                @let result = imported();
+                @if (result.missingColumns.length) {
+                  <p class="ui-banner" data-tone="danger" role="alert"><app-icon name="triangle-alert" /> Missing columns: {{ result.missingColumns.join(', ') }}.</p>
+                } @else {
+                  <p class="import-counts"><app-status tone="success">{{ result.rows.length }} valid</app-status> <app-status [tone]="result.problems.length ? 'danger' : 'neutral'">{{ result.problems.length }} invalid</app-status></p>
+                  @if (result.problems.length) {
+                    <ul class="import-problems">@for (problem of result.problems.slice(0, 8); track problem.line) { <li>Line {{ problem.line }}: {{ problem.message }}</li> }
+                      @if (result.problems.length > 8) { <li>…and {{ result.problems.length - 8 }} more</li> }</ul>
+                  }
+                }
+              }
+            </section>
+          }
           @case ('review') {
             <div class="review">
-              @if (isNew()) { <p class="note">The workspace starts on the 30-day Starter trial.</p> }
               @for (group of summary(); track group.step.id; let i = $index) {
                 <section class="review-group">
                   <header><h3>{{ group.step.title }}</h3><button type="button" appButton="quiet" (click)="goTo(i)">Edit</button></header>
@@ -87,12 +153,32 @@
                   } @else { <p class="note">Nothing entered.</p> }
                 </section>
               }
+              @if (isNew()) {
+                <section class="review-group">
+                  <header><h3>Plan & modules</h3><button type="button" appButton="quiet" (click)="goTo(5)">Edit</button></header>
+                  <dl>
+                    <div><dt>Plan</dt><dd>{{ chosenPlan().name }} · {{ plan().billingCycle }} · {{ plan().seats }} seats</dd></div>
+                    <div><dt>Starts as</dt><dd>{{ plan().start === 'trial' ? plan().trialDays + '-day trial' : 'Active' }}</dd></div>
+                    <div><dt>Price</dt><dd>{{ rupees.format(estimate().invoice) }} per {{ plan().billingCycle === 'Monthly' ? 'month' : plan().billingCycle === 'Quarterly' ? 'quarter' : 'year' }} ({{ rupees.format(estimate().monthly) }} a month)</dd></div>
+                    <div><dt>Modules</dt><dd>@for (key of plan().modules; track key; let last = $last) { {{ moduleName(key) }}{{ last ? '' : ', ' }} }</dd></div>
+                  </dl>
+                </section>
+              }
               <section class="review-group">
-                <header><h3>Administrator</h3><button type="button" appButton="quiet" (click)="goTo(steps.length - 2)">Edit</button></header>
+                <header><h3>First admin</h3><button type="button" appButton="quiet" (click)="goTo(steps().length - (isNew() ? 3 : 2))">Edit</button></header>
                 @if (invite().name || invite().email) { <p>{{ invite().name }} · {{ invite().email }} · {{ invite().role }} <span class="note">(awaits activation after save)</span></p> }
                 @else if (admins().length) { <p>{{ admins().length }} administrator(s) already have access.</p> }
                 @else { <p class="note">No company administrator. You can invite one later.</p> }
               </section>
+              @if (isNew()) {
+                <section class="review-group">
+                  <header><h3>Setup & data</h3><button type="button" appButton="quiet" (click)="goTo(steps().length - 2)">Edit</button></header>
+                  <dl>
+                    <div><dt>Templates</dt><dd>@for (item of templates; track item.key) { @if (chosenTemplates().includes(item.key)) { {{ item.title }}<br> } }@if (!chosenTemplates().length) { None }</dd></div>
+                    <div><dt>Employees</dt><dd>{{ imported().rows.length ? imported().rows.length + ' to import' + (imported().problems.length ? ' (' + imported().problems.length + ' invalid rows skipped)' : '') : 'None' }}</dd></div>
+                  </dl>
+                </section>
+              }
             </div>
           }
           @default {
@@ -112,11 +198,12 @@
         @if (stepIndex() > 0) { <button type="button" appButton="secondary" (click)="goTo(stepIndex() - 1)"><app-icon name="arrow-left" /> Back</button> }
         @else { <a appButton="secondary" routerLink="/superadmin">Cancel</a> }
         <span class="spacer"></span>
-        @if (!isNew() && stepIndex() < steps.length - 1) { <button type="submit" appButton="secondary"><app-icon name="check" /> Save now</button> }
-        @if (stepIndex() < steps.length - 1) {
-          <button type="button" appButton="primary" (click)="next()">{{ step().id === 'admin' && !invite().name && !invite().email ? 'Skip' : 'Next' }}: {{ steps[stepIndex() + 1].title }} <app-icon name="chevron-right" /></button>
+        @if (isNew()) { <button type="button" appButton="secondary" (click)="saveDraft()"><app-icon name="file-text" /> Save as draft</button> }
+        @if (!isNew() && stepIndex() < steps().length - 1) { <button type="submit" appButton="secondary"><app-icon name="check" /> Save now</button> }
+        @if (stepIndex() < steps().length - 1) {
+          <button type="button" appButton="primary" (click)="next()">{{ (step().id === 'admin' && !invite().name && !invite().email) || (step().id === 'setup' && !csv() && !chosenTemplates().length) ? 'Skip' : 'Next' }}: {{ steps()[stepIndex() + 1].title }} <app-icon name="chevron-right" /></button>
         } @else {
-          <button type="submit" appButton="primary"><app-icon name="check-circle" /> {{ isNew() ? 'Onboard company' : 'Save company' }}</button>
+          <button type="submit" appButton="primary"><app-icon name="check-circle" /> {{ isNew() ? 'Activate company' : 'Save company' }}</button>
         }
       </footer>
     </section>

@@ -10,13 +10,15 @@ import { IconComponent } from '../shared/icon.component';
 import { SelectFieldComponent } from '../shared/ui/ui-fields';
 import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent } from '../shared/ui/ui-primitives';
 import { formatDate } from '../employees/master/employee-fields';
-import { AdminRole, adminRoles } from './platform-catalog';
+import { AdminRole, adminRoles, BillingCycle, billingCycles, invoiceAmount, ModuleKey, monthlyRevenue, planById, platformModules, platformPlans, rupees } from './platform-catalog';
+import { EmployeeStore } from '../employees/employee.store';
+import { importColumns, importTemplate, OnboardingDraftStore, OnboardingPlan, parseEmployeeCsv, saveCompanySetup, SetupTemplate, setupTemplates } from './onboarding-drafts';
 import { companyAdmins, companyCatalog, companyInfo, onboardingStatus } from './company-onboarding';
-import { ClientCompany, TenantStore, blankClient, initialsOf, today } from './tenant.store';
+import { ClientCompany, TenantStore, addDays, addMonths, blankClient, initialsOf, planModules, today } from './tenant.store';
 
 const CODE = /^[A-Z0-9][A-Z0-9-]{1,15}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-export interface OnboardingStep { id: string; title: string; detail: string; icon: string; keys: string[] }
+export interface OnboardingStep { id: string; title: string; detail: string; icon: string; keys: string[]; group: string; newOnly?: boolean }
 
 const identityKeys = ['CompanyCode', 'LegalName', 'TradeName', 'Constitution', 'IncorporationDate', 'FinancialYearFrom', 'FinancialYearTo', 'CurrencyId', 'TimeZoneId'];
 const contactKeys = ['BranchCode', 'RegisteredAddress', 'CountryCode', 'StateProvinceId', 'City', 'PostalCode', 'Phone', 'Fax', 'PayrollEmail', 'Website', 'ContactPerson', 'ContactNo'];
@@ -24,13 +26,15 @@ const sectionKeys = (...sections: string[]) => companyCatalog.fields.filter(fiel
 
 /** The Company Information screen split into short steps; the last two invite the administrator and review. */
 export const onboardingSteps: readonly OnboardingStep[] = [
-  { id: 'company', title: 'Company', detail: 'Name, code and financial year', icon: 'building', keys: identityKeys },
-  { id: 'contact', title: 'Address & contact', detail: 'Registered office and contacts', icon: 'map-pin', keys: contactKeys },
-  { id: 'statutory', title: 'Statutory', detail: 'PAN, TAN, PF, ESI and more', icon: 'file-text', keys: sectionKeys('Statutory registrations') },
-  { id: 'settings', title: 'Settings', detail: 'Payroll options and backups', icon: 'settings', keys: sectionKeys('Misc. details / settings', 'Backup reminder setting') },
-  { id: 'officer', title: 'Principal officer', detail: 'Signatory for returns', icon: 'user', keys: sectionKeys('Principal officer') },
-  { id: 'admin', title: 'Administrator', detail: 'Who manages this company', icon: 'users', keys: [] },
-  { id: 'review', title: 'Review', detail: 'Check and finish', icon: 'check-circle', keys: [] },
+  { id: 'company', group: 'Company details', title: 'Company', detail: 'Name, code and financial year', icon: 'building', keys: identityKeys },
+  { id: 'contact', group: 'Company details', title: 'Address & contact', detail: 'Registered office and contacts', icon: 'map-pin', keys: contactKeys },
+  { id: 'statutory', group: 'Company details', title: 'Statutory', detail: 'PAN, TAN, PF, ESI and more', icon: 'file-text', keys: sectionKeys('Statutory registrations') },
+  { id: 'settings', group: 'Company details', title: 'Settings', detail: 'Payroll options and backups', icon: 'settings', keys: sectionKeys('Misc. details / settings', 'Backup reminder setting') },
+  { id: 'officer', group: 'Company details', title: 'Principal officer', detail: 'Signatory for returns', icon: 'user', keys: sectionKeys('Principal officer') },
+  { id: 'plan', group: 'Plan & modules', title: 'Plan & modules', detail: 'Plan, billing, seats and modules', icon: 'wallet', keys: [], newOnly: true },
+  { id: 'admin', group: 'First admin', title: 'First admin', detail: 'Who manages this company', icon: 'users', keys: [] },
+  { id: 'setup', group: 'Setup & data', title: 'Setup & data', detail: 'Starter templates and employee import', icon: 'upload', keys: [], newOnly: true },
+  { id: 'review', group: 'Review & activate', title: 'Review & activate', detail: 'Check and finish', icon: 'check-circle', keys: [] },
 ];
 
 const accents: readonly ClientCompany['accent'][] = ['brand', 'info', 'warm'];
@@ -54,6 +58,10 @@ export class CompanyOnboardingComponent {
   private readonly masters = inject(MasterStore);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly drafts = inject(OnboardingDraftStore);
+  private readonly employees = inject(EmployeeStore);
+  private readonly draft = this.drafts.get(this.route.snapshot.queryParamMap.get('draft'));
+  private draftId = this.draft?.id ?? '';
   private readonly params = toSignal(this.route.paramMap, { requireSync: true });
 
   protected readonly catalog = companyCatalog;
@@ -74,21 +82,43 @@ export class CompanyOnboardingComponent {
     return client && company ? companyAdmins(client, company.id) : [];
   });
 
-  protected readonly shortName = linkedSignal(() => this.company()?.shortName ?? '');
+  protected readonly shortName = linkedSignal(() => this.company()?.shortName ?? this.draft?.shortName ?? '');
   protected readonly values = linkedSignal<MasterValues>(() => {
     const company = this.company();
     const defaults = this.masters.defaults(this.catalog);
-    if (!company) return defaults;
+    if (!company) return { ...defaults, ...this.draft?.values };
     return { ...defaults, ...companyInfo(this.masters, company)?.values, CompanyCode: company.code, LegalName: company.name };
   });
-  protected readonly invite = signal<{ name: string; email: string; role: AdminRole }>({ name: '', email: '', role: 'HR administrator' });
+  protected readonly invite = signal<{ name: string; email: string; role: AdminRole }>(this.draft?.invite ?? { name: '', email: '', role: 'HR administrator' });
+
+  // Plan & modules (new companies only)
+  protected readonly plans = platformPlans;
+  protected readonly cycles = billingCycles;
+  protected readonly rupees = rupees;
+  protected readonly selectableModules = platformModules.filter(module => module.available);
+  protected readonly plan = signal<OnboardingPlan>(this.draft?.plan ?? { planId: 'starter', billingCycle: 'Monthly', seats: 25, start: 'trial', trialDays: 30, modules: planModules('starter') });
+  protected readonly chosenPlan = computed(() => planById(this.plan().planId)!);
+  protected readonly estimate = computed(() => {
+    const { planId, seats, billingCycle } = this.plan();
+    return { invoice: invoiceAmount(planId, seats, billingCycle), monthly: monthlyRevenue(planId, seats, billingCycle), perSeat: this.chosenPlan().pricePerSeat };
+  });
+
+  // Setup & data (new companies only)
+  protected readonly templates = setupTemplates;
+  protected readonly chosenTemplates = signal<SetupTemplate[]>(this.draft?.templates ?? setupTemplates.map(item => item.key));
+  protected readonly csv = signal(this.draft?.csv ?? '');
+  protected readonly csvName = signal(this.draft?.csvName ?? '');
+  protected readonly imported = computed(() => parseEmployeeCsv(this.csv()));
+  protected readonly importColumns = importColumns.join(', ');
+  protected readonly templateHref = 'data:text/csv;charset=utf-8,' + encodeURIComponent(importTemplate);
   protected readonly error = signal('');
-  protected readonly steps = onboardingSteps;
-  protected readonly stepIndex = linkedSignal<unknown, number>({ source: () => this.params().get('companyId'), computation: () => 0 });
+  protected readonly steps = computed(() => this.isNew() ? onboardingSteps
+    : onboardingSteps.filter(step => !step.newOnly).map(step => step.id === 'review' ? { ...step, title: 'Review', group: 'Review' } : step));
+  protected readonly stepIndex = linkedSignal<unknown, number>({ source: () => this.params().get('companyId'), computation: () => this.isNew() ? Math.min(this.draft?.step ?? 0, onboardingSteps.length - 1) : 0 });
   /** Furthest step reached; a new company can only jump back to steps already seen. Existing companies are open. */
-  protected readonly reached = linkedSignal<unknown, number>({ source: () => this.params().get('companyId'), computation: () => this.isNew() ? 0 : onboardingSteps.length - 1 });
-  protected readonly step = computed(() => this.steps[this.stepIndex()]);
-  protected readonly stepState = computed(() => this.steps.map(step => {
+  protected readonly reached = linkedSignal<unknown, number>({ source: () => this.params().get('companyId'), computation: () => this.isNew() ? Math.min(this.draft?.step ?? 0, onboardingSteps.length - 1) : onboardingSteps.length - 1 });
+  protected readonly step = computed(() => this.steps()[this.stepIndex()]);
+  protected readonly stepState = computed(() => this.steps().map(step => {
     const values = this.values();
     const fields = this.catalog.fields.filter(field => step.keys.includes(field.key));
     const required = fields.filter(field => field.required);
@@ -100,13 +130,13 @@ export class CompanyOnboardingComponent {
   }));
   protected readonly summary = computed(() => {
     const values = this.values();
-    return this.steps.filter(step => step.keys.length).map(step => ({
+    return this.steps().filter(step => step.keys.length).map(step => ({
       step,
       rows: this.catalog.fields.filter(field => step.keys.includes(field.key) && values[field.key] !== '' && values[field.key] !== undefined && field.type !== 'image' && field.type !== 'password')
         .map(field => [field.label, this.display(field, values[field.key])]),
     }));
   });
-  protected readonly feedback = signal<string>(this.router.currentNavigation()?.extras.state?.['companyFeedback'] ?? '');
+  protected readonly feedback = signal<string>(this.router.currentNavigation()?.extras.state?.['companyFeedback'] ?? (this.draft ? `Resumed the draft saved on ${formatDate(this.draft.savedOn)}.` : ''));
 
   /** State and currency come from the platform catalogs shared by every client. */
   protected readonly optionsFor = (field: MasterField) => {
@@ -124,7 +154,7 @@ export class CompanyOnboardingComponent {
   }
 
   protected goTo(index: number): void {
-    if (index < 0 || index >= this.steps.length || index > this.reached()) return;
+    if (index < 0 || index >= this.steps().length || index > this.reached()) return;
     this.stepIndex.set(index);
     this.error.set('');
     this.focusStep();
@@ -136,6 +166,13 @@ export class CompanyOnboardingComponent {
       const invite = this.invite();
       const problem = this.invitationProblem(invite.name.trim(), invite.email.trim().toLowerCase());
       if (problem) return this.fail(...problem);
+    }
+    if (this.step().id === 'plan') {
+      const problem = this.planProblem();
+      if (problem) return this.fail(problem, '#plan-seats');
+    }
+    if (this.step().id === 'setup' && this.csv() && (this.imported().missingColumns.length || !this.imported().rows.length)) {
+      return this.fail('Fix the employee file or remove it to continue.', '#import-file');
     }
     const panel = this.host.nativeElement.querySelector<HTMLElement>('.step-body');
     const invalid = panel ? Array.from(panel.querySelectorAll<HTMLInputElement>('input, select, textarea')).find(control => !control.checkValidity()) : undefined;
@@ -190,6 +227,73 @@ export class CompanyOnboardingComponent {
     this.focusStep();
   }
 
+  protected patchPlan(changes: Partial<OnboardingPlan>): void {
+    this.plan.update(current => {
+      const next = { ...current, ...changes };
+      if (changes.planId && changes.planId !== current.planId) {
+        const plan = planById(changes.planId)!;
+        next.modules = planModules(plan.id);
+        next.seats = Math.max(next.seats, plan.minimumSeats);
+      }
+      return next;
+    });
+    this.error.set('');
+  }
+
+  protected toggleModule(key: ModuleKey, on: boolean): void {
+    if (platformModules.find(module => module.key === key)?.locked) return;
+    this.patchPlan({ modules: on ? [...this.plan().modules, key] : this.plan().modules.filter(item => item !== key) });
+  }
+
+  protected toggleTemplate(key: SetupTemplate, on: boolean): void {
+    this.chosenTemplates.update(list => on ? [...list, key] : list.filter(item => item !== key));
+  }
+
+  protected async readCsv(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (file.size > 1_000_000) return this.fail('Choose a CSV file under 1 MB.', '#import-file');
+    this.csv.set(await file.text());
+    this.csvName.set(file.name);
+    this.error.set('');
+  }
+
+  protected clearCsv(): void {
+    this.csv.set('');
+    this.csvName.set('');
+  }
+
+  protected moduleName(key: ModuleKey): string {
+    return platformModules.find(module => module.key === key)?.label ?? key;
+  }
+
+  private planProblem(): string {
+    const plan = this.plan();
+    const min = this.chosenPlan().minimumSeats;
+    if (!Number.isInteger(plan.seats) || plan.seats < min) return `The ${this.chosenPlan().name} plan needs at least ${min} seats.`;
+    if (plan.seats > 100000) return 'Enter 100,000 seats or fewer.';
+    if (this.imported().rows.length > plan.seats) return `The import has ${this.imported().rows.length} employees but only ${plan.seats} seats.`;
+    return '';
+  }
+
+  /** Stores the unfinished onboarding in this browser; it shows on the Companies list until activated or discarded. */
+  protected saveDraft(): void {
+    const session = this.auth.adminSession();
+    if (!session || !this.isNew()) return;
+    const values = this.values();
+    this.draftId ||= crypto.randomUUID();
+    const ok = this.drafts.save({
+      id: this.draftId, name: String(values['LegalName'] ?? '').trim(), code: String(values['CompanyCode'] ?? '').trim().toUpperCase(),
+      savedOn: today(), savedBy: session.email, step: this.reached(), shortName: this.shortName(), values, invite: this.invite(),
+      plan: this.plan(), templates: this.chosenTemplates(), csv: this.csv(), csvName: this.csvName(),
+    });
+    if (!ok) return this.fail('This browser could not save the draft. Allow local storage and try again.', '#step-title');
+    this.error.set('');
+    this.feedback.set('Draft saved. Resume it from the Companies list.');
+    void this.router.navigate([], { queryParams: { draft: this.draftId }, replaceUrl: true });
+  }
+
   protected save(event: Event, form: HTMLFormElement): void {
     event.preventDefault();
     const session = this.auth.adminSession();
@@ -212,11 +316,11 @@ export class CompanyOnboardingComponent {
       : this.codeInUse(code) ? ['That company code is already in use.', '#field-CompanyCode']
       : others.some(item => item.name.toLowerCase() === name.toLowerCase()) ? ['This organisation already has a company with that name.', '#field-LegalName']
       : String(values['FinancialYearFrom']) > String(values['FinancialYearTo']) ? ['Financial year to must be after financial year from.', '#field-FinancialYearTo']
-      : this.invitationProblem(inviteName, inviteEmail) ?? (!form.reportValidity() ? ['Check the highlighted field.', ''] : null);
+      : this.invitationProblem(inviteName, inviteEmail) ?? (this.isNew() && this.planProblem() ? [this.planProblem(), '#plan-seats'] : null) ?? (!form.reportValidity() ? ['Check the highlighted field.', ''] : null);
     if (problem) {
       this.error.set(problem[0]);
       const key = problem[1].replace('#field-', '');
-      const owner = problem[1].startsWith('#invite') ? this.steps.findIndex(step => step.id === 'admin') : this.steps.findIndex(step => step.keys.includes(key));
+      const owner = problem[1].startsWith('#invite') ? this.steps().findIndex(step => step.id === 'admin') : problem[1] === '#plan-seats' ? this.steps().findIndex(step => step.id === 'plan') : this.steps().findIndex(step => step.keys.includes(key));
       if (owner >= 0) this.stepIndex.set(owner);
       if (problem[1]) afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(problem[1])?.focus(), { injector: this.injector });
       return;
@@ -238,6 +342,7 @@ export class CompanyOnboardingComponent {
     const workspace = existing ? client : {
       ...client, code, name, legalName: name, subdomain: this.tenants.uniqueSubdomain(company.id),
       country: String(values['CountryCode']), timeZone: String(values['TimeZoneId']), address: String(values['RegisteredAddress'] ?? ''),
+      ...this.planTerms(),
     };
     const savedClient = this.tenants.save({ ...workspace, companies, admins }, changes, {
       actor: session.name,
@@ -248,13 +353,35 @@ export class CompanyOnboardingComponent {
       return;
     }
     this.invite.set({ name: '', email: '', role: 'HR administrator' });
-    const message = `${name} ${existing ? 'saved' : 'onboarded'}.${wantsInvite ? ` Activate ${inviteName}’s demo account in the Administrator step.` : ''}`;
+    let setupNote = '';
+    if (!existing) {
+      const employees = this.imported().rows;
+      const added = employees.length ? this.employees.importEmployees(company.id, employees) : 0;
+      const templates = this.chosenTemplates();
+      if (templates.length) saveCompanySetup(company.id, templates, String(values['StateProvinceId'] ?? ''));
+      if (added || templates.length) this.tenants.log(savedClient.id, `Workspace set up: ${templates.length} template(s), ${added} employee(s) imported.`, session.name);
+      if (this.draftId) this.drafts.discard(this.draftId);
+      setupNote = added ? ` ${added} employees imported.` : '';
+    }
+    const message = `${name} ${existing ? 'saved' : 'activated'}.${setupNote}${wantsInvite ? ` Activate ${inviteName}’s demo account in the Administrator step.` : ''}`;
     if (existing) {
       this.feedback.set(message);
       this.error.set('');
     } else {
       void this.router.navigate(['/superadmin/companies', company.id], { state: { companyFeedback: message }, replaceUrl: true });
     }
+  }
+
+  private planTerms() {
+    const plan = this.plan();
+    const start = today();
+    const months = billingCycles.find(item => item.cycle === plan.billingCycle)?.months ?? 1;
+    const trial = plan.start === 'trial';
+    return {
+      planId: plan.planId, billingCycle: plan.billingCycle as BillingCycle, seats: plan.seats, modules: [...new Set<ModuleKey>([...platformModules.filter(module => module.locked).map(module => module.key), ...plan.modules])],
+      status: trial ? 'Trial' as const : 'Active' as const, startDate: start,
+      trialEndsOn: trial ? addDays(start, plan.trialDays) : '', renewalDate: trial ? addDays(start, plan.trialDays) : addMonths(start, months),
+    };
   }
 
   private codeInUse(code: string): boolean {

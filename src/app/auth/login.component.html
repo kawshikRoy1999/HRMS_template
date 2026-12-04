@@ -6,15 +6,8 @@
         @if (mode === 'superadmin') { <span class="panel-tag"><app-icon name="shield" /> Platform staff only</span> }
         <h2>{{ text.panelTitle }}</h2>
         <ul>
-          @for (point of text.panelPoints; track point) { <li><app-icon name="check-circle" /> {{ point }}</li> }
+          @for (point of text.panelPoints; track point) { <li>{{ point }}</li> }
         </ul>
-      </div>
-      <div class="panel-graphic">
-        <div class="graphic-header"><span></span><span></span><span></span></div>
-        <div class="graphic-content">
-          <div class="graphic-rows"><span></span><span></span><span></span><span></span></div>
-          <div class="graphic-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-        </div>
       </div>
     </div>
     <p class="panel-foot">© {{ year }} {{ brand.name }}</p>

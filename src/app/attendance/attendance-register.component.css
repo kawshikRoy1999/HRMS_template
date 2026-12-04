@@ -7,10 +7,10 @@
 .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--section-gap); margin-bottom: var(--section-gap); }
 .stat { display: grid; gap: 4px; padding: 12px var(--panel-padding); }
 .stat > span { color: var(--muted); font-size: 12px; font-weight: 600; }
-.stat strong { font-size: 22px; font-weight: 720; font-variant-numeric: tabular-nums; }
+.stat strong { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .stat small { color: var(--muted); font-size: 12px; }
 .register-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px var(--panel-padding); }
-h2 { margin: 0; font-size: 15px; font-weight: 680; }
+h2 { margin: 0; font-size: 15px; font-weight: 600; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
 .legend li { display: inline-flex; align-items: center; gap: 6px; }
 .hint { margin: 0; padding: 0 var(--panel-padding) 10px; color: var(--muted); font-size: 12px; }

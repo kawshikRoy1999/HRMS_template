@@ -2,7 +2,7 @@
 .page-heading { margin-bottom: 16px; }
 .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .ui-banner { margin-bottom: var(--section-gap); }
-h2 { margin: 0; font-size: 15px; font-weight: 680; }
+h2 { margin: 0; font-size: 15px; font-weight: 600; }
 .note { margin: 0; color: var(--muted); font-size: 12px; }
 .sub { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
 .apply { margin-bottom: var(--section-gap); }
@@ -10,7 +10,7 @@ h2 { margin: 0; font-size: 15px; font-weight: 680; }
 .apply-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; padding: 12px var(--panel-padding); }
 .apply-grid .wide, .type-picker { grid-column: 1 / -1; }
 .type-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.type-picker legend { margin-bottom: 6px; font-size: 13px; font-weight: 650; }
+.type-picker legend { margin-bottom: 6px; font-size: 13px; font-weight: 600; }
 .type-option { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm, 6px); cursor: pointer; }
 .type-option input { position: absolute; opacity: 0; }
 .type-option:has(input:focus-visible) { outline: 2px solid var(--focus-ring); }

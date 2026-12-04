@@ -10,6 +10,8 @@ import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent } fr
 import { TableRegionComponent } from '../shared/ui/ui-table';
 import { WorkspaceService } from '../shared/workspace.service';
 import { onboardingStatus } from './company-onboarding';
+import { OnboardingDraftStore } from './onboarding-drafts';
+import { planById } from './platform-catalog';
 import { Client, ClientCompany, TenantStore } from './tenant.store';
 
 @Component({
@@ -25,6 +27,7 @@ export class CompanyDirectoryComponent {
   private readonly masters = inject(MasterStore);
   private readonly workspace = inject(WorkspaceService);
   private readonly router = inject(Router);
+  private readonly draftStore = inject(OnboardingDraftStore);
   private readonly query = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
 
   protected readonly owner = this.auth.isPlatformOwner;
@@ -45,6 +48,15 @@ export class CompanyDirectoryComponent {
     const query = this.search().trim().toLowerCase();
     return this.rows().filter(({ company }) => `${company.name} ${company.code} ${company.shortName}`.toLowerCase().includes(query));
   });
+
+  /** Drafts are kept per browser; delegates see only their own. */
+  protected readonly drafts = computed(() => this.draftStore.drafts().filter(draft => this.owner() || draft.savedBy === this.auth.adminSession()?.email));
+  protected readonly planName = (id: string) => planById(id)?.name ?? id;
+
+  protected discardDraft(id: string, name: string): void {
+    if (!confirm(`Discard the draft for ${name || 'this company'}? It cannot be recovered.`)) return;
+    this.draftStore.discard(id);
+  }
 
   protected openWorkspace(client: Client, company: ClientCompany): void {
     if (!this.auth.canManageCompany(company) || !this.workspace.openClient(client.id, company.id)) return;

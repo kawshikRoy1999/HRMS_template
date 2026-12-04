@@ -23,15 +23,12 @@
     <p>Check employee records for December payroll.</p>
   </div>
   <a routerLink="/employees" appButton="secondary" class="checklist-link">View employee directory <app-icon name="arrow-right" /></a>
-  <div class="checklist-art" aria-hidden="true"><span></span></div>
 </section>
 
 <section class="metric-grid" aria-label="Workforce summary">
   @for (metric of metrics(); track metric.label) {
     <a appPanel class="metric-card" [routerLink]="metric.route" [queryParams]="metric.query ?? null">
-      <span class="feature-icon" [attr.data-theme]="metric.theme"><app-icon [name]="metric.icon" /></span>
       <span class="metric-label">{{ metric.label }}</span>
-      <app-icon class="metric-arrow" name="arrow-up-right" />
       <strong class="metric-value">{{ metric.value }}</strong>
       <span class="metric-detail">{{ metric.detail }}</span>
     </a>

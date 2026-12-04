@@ -2,8 +2,8 @@
 :host { display: grid; gap: var(--section-gap); min-width: 0; color: var(--ink); }
 
 h2, h3, p { margin: 0; }
-h2 { font-size: 17px; font-weight: 690; line-height: 1.25; letter-spacing: -.02em; }
-h3 { font-size: 14px; font-weight: 670; line-height: 1.3; }
+h2 { font-size: 17px; font-weight: 600; line-height: 1.25; letter-spacing: -.02em; }
+h3 { font-size: 14px; font-weight: 600; line-height: 1.3; }
 app-icon { font-size: 16px; }
 
 /* Tab heading row */
@@ -37,12 +37,12 @@ app-icon { font-size: 16px; }
 .heads-panel { min-width: 0; }
 .heads-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; padding: 6px var(--panel-padding); }
 .heads-header.padded { border-bottom: 0; }
-.count { display: inline-block; margin-left: 4px; padding: 1px 6px; background: var(--canvas); color: var(--muted); font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.count { display: inline-block; margin-left: 4px; padding: 1px 6px; background: var(--canvas); color: var(--muted); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .heads-panel input[data-head] { width: 100%; }
 .amount-input { width: 120px; text-align: end; }
 .row-action { width: 40px; text-align: end; }
 .computed-row td { color: var(--muted); }
-.computed-row small { margin-left: 4px; padding: 1px 4px; background: var(--info-bg); color: var(--info); font-size: 10px; font-weight: 650; }
+.computed-row small { margin-left: 4px; padding: 1px 4px; background: var(--info-bg); color: var(--info); font-size: 10px; font-weight: 600; }
 tfoot th, tfoot td { height: var(--row-height); padding: 4px 10px; border-top: 1px solid var(--border); background: var(--table-heading); font-weight: 700; text-align: start; }
 tfoot th { padding-inline-start: var(--panel-padding); }
 tfoot td.numeric { text-align: end; font-variant-numeric: tabular-nums; }
@@ -74,7 +74,7 @@ label.ui-icon-button { cursor: pointer; }
 
 /* Family nomination totals */
 .share-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.share-summary > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px var(--panel-padding); font-size: 13px; font-weight: 620; }
+.share-summary > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px var(--panel-padding); font-size: 13px; font-weight: 600; }
 .share-summary > div + div { border-left: 1px solid var(--border); }
 
 /* Empty states */
@@ -87,7 +87,7 @@ label.ui-icon-button { cursor: pointer; }
 .dialog-header h2 { margin-top: 2px; }
 .dialog-body { display: grid; gap: 12px; padding: 12px var(--panel-padding); }
 .dialog-footer { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; padding: 8px var(--panel-padding); border-top: 1px solid var(--border); background: var(--surface); }
-.employee-code { color: var(--muted); font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.employee-code { color: var(--muted); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .confirm-body { display: flex; gap: 12px; padding: 16px var(--panel-padding); }
 .confirm-body p { margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.45; }
 .ui-button.danger-button { background: var(--error); color: var(--on-accent); }

@@ -188,6 +188,15 @@ export class EmployeeStore {
     return employee;
   }
 
+  /** Adds several employees to any company (onboarding import). Returns how many were added. */
+  importEmployees(companyId: string, inputs: readonly EmployeeInput[]): number {
+    const current = this.list(companyId);
+    let next = Math.max(1000, ...current.map(employee => Number(employee.id.slice(4)) || 0));
+    const added: Employee[] = inputs.map(input => ({ ...input, id: `EMP-${++next}`, status: 'Onboarding' }));
+    this.save(companyId, [...current, ...added]);
+    return added.length;
+  }
+
   /** Records an effective-dated organization change. The current assignment follows the latest change already in effect. */
   changeAssignment(employeeId: string, change: Omit<OrganizationAssignment, 'recordedOn'>, today: string): Employee | undefined {
     const companyId = this.workspace.company().id;

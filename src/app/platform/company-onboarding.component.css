@@ -9,9 +9,9 @@
 .current .step-marker { border-color: var(--accent); background: var(--gradient-brand); color: var(--surface); }
 .done .step-marker { border-color: var(--accent); color: var(--accent); }
 .step-text { display: grid; min-width: 0; }
-.step-text strong { font-size: 13px; font-weight: 650; }
+.step-text strong { font-size: 13px; font-weight: 600; }
 .step-text small { color: var(--muted); font-size: 11px; }
-.stepper-status { margin-top: 6px; padding: 10px var(--panel-padding) 4px; border-top: 1px solid var(--border); font-size: 12px; font-weight: 650; }
+.stepper-status { margin-top: 6px; padding: 10px var(--panel-padding) 4px; border-top: 1px solid var(--border); font-size: 12px; font-weight: 600; }
 .checklist { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; font-weight: 400; }
 .checklist li { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
 .checklist li.done { color: var(--ink); }
@@ -51,3 +51,35 @@
   .step-link.current { border-bottom-color: var(--accent); }
   .step-text small, .stepper-status { display: none; }
 }
+
+/* Step groups (wireframe headings) */
+.step-group { padding: 10px var(--panel-padding) 2px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.step-group:first-child { padding-top: 0; }
+
+/* Plan & modules */
+.plan-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 0 0 16px; padding: 0; border: 0; }
+.plan-card { position: relative; display: grid; gap: 4px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+.plan-card:hover { border-color: var(--accent); }
+.plan-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.plan-card input { position: absolute; top: 14px; right: 14px; accent-color: var(--accent); }
+.plan-card:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.plan-price { font-size: 20px; font-weight: 700; }
+.plan-price small { color: var(--muted); font-size: 12px; font-weight: 500; }
+.module-switches { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 16px; margin: 16px 0 0; padding: 0; border: 0; }
+.module-switches legend { margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+.switch-row { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; font-size: 13px; cursor: pointer; }
+.switch-row input { margin-top: 2px; accent-color: var(--accent); }
+.switch-row span { display: grid; }
+.estimate { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 28px; margin-top: 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); }
+.estimate span { display: grid; }
+.estimate small { color: var(--muted); font-size: 12px; }
+.estimate strong { font-size: 18px; }
+
+/* Setup & data */
+.import { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.import h3 { margin: 0 0 4px; font-size: 13px; }
+.import-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.import-actions label { cursor: pointer; }
+.import-actions:has(input:focus-visible) label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.import-counts { display: flex; gap: 8px; margin: 8px 0; }
+.import-problems { margin: 0; padding-left: 18px; color: var(--error); font-size: 12px; }

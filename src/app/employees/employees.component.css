@@ -26,7 +26,7 @@ h1 {
 
 h2 {
   font-size: 15px;
-  font-weight: 680;
+  font-weight: 600;
   line-height: 1.3;
 }
 
@@ -116,7 +116,7 @@ app-icon {
   color: var(--muted);
   padding: 1px 6px;
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -163,7 +163,7 @@ thead th:nth-child(5) { width: 16%; }
   background: var(--accent-soft);
   color: var(--accent);
   font-size: 10px;
-  font-weight: 720;
+  font-weight: 700;
 }
 
 .avatar[data-tone="1"], .avatar[data-tone="3"], .avatar[data-tone="5"] {
@@ -173,7 +173,7 @@ thead th:nth-child(5) { width: 16%; }
 
 .employee-link, .text-link {
   color: var(--accent);
-  font-weight: 660;
+  font-weight: 600;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -212,7 +212,7 @@ thead th:nth-child(5) { width: 16%; }
   gap: 5px;
   color: var(--accent);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -302,7 +302,7 @@ thead th:nth-child(5) { width: 16%; }
   margin-bottom: 2px;
   color: var(--muted);
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -328,7 +328,7 @@ thead th:nth-child(5) { width: 16%; }
   margin: 0;
   overflow-wrap: anywhere;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .muted { color: var(--muted); font-weight: 400; }
@@ -358,7 +358,7 @@ thead th:nth-child(5) { width: 16%; }
   align-items: baseline;
 }
 
-.setup-list small { color: var(--warning); font-size: 11px; font-weight: 650; }
+.setup-list small { color: var(--warning); font-size: 11px; font-weight: 600; }
 .setup-complete { color: var(--success); }
 .setup-pending { color: var(--warning); }
 
@@ -388,7 +388,7 @@ thead th:nth-child(5) { width: 16%; }
 .profile-section > .success-banner { margin-bottom: 11px; }
 
 .dialog-header { display: flex; justify-content: space-between; align-items: start; gap: 10px; padding: 12px var(--panel-padding, 14px); border-bottom: 1px solid var(--border); }
-.dialog-header h2 { margin: 2px 0 0; font-size: 20px; font-weight: 690; line-height: 1.2; letter-spacing: -.025em; }
+.dialog-header h2 { margin: 2px 0 0; font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -.025em; }
 .dialog-header h2 + p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
 .dialog-body { display: grid; gap: 12px; padding: 12px var(--panel-padding, 14px); }
 .dialog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px var(--section-gap, 14px); }
@@ -423,7 +423,7 @@ thead th:nth-child(5) { width: 16%; }
 .setup-step:hover { border-color: var(--accent); background: var(--accent-soft); }
 .setup-step[aria-current='step'] { border-color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
 .setup-step span { display: grid; min-width: 0; }
-.setup-step strong { overflow: hidden; font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.setup-step strong { overflow: hidden; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .setup-step small { color: var(--muted); font-size: 11px; }
 
 @container employees (max-width: 900px) {

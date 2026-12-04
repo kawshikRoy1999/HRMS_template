@@ -5,6 +5,32 @@
 
 @if (accessMessage()) { <p class="ui-banner" data-tone="warning" role="status">{{ accessMessage() }}</p> }
 
+@if (drafts().length) {
+  <section appPanel aria-labelledby="drafts-title" class="drafts-panel">
+    <div class="collection-toolbar"><h2 id="drafts-title">Drafts <span class="count">{{ drafts().length }}</span></h2></div>
+    <app-table-region label="Onboarding drafts" minWidth="650px">
+      <table>
+        <thead><tr><th scope="col">Company</th><th scope="col">Status</th><th scope="col">Plan</th><th scope="col">Saved</th>@if (owner()) { <th scope="col">Super admin</th> }<th scope="col">Actions</th></tr></thead>
+        <tbody>
+          @for (draft of drafts(); track draft.id) {
+            <tr>
+              <th scope="row">{{ draft.name || 'Untitled company' }}<small class="sub">{{ draft.code || 'No code yet' }}</small></th>
+              <td><app-status tone="neutral">Draft</app-status></td>
+              <td>{{ planName(draft.plan.planId) }} · {{ draft.plan.seats }} seats</td>
+              <td>{{ formatDate(draft.savedOn) }}</td>
+              @if (owner()) { <td>{{ draft.savedBy }}</td> }
+              <td class="row-actions">
+                <a appButton="quiet" routerLink="/superadmin/companies/new" [queryParams]="{ draft: draft.id }" [attr.aria-label]="'Resume draft for ' + (draft.name || 'untitled company')">Resume</a>
+                <button appButton="quiet" type="button" (click)="discardDraft(draft.id, draft.name)" [attr.aria-label]="'Discard draft for ' + (draft.name || 'untitled company')">Discard</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </app-table-region>
+  </section>
+}
+
 <section appPanel aria-labelledby="companies-title">
   <div class="collection-toolbar">
     <h2 id="companies-title">Company directory <span class="count">{{ filtered().length }}</span></h2>
