@@ -13,8 +13,8 @@ type Popover = 'company' | 'notifications' | 'profile';
 
 const acmeNotifications = [
   { id: 'payroll', icon: 'wallet', tone: 'brand', title: 'November payroll was prepared for review', detail: 'Nov 30 · 10:42 AM', path: '/payroll', query: { record: 'PR-2026-11' } },
-  { id: 'leave', icon: 'calendar', tone: 'green', title: 'New leave requests were submitted', detail: 'Nov 30 · 9:28 AM', path: '/leave', query: { status: 'Pending' } },
-  { id: 'attendance', icon: 'clock', tone: 'amber', title: 'An attendance exception was flagged', detail: 'Nov 30 · 8:55 AM', path: '/attendance', query: { status: 'Missing punch' } },
+  { id: 'leave', icon: 'calendar', tone: 'success', title: 'New leave requests were submitted', detail: 'Nov 30 · 9:28 AM', path: '/leave', query: { status: 'Pending' } },
+  { id: 'attendance', icon: 'clock', tone: 'warning', title: 'An attendance exception was flagged', detail: 'Nov 30 · 8:55 AM', path: '/attendance', query: { status: 'Missing punch' } },
 ] as const;
 
 @Component({

@@ -8,189 +8,232 @@
   background: var(--canvas);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
+
   /* ==========================================================
-     DESIGN TOKENS — the single source of truth for the theme.
+     DESIGN TOKENS: the single source of truth for the theme.
 
      Layer 1 (PRIMITIVE PALETTE) is the ONLY place in the project
-     where a literal colour value may appear. Everything else —
-     layer 2 here, every component stylesheet, template, SVG and
-     script — must use var(--token). `npm run check:colors`
+     where a literal colour value may appear. Everything else
+     (layer 2, every component stylesheet, template, SVG and
+     script) must use var(--token). `npm run check:colors`
      enforces this and fails the build otherwise.
+
+     Theme: Ocean. Navy → ocean → azure brand with a warm
+     coral → amber highlight. No purple and no green hues.
      ========================================================== */
 
   /* ---- Layer 1: primitive palette (literal values live only here) ---- */
   /* palette:start */
   --palette-white: #ffffff;
-  /* Client colour template */
-  --palette-violet-500: #645caa;
-  --palette-amethyst-400: #a084ca;
-  --palette-lilac-300: #bface0;
-  --palette-orchid-200: #ebc7e8;
-  /* Same-hue shades derived for readable text, hover, borders and soft fills */
-  --palette-violet-800: #2e2858;
-  --palette-violet-700: #463f80;
-  --palette-violet-600: #544c96;
-  --palette-lilac-150: #e7ddf2;
-  --palette-lilac-100: #f3eefa;
-  --palette-lilac-50: #faf7fc;
-  /* Neutrals */
-  --palette-slate-900: #17222f;
-  --palette-slate-700: #40506a;
-  --palette-slate-600: #536173;
-  --palette-slate-400: #8796a6;
-  --palette-slate-200: #dbe2e8;
-  --palette-slate-100: #edf1f5;
-  --palette-slate-50: #f5f6fa;
-  --palette-slate-25: #fbfcfe;
-  /* Status */
-  --palette-green-700: #117554;
-  --palette-green-200: #bfdfcc;
-  --palette-green-50: #e8f5ee;
-  --palette-amber-700: #97530c;
-  --palette-amber-200: #ecd3b0;
-  --palette-amber-50: #fcf2e3;
-  /* Error is a true red so it never reads as the brand raspberry. */
+  /* Navy and ocean blues */
+  --palette-navy-950: #0a1a2f;
+  --palette-navy-900: #0f2742;
+  --palette-navy-800: #163a5f;
+  --palette-ocean-700: #1d4f91;
+  --palette-ocean-600: #2563b8;
+  --palette-azure-500: #2f7be0;
+  --palette-azure-400: #5b9bf0;
+  --palette-ocean-200: #c9dcf7;
+  --palette-ocean-100: #e3eefc;
+  --palette-ocean-50: #f2f7fe;
+  /* Warm highlight */
+  --palette-coral-600: #c43e25;
+  --palette-coral-500: #f0654a;
+  --palette-amber-400: #f6a23c;
+  --palette-coral-50: #fef0ec;
+  /* Cool neutrals */
+  --palette-slate-950: #0f1b2d;
+  --palette-slate-700: #3e4c63;
+  --palette-slate-600: #556377;
+  --palette-slate-500: #93a3b8;
+  --palette-slate-400: #8a97aa;
+  --palette-slate-300: #b7c1cf;
+  --palette-slate-200: #dde3ec;
+  --palette-slate-100: #edf1f6;
+  --palette-slate-50: #f5f7fb;
+  /* Status (success is cerulean, not green) */
+  --palette-cerulean-700: #086c8c;
+  --palette-cerulean-200: #b5e0ee;
+  --palette-cerulean-50: #e4f4fa;
+  --palette-amber-700: #a15c07;
+  --palette-amber-200: #f1d5a8;
+  --palette-amber-50: #fdf3e2;
   --palette-red-700: #b42318;
   --palette-red-200: #f4c7c3;
   --palette-red-50: #fdf0ee;
-  --palette-blue-700: #2d519c;
-  --palette-blue-50: #e9effa;
   /* palette:end */
 
   /* ---- Layer 2: semantic tokens (reference the palette only) ---- */
 
-  /* Brand scale (client template #645CAA · #A084CA · #BFACE0 · #EBC7E8). */
-  --brand-800: var(--palette-violet-800);
-  --brand-700: var(--palette-violet-700);
-  --brand-600: var(--palette-violet-600);
-  --brand-500: var(--palette-violet-500);
-  --brand-400: var(--palette-amethyst-400);
-  --brand-300: var(--palette-lilac-300);
-  --brand-200: var(--palette-orchid-200);
-  --brand-150: var(--palette-lilac-150);
-  --brand-100: var(--palette-lilac-100);
-  --brand-50: var(--palette-lilac-50);
+  /* Brand scale */
+  --brand-950: var(--palette-navy-950);
+  --brand-900: var(--palette-navy-900);
+  --brand-800: var(--palette-navy-800);
+  --brand-700: var(--palette-ocean-700);
+  --brand-600: var(--palette-ocean-600);
+  --brand-500: var(--palette-azure-500);
+  --brand-400: var(--palette-azure-400);
+  --brand-200: var(--palette-ocean-200);
+  --brand-100: var(--palette-ocean-100);
+  --brand-50: var(--palette-ocean-50);
+  --highlight: var(--palette-coral-500);
+  --highlight-strong: var(--palette-coral-600);
+  --highlight-soft: var(--palette-coral-50);
 
   /* Gradients.
      --gradient-brand carries white text, so it stays in the readable deep range.
-     The decorative gradients (logo, strips, scrollbar) use the full template. */
-  --brand-gradient-start: var(--brand-500);
-  --brand-gradient-end: var(--brand-400);
-  --gradient-brand: linear-gradient(135deg, var(--brand-600) 0%, var(--brand-500) 100%);
-  --gradient-brand-hover: linear-gradient(135deg, var(--brand-700) 0%, var(--brand-600) 100%);
-  --gradient-brand-soft: linear-gradient(135deg, var(--brand-100) 0%, var(--brand-200) 100%);
-  --gradient-brand-vertical: linear-gradient(180deg, var(--brand-200) 0%, var(--brand-300) 35%, var(--brand-400) 70%, var(--brand-500) 100%);
+     --gradient-highlight is decorative (indicators, logo accent, dots). */
+  --brand-gradient-start: var(--brand-700);
+  --brand-gradient-end: var(--brand-500);
+  --gradient-brand: linear-gradient(135deg, var(--brand-700) 0%, var(--brand-600) 100%);
+  --gradient-brand-hover: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-700) 100%);
+  --gradient-brand-soft: linear-gradient(135deg, var(--brand-50) 0%, var(--brand-100) 100%);
+  --gradient-brand-vertical: linear-gradient(180deg, var(--brand-400) 0%, var(--brand-700) 100%);
+  --gradient-highlight: linear-gradient(135deg, var(--palette-coral-500) 0%, var(--palette-amber-400) 100%);
   --gradient-surface: linear-gradient(180deg, var(--surface) 0%, var(--canvas) 100%);
+  --gradient-hero: linear-gradient(120deg, var(--brand-900) 0%, var(--brand-700) 60%, var(--brand-500) 100%);
 
   /* Surfaces and text */
-  --canvas: var(--brand-50);
+  --canvas: var(--palette-slate-50);
   --surface: var(--palette-white);
-  --ink: var(--palette-slate-900);
+  --surface-raised: var(--palette-white);
+  --surface-sunken: var(--palette-slate-100);
+  --ink: var(--palette-slate-950);
   --text: var(--ink);
   --muted: var(--palette-slate-600);
   --text-muted: var(--muted);
+  --subtle: var(--palette-slate-400);
   --on-accent: var(--palette-white);
-  --border: var(--brand-150);
-  --input-border: var(--palette-slate-400);
-  --table-heading: var(--brand-100);
+  --border: var(--palette-slate-200);
+  --border-strong: var(--palette-slate-300);
+  --input-border: var(--palette-slate-300);
+  --input-border-hover: var(--palette-slate-400);
+  --table-heading: var(--palette-slate-50);
+
+  /* Sidebar (dark navy shell) */
+  --sidebar-bg: linear-gradient(180deg, var(--brand-900) 0%, var(--brand-950) 100%);
+  --sidebar-text: var(--palette-slate-200);
+  --sidebar-muted: var(--palette-slate-500);
+  --sidebar-border: color-mix(in srgb, var(--palette-white) 9%, transparent);
+  --sidebar-hover: color-mix(in srgb, var(--palette-white) 7%, transparent);
+  --sidebar-active: color-mix(in srgb, var(--brand-500) 24%, transparent);
+  --sidebar-active-text: var(--palette-white);
+  --sidebar-indicator: var(--gradient-highlight);
 
   /* Interaction colour (solid, for text, borders and icons) */
-  --accent: var(--brand-500);
+  --accent: var(--brand-600);
   --accent-hover: var(--brand-700);
-  --accent-soft: var(--brand-100);
+  --accent-soft: var(--brand-50);
   --primary: var(--accent);
   --focus-ring: var(--brand-500);
+  --focus-halo: 0 0 0 3px color-mix(in srgb, var(--brand-500) 22%, transparent);
   --selection-bg: var(--brand-200);
-  --selection-ink: var(--brand-800);
+  --selection-ink: var(--brand-950);
 
   /* Semantic tones: text / background / border */
-  --tone-brand-text: var(--accent);
+  --tone-brand-text: var(--accent-hover);
   --tone-brand-bg: var(--accent-soft);
   --tone-brand-border: var(--brand-200);
-  --success: var(--palette-green-700);
-  --success-bg: var(--palette-green-50);
-  --success-border: var(--palette-green-200);
+  --success: var(--palette-cerulean-700);
+  --success-bg: var(--palette-cerulean-50);
+  --success-border: var(--palette-cerulean-200);
   --warning: var(--palette-amber-700);
   --warning-bg: var(--palette-amber-50);
   --warning-border: var(--palette-amber-200);
   --error: var(--palette-red-700);
   --error-bg: var(--palette-red-50);
   --error-border: var(--palette-red-200);
-  --info: var(--palette-blue-700);
-  --info-bg: var(--palette-blue-50);
+  --info: var(--brand-800);
+  --info-bg: var(--brand-100);
   --neutral-text: var(--palette-slate-700);
   --neutral-bg: var(--palette-slate-100);
 
   /* Elevation and overlays (alpha derived from the palette) */
-  --overlay: color-mix(in srgb, var(--palette-slate-900) 37%, transparent);
-  --overlay-strong: color-mix(in srgb, var(--palette-slate-900) 40%, transparent);
-  --shadow-popover: 0 5px 16px color-mix(in srgb, var(--palette-slate-900) 12%, transparent);
-  --shadow-dialog: 0 12px 34px color-mix(in srgb, var(--palette-slate-900) 20%, transparent);
+  --overlay: color-mix(in srgb, var(--brand-950) 45%, transparent);
+  --overlay-strong: color-mix(in srgb, var(--brand-950) 55%, transparent);
+  --shadow-xs: 0 1px 2px color-mix(in srgb, var(--brand-950) 6%, transparent);
+  --shadow-sm: 0 1px 3px color-mix(in srgb, var(--brand-950) 7%, transparent), 0 1px 2px color-mix(in srgb, var(--brand-950) 4%, transparent);
+  --shadow-md: 0 6px 18px color-mix(in srgb, var(--brand-950) 9%, transparent), 0 2px 4px color-mix(in srgb, var(--brand-950) 4%, transparent);
+  --shadow-popover: 0 12px 32px color-mix(in srgb, var(--brand-950) 14%, transparent), 0 2px 6px color-mix(in srgb, var(--brand-950) 6%, transparent);
+  --shadow-dialog: 0 24px 60px color-mix(in srgb, var(--brand-950) 22%, transparent);
+  --shadow-button: 0 1px 2px color-mix(in srgb, var(--brand-700) 30%, transparent), 0 4px 10px color-mix(in srgb, var(--brand-600) 22%, transparent);
+  --topbar-bg: color-mix(in srgb, var(--surface) 86%, transparent);
 
   /* Charts */
-  --chart-line: var(--brand-500);
-  --chart-fill: var(--brand-400);
-  --chart-marker: var(--brand-300);
+  --chart-line: var(--brand-600);
+  --chart-fill: var(--brand-500);
+  --chart-marker: var(--highlight);
 
   /* Scrollbars */
   --scrollbar-size: 10px;
-  --scrollbar-track: var(--canvas);
-  --scrollbar-thumb-solid: var(--brand-300);
-  --scrollbar-thumb: linear-gradient(180deg, var(--brand-200) 0%, var(--brand-300) 100%);
+  --scrollbar-track: transparent;
+  --scrollbar-thumb-solid: var(--palette-slate-300);
+  --scrollbar-thumb: var(--palette-slate-300);
   --scrollbar-thumb-hover: var(--gradient-brand-vertical);
 
-  /* Shape and density */
-  --radius: 0;
-  --control-height: 34px;
-  --row-height: 40px;
-  --panel-padding: 14px;
-  --section-gap: 14px;
-  --heading-size: 28px;
+  /* Shape */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --duration-fast: 120ms;
+  --duration: 180ms;
+  --transition-colors: color var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease), box-shadow var(--duration) var(--ease);
+
+  /* Density */
+  --control-height: 36px;
+  --row-height: 44px;
+  --panel-padding: 16px;
+  --section-gap: 16px;
+  --heading-size: 26px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-body { min-width: 320px; margin: 0; font-size: 14px; line-height: 1.45; }
+body { min-width: 320px; margin: 0; font-size: 14px; line-height: 1.5; }
 button, input, select, textarea { font: inherit; border-radius: var(--radius); }
 button, select { cursor: pointer; }
 button { color: inherit; }
 button:disabled { opacity: .55; cursor: not-allowed; }
-a { color: inherit; }
+a { color: inherit; transition: var(--transition-colors); }
 button, a, input, select, textarea, summary { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 ::selection { color: var(--selection-ink); background: var(--selection-bg); }
 
-/* Global scrollbar — themed for every scroll container (page, tables, dialogs, sidebar). */
+/* Global scrollbar: themed for every scroll container (page, tables, dialogs, sidebar). */
 html { scrollbar-color: var(--scrollbar-thumb-solid) var(--scrollbar-track); scrollbar-width: thin; }
 ::-webkit-scrollbar { width: var(--scrollbar-size); height: var(--scrollbar-size); }
 ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
-::-webkit-scrollbar-thumb { border: 2px solid var(--scrollbar-track); border-radius: var(--scrollbar-size); background: var(--scrollbar-thumb); }
-::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background: var(--scrollbar-thumb-hover); }
-::-webkit-scrollbar-corner { background: var(--scrollbar-track); }
+::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: var(--radius-pill); background: var(--scrollbar-thumb) padding-box; }
+::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background: var(--scrollbar-thumb-hover) padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
 @supports not selector(::-webkit-scrollbar) {
   *:hover { scrollbar-color: var(--accent) var(--scrollbar-track); }
 }
 
 .workspace-page-header {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px var(--section-gap);
+  gap: 10px var(--section-gap);
 }
 .workspace-page-header h1 {
   margin: 0;
   color: var(--ink);
   font-size: var(--heading-size);
-  font-weight: 730;
+  font-weight: 720;
   line-height: 1.2;
-  letter-spacing: -.035em;
+  letter-spacing: -.03em;
 }
-.workspace-page-header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.workspace-page-header p { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
 
 .visually-hidden, .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 @media (max-width: 680px) {
-  :root { --control-height: 36px; --heading-size: 24px; }
+  :root { --control-height: 40px; --heading-size: 22px; --panel-padding: 14px; --section-gap: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
