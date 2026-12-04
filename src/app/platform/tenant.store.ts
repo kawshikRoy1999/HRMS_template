@@ -20,6 +20,18 @@ export interface ClientAdmin {
   status: AdminStatus;
   mfaEnrolled: boolean;
   lastSignIn: string;
+  /** Companies this administrator can open. Empty means every company of the client (client owners always). */
+  companyIds?: string[];
+}
+
+/** Companies an administrator may open; `null` means all of the client's companies. */
+export function adminCompanyIds(admin: ClientAdmin): string[] | null {
+  return admin.role === 'Client owner' || !admin.companyIds?.length ? null : admin.companyIds;
+}
+
+export function adminCanOpen(admin: ClientAdmin, companyId: string): boolean {
+  const ids = adminCompanyIds(admin);
+  return !ids || ids.includes(companyId);
 }
 
 export interface ClientActivity {
@@ -154,6 +166,7 @@ const seedClients: Client[] = [
       { id: 'adm-1', name: 'Ananya Sharma', email: 'ananya.sharma@acme.example', role: 'Client owner', status: 'Active', mfaEnrolled: true, lastSignIn: '2026-12-04' },
       { id: 'adm-2', name: 'Meera Shah', email: 'meera.shah@acme.example', role: 'HR administrator', status: 'Active', mfaEnrolled: true, lastSignIn: '2026-12-03' },
       { id: 'adm-3', name: 'Neha Kapoor', email: 'neha.kapoor@acme.example', role: 'Payroll administrator', status: 'Invited', mfaEnrolled: false, lastSignIn: '' },
+      { id: 'adm-4', name: 'Vikram Rao', email: 'vikram.rao@northstar.example', role: 'HR administrator', status: 'Active', mfaEnrolled: true, lastSignIn: '2026-12-02', companyIds: ['northstar'] },
     ],
     security: { ...defaultSecurity(), isolation: 'Dedicated schema', backupFrequency: 'Every 6 hours', retentionDays: 90, lastBackup: '2026-12-04 06:00', sso: 'Microsoft Entra ID', ipAllowlist: '203.0.113.0/24', apiAccess: true },
     activity: [

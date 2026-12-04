@@ -1,21 +1,23 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EmployeeStore, employeeName } from '../employees/employee.store';
 import { IconComponent } from '../shared/icon.component';
+import { brand } from '../shared/brand';
 import { WorkspaceService } from '../shared/workspace.service';
 import { MasterCatalog, MasterField, masterCatalogs, reservedAttendanceCodes } from './master-schema';
 import { MasterRecord, MasterStore, MasterValues } from './master-store';
-import { ButtonDirective, ControlDirective, IconButtonDirective, PanelDirective } from '../shared/ui/ui-primitives';
-import { SearchFieldComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
+import { ButtonDirective, ControlDirective, PanelDirective } from '../shared/ui/ui-primitives';
+import { SearchFieldComponent } from '../shared/ui/ui-fields';
+import { MasterFormComponent } from './master-form.component';
 import { TableRegionComponent } from '../shared/ui/ui-table';
 import { FindItem, RecordAction, RecordToolbarComponent } from '../shared/ui/ui-record-toolbar';
 import { downloadCsv, fileSlug, printDocument } from '../shared/record-output';
 
 @Component({
   selector: 'app-masters',
-  imports: [FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, IconButtonDirective, PanelDirective, SearchFieldComponent, SelectFieldComponent, TableRegionComponent, RecordToolbarComponent],
+  imports: [FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SearchFieldComponent, TableRegionComponent, RecordToolbarComponent, MasterFormComponent],
   templateUrl: './masters.component.html',
   styleUrl: './masters.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,8 +35,12 @@ export class MastersComponent {
   protected readonly recordId = computed(() => this.params().get('record'));
   protected readonly records = computed(() => {
     const catalog = this.catalog();
-    return catalog ? this.store.records(this.company(), catalog) : [];
+    if (!catalog) return [];
+    const records = this.store.records(this.company(), catalog);
+    // Company information is kept per client; an administrator sees only the companies they can open.
+    return catalog.tenant ? records.filter(record => this.companyCodes().includes(String(record.values['CompanyCode'] ?? '').toUpperCase())) : records;
   });
+  private readonly companyCodes = computed(() => this.workspace.companies().map(company => company.code));
   protected readonly record = computed(() => this.records().find(record => record.id === this.recordId()));
   protected readonly search = linkedSignal({ source: this.catalogSlug, computation: () => '' });
   protected readonly feedback = this.router.currentNavigation()?.extras.state?.['masterFeedback'] as string | undefined;
@@ -87,9 +93,10 @@ export class MastersComponent {
     return label;
   }
 
-  protected change(field: MasterField, value: string | boolean | number | null): void {
-    this.values.update(values => ({ ...values, [field.key]: typeof value === 'boolean' ? value : String(value ?? '') }));
-    this.error.set('');
+  protected readonly optionsFor = (field: MasterField) => this.options(field);
+
+  protected setValues(values: MasterValues): void {
+    this.values.set(values);
   }
 
   protected save(event: SubmitEvent, form: HTMLFormElement, catalog: MasterCatalog): void {
@@ -113,6 +120,12 @@ export class MastersComponent {
       return;
     }
     const id = this.record()?.id;
+    if (catalog.tenant && !this.companyCodes().includes(String(values['CompanyCode'] ?? '').toUpperCase())) {
+      this.error.set(`Company short code must be one of your companies: ${this.companyCodes().join(', ')}. New companies are added by your ${brand.name} account manager.`);
+      form.querySelector<HTMLElement>('#field-CompanyCode')?.focus();
+      return;
+    }
+    if (catalog.tenant) values['CompanyCode'] = String(values['CompanyCode']).toUpperCase();
     const keyValue = (value: string | boolean | undefined) => String(value ?? '').toLowerCase();
     const duplicate = catalog.unique.find(keys => this.records().some(record => record.id !== id &&
       keys.every(key => keyValue(record.values[key]) === keyValue(values[key]))));
@@ -191,7 +204,7 @@ export class MastersComponent {
   });
 
   protected scopeLabel(catalog: MasterCatalog): string {
-    return catalog.shared ? 'Platform catalog shared by all clients' : catalog.tenant ? `${this.workspace.client().name} · all companies` : this.company().name;
+    return catalog.shared ? 'Platform catalog shared by all clients' : catalog.tenant ? `${this.workspace.client().name} · ${this.workspace.companies().length < this.workspace.client().companies.length ? 'your companies' : 'all companies'}` : this.company().name;
   }
 
   protected noun(catalog: MasterCatalog): string {
@@ -263,53 +276,8 @@ export class MastersComponent {
     }]);
   }
 
-  /** Fields grouped into the screen sections from the guide (tabs and panels), in schema order. */
-  protected readonly sections = computed(() => {
-    const catalog = this.catalog();
-    if (!catalog) return [];
-    const names = Array.from(new Set(catalog.fields.map(field => field.section ?? 'Record details')));
-    return names.map(name => ({ name, fields: catalog.fields.filter(field => (field.section ?? 'Record details') === name) }));
-  });
   protected readonly reservedCodes = Object.entries(reservedAttendanceCodes);
-  protected readonly revealed = signal<Record<string, boolean>>({});
   protected readonly connection = linkedSignal<unknown, { tone: 'success' | 'warning' | 'danger'; text: string } | null>({ source: () => this.recordId(), computation: () => null });
-
-  protected chosen(field: MasterField): string[] {
-    return String(this.values()[field.key] ?? '').split(',').filter(Boolean);
-  }
-
-  protected toggleReveal(key: string): void {
-    this.revealed.update(state => ({ ...state, [key]: !state[key] }));
-  }
-
-  protected toggleOption(field: MasterField, option: string, checked: boolean): void {
-    const current = this.chosen(field);
-    const next = (field.options ?? []).filter(item => item === option ? checked : current.includes(item));
-    this.change(field, next.join(','));
-  }
-
-  protected async pickImage(field: MasterField, event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
-    if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 200 * 1024) {
-      this.error.set(`${field.label}: choose a PNG or JPG image under 200 KB.`);
-      return;
-    }
-    const dataUrl = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(file);
-    });
-    this.change(field, dataUrl);
-  }
-
-  protected image(field: MasterField): string {
-    const value = this.values()[field.key];
-    return typeof value === 'string' && value.startsWith('data:image/') ? value : '';
-  }
 
   /**
    * Browsers can't open TCP sockets to attendance devices, so this checks the settings and
@@ -336,10 +304,6 @@ export class MastersComponent {
       return;
     }
     this.connection.set({ tone: 'warning', text: `Settings are valid for ${ip}:${port}. The live device handshake runs from the attendance connector service, which isn't connected in this demo.` });
-  }
-
-  protected step(field: MasterField): number | null {
-    return field.type === 'number' ? 10 ** -(field.scale ?? 0) : null;
   }
 
   private hasDepartmentCycle(id: string | undefined, parent: string | boolean): boolean {

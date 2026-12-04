@@ -19,7 +19,8 @@ export const workspaceGuard: CanActivateFn = (_route, state) => {
     auth.signOut('client');
     return router.createUrlTree(['/login'], { queryParams: { reason: problem } });
   }
-  if (workspace.client().id !== session.clientId) workspace.signIn(session.clientId);
+  if (workspace.client().id !== session.clientId) workspace.signIn(session.clientId, auth.companyAccess(session));
+  else workspace.restrict(auth.companyAccess(session));
   return true;
 };
 

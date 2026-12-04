@@ -1,0 +1,16 @@
+:host { display: block; }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 11px 16px; padding: 12px var(--panel-padding); }
+.wide { grid-column: 1 / -1; }
+.ui-checkbox { align-self: end; }
+.form-section { margin: 0; padding: 0; border: 0; min-width: 0; }
+.form-section + .form-section { border-top: 1px solid var(--border); }
+.form-section > legend { float: left; width: 100%; padding: 10px var(--panel-padding) 0; color: var(--accent-hover); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.form-section > legend + * { clear: both; }
+.image-field { display: flex; align-items: center; gap: 10px; }
+.image-field label { cursor: pointer; }
+.image-field:has(input:focus-visible) label { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.image-frame { display: grid; place-items: center; width: 96px; height: 56px; overflow: hidden; border: 1px dashed var(--field-border); background: var(--gradient-brand-soft); color: var(--accent); font-size: 22px; }
+.image-frame img { width: 100%; height: 100%; object-fit: contain; }
+.password-field { display: flex; align-items: center; gap: 4px; }
+.password-field input { flex: 1; }
+@media (max-width: 580px) { .fields { grid-template-columns: 1fr; } }

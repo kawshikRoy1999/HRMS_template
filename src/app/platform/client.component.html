@@ -178,20 +178,29 @@
           <section appPanel aria-labelledby="companies-title">
             <div class="collection-toolbar">
               <div><h2 id="companies-title">Companies <span class="count">{{ client.companies.length }} / {{ plan()?.maximumCompanies }}</span></h2>
-                <p class="note">Each company is a legal entity with its own employees, branches and masters. Company information is shared within this client only.</p></div>
+                <p class="note">Each company is a legal entity with its own employees, branches and masters. Onboarding captures its Company information and invites its administrator.</p></div>
+              @if (saved()) {
+                <a appButton="primary" [routerLink]="['/superadmin/clients', client.id, 'companies', 'new']" [class.disabled]="dirty() || client.companies.length >= (plan()?.maximumCompanies ?? 1)"
+                  [attr.aria-disabled]="dirty() || client.companies.length >= (plan()?.maximumCompanies ?? 1) ? 'true' : null" (click)="guardLeave($event)"
+                  [title]="dirty() ? 'Save or discard your changes first' : client.companies.length >= (plan()?.maximumCompanies ?? 1) ? 'The plan’s company limit is reached' : 'Onboard a company'"><app-icon name="plus" /> Onboard company</a>
+              }
             </div>
             @if (client.companies.length) {
-              <app-table-region label="Companies" minWidth="720px">
+              <app-table-region label="Companies" minWidth="820px">
                 <table>
-                  <thead><tr><th scope="col">Company name</th><th scope="col">Short name</th><th scope="col">Code</th><th scope="col" class="numeric">Employees</th><th scope="col">Created</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                  <thead><tr><th scope="col">Company</th><th scope="col">Short name</th><th scope="col" class="numeric">Employees</th><th scope="col">Onboarding</th><th scope="col">Created</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
                   <tbody>
                     @for (company of client.companies; track company.id) {
                       @let employees = employeesIn(company.id);
+                      @let steps = onboarding(company);
                       <tr>
-                        <td><input appControl [attr.aria-label]="'Company name for ' + company.code" maxlength="120" [ngModel]="company.name" (ngModelChange)="updateCompany(company.id, { name: $event })"></td>
-                        <td><input appControl class="short" [attr.aria-label]="'Short name for ' + company.code" maxlength="30" [ngModel]="company.shortName" (ngModelChange)="updateCompany(company.id, { shortName: $event })"></td>
-                        <td>{{ company.code }}</td>
+                        <td>@if (saved()) { <a class="row-link" [routerLink]="['/superadmin/clients', client.id, 'companies', company.id]" (click)="guardLeave($event)">{{ company.name }}</a> } @else { <strong>{{ company.name }}</strong> }<small class="sub">{{ company.code }}</small></td>
+                        <td>{{ company.shortName }}</td>
                         <td class="numeric">{{ employees }}</td>
+                        <td>
+                          <app-status [tone]="steps.done === 3 ? 'success' : steps.info ? 'warning' : 'danger'">{{ steps.done === 3 ? 'Complete' : steps.done + ' of 3' }}</app-status>
+                          <small class="sub">{{ steps.info ? 'Info complete' : 'Info missing' }} · {{ steps.active ? 'Admin active' : steps.invited ? 'Admin invited' : 'No company admin' }}</small>
+                        </td>
                         <td>{{ formatDate(company.createdOn) }}</td>
                         <td class="row-actions">
                           <button type="button" appIconButton="quiet" [attr.aria-label]="'Remove ' + company.name" [disabled]="employees > 0 || client.companies.length <= 1"
@@ -203,18 +212,8 @@
                 </table>
               </app-table-region>
             } @else {
-              <p class="empty-note">No companies yet. If you save without adding one, a company is created from the client name and code.</p>
+              <p class="empty-note">No companies yet. When you save, a company is created from the client name and code; then open it here to complete its Company information.</p>
             }
-            <div class="add-row" role="group" aria-labelledby="add-company-title">
-              <h3 id="add-company-title">Add company</h3>
-              <div class="ui-form-grid">
-                <div class="ui-field"><label for="new-company-name">Company name</label><input appControl id="new-company-name" maxlength="120" [ngModel]="newCompany().name" (ngModelChange)="newCompany.set({ name: $event, shortName: newCompany().shortName, code: newCompany().code })" (keydown.enter)="$event.preventDefault(); addCompany()"></div>
-                <div class="ui-field"><label for="new-company-short">Short name <span class="ui-optional">Optional</span></label><input appControl id="new-company-short" maxlength="30" [ngModel]="newCompany().shortName" (ngModelChange)="newCompany.set({ name: newCompany().name, shortName: $event, code: newCompany().code })" (keydown.enter)="$event.preventDefault(); addCompany()"></div>
-                <div class="ui-field"><label for="new-company-code">Company code</label><input appControl id="new-company-code" maxlength="16" class="upper" [ngModel]="newCompany().code" (ngModelChange)="newCompany.set({ name: newCompany().name, shortName: newCompany().shortName, code: $event })" (keydown.enter)="$event.preventDefault(); addCompany()"></div>
-                <div class="add-action"><button type="button" appButton="secondary" (click)="addCompany()"><app-icon name="plus" /> Add company</button></div>
-              </div>
-              @if (companyError()) { <p class="ui-field-error" role="alert">{{ companyError() }}</p> }
-            </div>
           </section>
         }
 
@@ -225,14 +224,24 @@
                 <p class="note">They sign in to this client’s workspace and manage its users and roles. Invitations are emailed when you save.</p></div>
             </div>
             @if (client.admins.length) {
-              <app-table-region label="Client administrators" minWidth="820px">
+              <app-table-region label="Client administrators" minWidth="980px">
                 <table>
-                  <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">MFA</th><th scope="col">Last sign-in</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                  <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Company access</th><th scope="col">Status</th><th scope="col">MFA</th><th scope="col">Last sign-in</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
                   <tbody>
                     @for (admin of client.admins; track admin.id) {
                       <tr>
                         <td><strong>{{ admin.name }}</strong><small class="sub">{{ admin.email }}</small></td>
                         <td><app-select-field><select appControl [attr.aria-label]="'Role for ' + admin.name" [ngModel]="admin.role" (ngModelChange)="updateAdmin(admin.id, { role: $event })">@for (item of adminRoles; track item.role) { <option [value]="item.role">{{ item.role }}</option> }</select></app-select-field></td>
+                        <td>
+                          @if (admin.role === 'Client owner' || client.companies.length <= 1) { <span>All companies</span> } @else {
+                            <fieldset class="access" [attr.aria-label]="'Company access for ' + admin.name">
+                              @for (company of client.companies; track company.id) {
+                                <label class="ui-checkbox"><input appControl type="checkbox" [checked]="!!admin.companyIds?.includes(company.id)" (change)="toggleAccess(admin.id, company.id, $any($event.target).checked)"> {{ company.shortName }}</label>
+                              }
+                              <small class="sub">{{ admin.companyIds?.length ? 'Only the ticked companies' : 'None ticked: all companies' }}</small>
+                            </fieldset>
+                          }
+                        </td>
                         <td><app-select-field><select appControl [attr.aria-label]="'Status for ' + admin.name" [ngModel]="admin.status" (ngModelChange)="updateAdmin(admin.id, { status: $event })">@for (item of adminStatuses; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></td>
                         <td>@if (admin.mfaEnrolled) { <app-status tone="success">Enrolled</app-status> } @else { <app-status [tone]="client.security.mfaRequired ? 'warning' : 'neutral'">Not enrolled</app-status> }</td>
                         <td>{{ admin.lastSignIn ? formatDate(admin.lastSignIn) : 'Never' }}</td>
@@ -248,10 +257,13 @@
             <div class="add-row" role="group" aria-labelledby="add-admin-title">
               <h3 id="add-admin-title">Invite administrator</h3>
               <div class="ui-form-grid">
-                <div class="ui-field"><label for="new-admin-name">Full name</label><input appControl id="new-admin-name" maxlength="80" autocomplete="off" [ngModel]="newAdmin().name" (ngModelChange)="newAdmin.set({ name: $event, email: newAdmin().email, role: newAdmin().role })" (keydown.enter)="$event.preventDefault(); addAdmin()"></div>
-                <div class="ui-field"><label for="new-admin-email">Work email</label><input appControl id="new-admin-email" type="email" maxlength="120" autocomplete="off" [ngModel]="newAdmin().email" (ngModelChange)="newAdmin.set({ name: newAdmin().name, email: $event, role: newAdmin().role })" (keydown.enter)="$event.preventDefault(); addAdmin()"></div>
+                <div class="ui-field"><label for="new-admin-name">Full name</label><input appControl id="new-admin-name" maxlength="80" autocomplete="off" [ngModel]="newAdmin().name" (ngModelChange)="newAdmin.set({ name: $event, email: newAdmin().email, role: newAdmin().role, companyId: newAdmin().companyId })" (keydown.enter)="$event.preventDefault(); addAdmin()"></div>
+                <div class="ui-field"><label for="new-admin-email">Work email</label><input appControl id="new-admin-email" type="email" maxlength="120" autocomplete="off" [ngModel]="newAdmin().email" (ngModelChange)="newAdmin.set({ name: newAdmin().name, email: $event, role: newAdmin().role, companyId: newAdmin().companyId })" (keydown.enter)="$event.preventDefault(); addAdmin()"></div>
                 <div class="ui-field"><label for="new-admin-role">Role</label>
-                  <app-select-field><select appControl id="new-admin-role" [ngModel]="newAdmin().role" (ngModelChange)="newAdmin.set({ name: newAdmin().name, email: newAdmin().email, role: $event })">@for (item of adminRoles; track item.role) { <option [value]="item.role">{{ item.role }}</option> }</select></app-select-field></div>
+                  <app-select-field><select appControl id="new-admin-role" [ngModel]="newAdmin().role" (ngModelChange)="newAdmin.set({ name: newAdmin().name, email: newAdmin().email, role: $event, companyId: newAdmin().companyId })">@for (item of adminRoles; track item.role) { <option [value]="item.role">{{ item.role }}</option> }</select></app-select-field></div>
+                <div class="ui-field"><label for="new-admin-access">Company access</label>
+                  <app-select-field><select appControl id="new-admin-access" [disabled]="newAdmin().role === 'Client owner'" [ngModel]="newAdmin().role === 'Client owner' ? '' : newAdmin().companyId" (ngModelChange)="newAdmin.set({ name: newAdmin().name, email: newAdmin().email, role: newAdmin().role, companyId: $event })">
+                    <option value="">All companies</option>@for (company of client.companies; track company.id) { <option [value]="company.id">{{ company.name }} only</option> }</select></app-select-field></div>
                 <div class="add-action"><button type="button" appButton="secondary" (click)="addAdmin()"><app-icon name="mail" /> Invite</button></div>
               </div>
               @if (adminError()) { <p class="ui-field-error" role="alert">{{ adminError() }}</p> }

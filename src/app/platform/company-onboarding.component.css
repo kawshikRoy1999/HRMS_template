@@ -1,0 +1,6 @@
+.checklist { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 10px var(--panel-padding); list-style: none; font-size: 13px; }
+.checklist li { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.checklist li.done { color: var(--ink); }
+.checklist li.done app-icon { color: var(--success); }
+.onboarding-form > section { margin-bottom: var(--section-gap); }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; }

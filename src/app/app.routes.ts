@@ -23,6 +23,7 @@ const loadEmployees = () => import('./employees/employees.component').then((modu
 const loadOperations = () => import('./operations/operations.component').then((module) => module.OperationsComponent);
 const loadPlatform = () => import('./platform/platform.component').then((module) => module.PlatformComponent);
 const loadClient = () => import('./platform/client.component').then((module) => module.ClientComponent);
+const loadOnboarding = () => import('./platform/company-onboarding.component').then((module) => module.CompanyOnboardingComponent);
 const loadMasters = () => import('./masters/masters.component').then((module) => module.MastersComponent);
 
 function operationRoute(path: string): Route {
@@ -49,6 +50,8 @@ export const routes: Routes = [
       { path: '', title: 'Clients', loadComponent: loadPlatform },
       { path: 'clients/new', title: 'Add client', loadComponent: loadClient },
       { path: 'clients/:id', title: 'Client', loadComponent: loadClient },
+      { path: 'clients/:id/companies/new', title: 'Onboard company', loadComponent: loadOnboarding },
+      { path: 'clients/:id/companies/:companyId', title: 'Company information', loadComponent: loadOnboarding },
       { path: ':section', title: 'Super admin', loadComponent: loadPlatform },
     ],
   },

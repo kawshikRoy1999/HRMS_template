@@ -47,15 +47,27 @@ export class WorkspaceService {
   private readonly clientId = signal(readKey(clientKey));
   private readonly companyId = signal(readKey(companyKey));
   private readonly support = signal(readSupport());
+  /** Companies the signed-in administrator may open (null: every company of the client). Not applied during support access. */
+  private readonly allowed = signal<readonly string[] | null>(null);
 
   readonly client = computed<Client>(() => this.tenants.client(this.clientId())
     ?? this.tenants.clientForCompany(this.companyId() ?? '')
     ?? this.tenants.clients()[0]);
-  readonly companies = computed(() => this.client().companies);
-  readonly company = computed<Company>(() => this.companies().find(company => company.id === this.companyId()) ?? this.companies()[0]);
-  private readonly modules = computed(() => new Set<string>(this.client().modules));
   /** True while a super admin is viewing this client's workspace for support. */
   readonly supportAccess = computed(() => this.support()?.clientId === this.client().id);
+  readonly companies = computed(() => {
+    const allowed = this.supportAccess() ? null : this.allowed();
+    return allowed ? this.client().companies.filter(company => allowed.includes(company.id)) : this.client().companies;
+  });
+  readonly company = computed<Company>(() => this.companies().find(company => company.id === this.companyId()) ?? this.companies()[0]);
+  private readonly modules = computed(() => new Set<string>(this.client().modules));
+
+  /** Limits the workspace to the administrator's companies (null: all). Moves off a company that is no longer allowed. */
+  restrict(companyIds: readonly string[] | null): void {
+    if (JSON.stringify(companyIds) !== JSON.stringify(this.allowed())) this.allowed.set(companyIds);
+    const current = this.companyId();
+    if (!this.companies().some(company => company.id === current) && this.companies()[0]) this.select(this.companies()[0]);
+  }
 
   /** Whether the current client's subscription includes a module. Core HR is always on. */
   entitled(key: ModuleKey | undefined): boolean {
@@ -69,14 +81,13 @@ export class WorkspaceService {
   }
 
   /** A company user signed in: open their own client's workspace (keeping the last company they used there). */
-  signIn(clientId: string): void {
+  signIn(clientId: string, companyIds: readonly string[] | null = null): void {
     const client = this.tenants.client(clientId);
     if (!client) return;
     this.support.set(null);
     writeKey(supportKey, null);
     this.setClient(client.id);
-    const company = client.companies.find(item => item.id === this.companyId()) ?? client.companies[0];
-    if (company) this.select(company);
+    this.restrict(companyIds);
   }
 
   /** Super admin support access: opens a client's workspace and remembers the workspace to return to. */

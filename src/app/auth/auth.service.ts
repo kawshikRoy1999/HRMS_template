@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { brand } from '../shared/brand';
-import { Client, TenantStore, daysUntil } from '../platform/tenant.store';
+import { Client, ClientAdmin, TenantStore, adminCompanyIds, daysUntil } from '../platform/tenant.store';
 import { WorkspaceService } from '../shared/workspace.service';
 import { DEMO_CLIENT_PASSWORD, DEMO_SUPER_ADMIN } from './demo-accounts';
 
@@ -59,11 +59,23 @@ export class AuthService {
   readonly clientSession = computed(() => this.sessions().client);
   readonly adminSession = computed(() => this.sessions().superadmin);
 
+  constructor() {
+    const session = this.sessions().client;
+    if (session) this.workspace.restrict(this.companyAccess(session));
+  }
+
   /** Checks whether a company user may use their workspace right now. */
   accessProblem(session: Session): AccessProblem | null {
     const client = this.tenants.client(session.clientId);
     const admin = client?.admins.find(item => item.email.toLowerCase() === session.email.toLowerCase());
-    return this.problemFor(client, admin?.status);
+    return this.problemFor(client, admin);
+  }
+
+  /** The companies a company user may open, read fresh so access changes apply on the next page. Null: all. */
+  companyAccess(session: Session): string[] | null {
+    const client = this.tenants.client(session.clientId);
+    const admin = client?.admins.find(item => item.email.toLowerCase() === session.email.toLowerCase());
+    return admin ? adminCompanyIds(admin) : null;
   }
 
   signInClient(email: string, password: string): SignInResult {
@@ -73,10 +85,10 @@ export class AuthService {
     const match = this.tenants.clients().flatMap(client => client.admins.map(admin => ({ client, admin })))
       .find(item => item.admin.email.toLowerCase() === address);
     if (!match || password !== DEMO_CLIENT_PASSWORD) return this.fail('client');
-    const problem = this.problemFor(match.client, match.admin.status);
+    const problem = this.problemFor(match.client, match.admin);
     if (problem) return { ok: false, message: accessMessages[problem] };
     this.succeed('client', { kind: 'client', email: match.admin.email, name: match.admin.name, role: match.admin.role, clientId: match.client.id, signedInAt: new Date().toISOString() });
-    this.workspace.signIn(match.client.id);
+    this.workspace.signIn(match.client.id, adminCompanyIds(match.admin));
     return { ok: true };
   }
 
@@ -93,8 +105,11 @@ export class AuthService {
     this.store(kind, null);
   }
 
-  private problemFor(client: Client | undefined, status: string | undefined): AccessProblem | null {
-    if (!client || !status) return 'removed';
+  private problemFor(client: Client | undefined, admin: ClientAdmin | undefined): AccessProblem | null {
+    const status = admin?.status;
+    if (!client || !admin) return 'removed';
+    const ids = adminCompanyIds(admin);
+    if (ids && !client.companies.some(company => ids.includes(company.id))) return 'removed';
     if (client.status === 'Suspended') return 'suspended';
     if (client.status === 'Cancelled') return 'cancelled';
     if (client.status === 'Trial' && daysUntil(client.trialEndsOn) < 0) return 'trial-ended';

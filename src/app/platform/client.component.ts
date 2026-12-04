@@ -18,7 +18,9 @@ import {
   invoiceAmount, isolationModels, moduleReleases, monthlyRevenue, paymentMethods, planById, platformModules, platformPlans, rupees, ssoProviders, timeZones,
 } from './platform-catalog';
 import { dueLabel, statusTone } from './platform.component';
-import { Client, ClientAdmin, ClientCompany, ClientSecurity, TenantStore, addDays, addMonths, blankClient, initialsOf, planModules, today } from './tenant.store';
+import { OnboardingStatus, onboardingStatus } from './company-onboarding';
+import { MasterStore } from '../masters/master-store';
+import { Client, ClientAdmin, ClientCompany, ClientSecurity, TenantStore, addDays, adminCompanyIds, addMonths, blankClient, initialsOf, planModules, today } from './tenant.store';
 
 type TabId = 'profile' | 'subscription' | 'modules' | 'companies' | 'admins' | 'security' | 'activity';
 type StatusAction = 'convert' | 'extend' | 'suspend' | 'reactivate' | 'cancel';
@@ -31,7 +33,6 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 const IPV4 = '(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)';
 const IP_OR_CIDR = new RegExp(`^${IPV4}(\\.${IPV4}){3}(/(3[0-2]|[12]?\\d))?$`);
-const accents: readonly ClientCompany['accent'][] = ['brand', 'info', 'warm'];
 
 @Component({
   selector: 'app-client',
@@ -47,6 +48,7 @@ export class ClientComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly tenants = inject(TenantStore);
   private readonly people = inject(EmployeeStore);
+  private readonly masters = inject(MasterStore);
   private readonly workspace = inject(WorkspaceService);
   private readonly params = toSignal(this.route.paramMap, { requireSync: true });
   private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
@@ -161,9 +163,7 @@ export class ClientComponent {
   });
 
   // ---- Companies and administrators being added ----
-  protected readonly newCompany = signal({ name: '', shortName: '', code: '' });
-  protected readonly newAdmin = signal<{ name: string; email: string; role: AdminRole }>({ name: '', email: '', role: 'HR administrator' });
-  protected readonly companyError = signal('');
+  protected readonly newAdmin = signal<{ name: string; email: string; role: AdminRole; companyId: string }>({ name: '', email: '', role: 'HR administrator', companyId: '' });
   protected readonly adminError = signal('');
 
   protected selectTab(id: string): void {
@@ -218,45 +218,43 @@ export class ClientComponent {
     return this.people.list(companyId).length;
   }
 
-  protected updateCompany(id: string, changes: Partial<ClientCompany>): void {
-    this.patch({ companies: this.draft().companies.map(company => company.id === id ? { ...company, ...changes, initials: initialsOf(changes.shortName ?? company.shortName).charAt(0) } : company) });
-  }
-
   protected removeCompany(company: ClientCompany): void {
     if (this.employeesIn(company.id) || this.draft().companies.length <= 1) return;
-    this.patch({ companies: this.draft().companies.filter(item => item.id !== company.id) });
+    this.patch({
+      companies: this.draft().companies.filter(item => item.id !== company.id),
+      admins: this.draft().admins.map(admin => admin.companyIds?.includes(company.id) ? { ...admin, companyIds: admin.companyIds.filter(id => id !== company.id) } : admin),
+    });
   }
 
-  protected addCompany(): void {
-    const input = this.newCompany();
-    const name = input.name.trim();
-    const shortName = input.shortName.trim() || name.split(/\s+/)[0] || '';
-    const code = input.code.trim().toUpperCase();
-    const companies = this.draft().companies;
-    const limit = this.plan()?.maximumCompanies ?? 1;
-    const problem = !name ? 'Enter the company name.'
-      : !CODE.test(code) ? 'Enter a company code of 2–16 capital letters, digits or hyphens.'
-      : companies.some(company => company.name.toLowerCase() === name.toLowerCase()) ? 'This client already has a company with that name.'
-      : companies.some(company => company.code === code) ? 'This client already uses that company code.'
-      : companies.length >= limit ? `The ${this.plan()?.name} plan allows up to ${limit} ${limit === 1 ? 'company' : 'companies'}. Change the plan to add more.`
-      : '';
-    this.companyError.set(problem);
-    if (problem) {
-      this.focus(!name ? '#new-company-name' : '#new-company-code');
-      return;
-    }
-    const company: ClientCompany = {
-      id: this.tenants.uniqueCompanyId(`${this.draft().subdomain || this.draft().code} ${shortName}`, companies.map(item => item.id)),
-      name, shortName, code, initials: initialsOf(shortName).charAt(0), accent: accents[companies.length % accents.length], createdOn: today(),
-    };
-    this.patch({ companies: [...companies, company] });
-    this.newCompany.set({ name: '', shortName: '', code: '' });
-    this.focus('#new-company-name');
+  protected onboarding(company: ClientCompany): OnboardingStatus {
+    const client = this.saved();
+    return client ? onboardingStatus(this.masters, client, company) : { info: false, invited: false, active: false, done: 0 };
+  }
+
+  /** Onboarding opens another page, so unsaved client changes must be saved or discarded first. */
+  protected guardLeave(event: Event): void {
+    const client = this.draft();
+    if (!this.dirty() && !((event.currentTarget as HTMLElement).getAttribute('aria-disabled'))) return;
+    event.preventDefault();
+    this.error.set(this.dirty() ? 'Save or discard your changes before opening a company.' : `The ${this.plan()?.name} plan allows up to ${this.plan()?.maximumCompanies} companies for ${client.name}. Change the plan to add more.`);
   }
 
   // ---- Administrators ----
   protected updateAdmin(id: string, changes: Partial<ClientAdmin>): void {
     this.patch({ admins: this.draft().admins.map(admin => admin.id === id ? { ...admin, ...changes } : admin) });
+  }
+
+  protected accessLabel(client: Client, admin: ClientAdmin): string {
+    const ids = adminCompanyIds(admin);
+    return ids ? client.companies.filter(company => ids.includes(company.id)).map(company => company.name).join(', ') || 'no companies' : 'all companies';
+  }
+
+  protected toggleAccess(adminId: string, companyId: string, on: boolean): void {
+    const admin = this.draft().admins.find(item => item.id === adminId);
+    if (!admin) return;
+    const next = new Set(admin.companyIds ?? []);
+    if (on) next.add(companyId); else next.delete(companyId);
+    this.updateAdmin(adminId, { companyIds: this.draft().companies.map(company => company.id).filter(id => next.has(id)) });
   }
 
   protected removeAdmin(id: string): void {
@@ -276,8 +274,8 @@ export class ClientComponent {
       this.focus(!name ? '#new-admin-name' : '#new-admin-email');
       return;
     }
-    this.patch({ admins: [...this.draft().admins, { id: crypto.randomUUID(), name, email, role: input.role, status: 'Invited', mfaEnrolled: false, lastSignIn: '' }] });
-    this.newAdmin.set({ name: '', email: '', role: 'HR administrator' });
+    this.patch({ admins: [...this.draft().admins, { id: crypto.randomUUID(), name, email, role: input.role, status: 'Invited', mfaEnrolled: false, lastSignIn: '', ...(input.companyId && input.role !== 'Client owner' ? { companyIds: [input.companyId] } : {}) }] });
+    this.newAdmin.set({ name: '', email: '', role: 'HR administrator', companyId: '' });
     this.focus('#new-admin-name');
   }
 
@@ -392,6 +390,7 @@ export class ClientComponent {
     after.admins.forEach(admin => {
       const old = before.admins.find(item => item.id === admin.id);
       if (old && (old.role !== admin.role || old.status !== admin.status)) out.push(`Administrator ${admin.name} is now ${admin.role}, ${admin.status.toLowerCase()}.`);
+      if (old && (old.companyIds ?? []).join() !== (admin.companyIds ?? []).join()) out.push(`Administrator ${admin.name} can now open ${this.accessLabel(after, admin)}.`);
     });
     if (JSON.stringify(before.security) !== JSON.stringify(after.security)) out.push('Security and data settings updated.');
     const profileKeys: (keyof Client)[] = ['name', 'legalName', 'code', 'subdomain', 'industry', 'size', 'country', 'timeZone', 'gstin', 'address', 'billingContact', 'billingEmail', 'billingPhone', 'accountManager', 'notes'];
@@ -476,7 +475,7 @@ export class ClientComponent {
       ['Section', 'Field', 'Value'],
       ...this.summary(client).flatMap(section => section.rows.map(row => [section.title, ...row])),
       ...client.companies.map(company => ['Companies', company.name, `${company.code} · ${this.employeesIn(company.id)} employees`]),
-      ...client.admins.map(admin => ['Administrators', admin.name, `${admin.email} · ${admin.role} · ${admin.status}`]),
+      ...client.admins.map(admin => ['Administrators', admin.name, `${admin.email} · ${admin.role} · ${admin.status} · ${this.accessLabel(client, admin)}`]),
       ['Modules', 'Enabled', client.modules.map(key => platformModules.find(module => module.key === key)?.label ?? key).join(', ')],
       ['Plan', 'Price per seat', plan?.pricePerSeat ?? ''],
     ]);
@@ -488,7 +487,7 @@ export class ClientComponent {
     printDocument(client.name, `${client.code} · ${client.status} · ${planById(client.planId)?.name} plan`, [
       ...this.summary(client),
       { title: 'Companies', columns: ['Company', 'Code', 'Employees', 'Created'], rows: client.companies.map(company => [company.name, company.code, this.employeesIn(company.id), formatDate(company.createdOn)]) },
-      { title: 'Administrators', columns: ['Name', 'Email', 'Role', 'Status'], rows: client.admins.map(admin => [admin.name, admin.email, admin.role, admin.status]) },
+      { title: 'Administrators', columns: ['Name', 'Email', 'Role', 'Company access', 'Status'], rows: client.admins.map(admin => [admin.name, admin.email, admin.role, this.accessLabel(client, admin), admin.status]) },
       { title: 'Modules', rows: platformModules.filter(module => client.modules.includes(module.key)).map(module => [module.label, module.release]) },
     ]);
   }
