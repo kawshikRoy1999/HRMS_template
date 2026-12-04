@@ -58,12 +58,14 @@
       <div class="step-body">
         @switch (step().id) {
           @case ('admin') {
-            <p class="note step-intro">Company administrators can open this company’s workspace. You can record a demo invitation now or skip this step.</p>
+            <p class="note step-intro">You can record a demo invitation now or skip this step. Once saved, use Activate demo access to let the administrator sign in with the company demo password.</p>
             @if (admins().length) {
               <ul class="admin-list">
                 @for (admin of admins(); track admin.id) {
                   <li><span class="client-avatar ui-tone" aria-hidden="true">{{ admin.name.charAt(0) }}</span><div><strong>{{ admin.name }}</strong><small class="sub">{{ admin.email }} · {{ admin.role }}</small></div>
-                    <app-status [tone]="admin.status === 'Active' ? 'success' : admin.status === 'Invited' ? 'warning' : 'neutral'">{{ admin.status }}</app-status></li>
+                    <app-status [tone]="admin.status === 'Active' ? 'success' : admin.status === 'Invited' ? 'warning' : 'neutral'">{{ admin.status }}</app-status>
+                    @if (admin.status === 'Invited') { <button appButton="secondary" type="button" [attr.aria-label]="'Activate demo access for ' + admin.name" (click)="activateAdministrator(admin.id)">Activate demo access</button> }
+                  </li>
                 }
               </ul>
             }
@@ -87,7 +89,7 @@
               }
               <section class="review-group">
                 <header><h3>Administrator</h3><button type="button" appButton="quiet" (click)="goTo(steps.length - 2)">Edit</button></header>
-                @if (invite().name || invite().email) { <p>{{ invite().name }} · {{ invite().email }} · {{ invite().role }} <span class="note">(invited on save)</span></p> }
+                @if (invite().name || invite().email) { <p>{{ invite().name }} · {{ invite().email }} · {{ invite().role }} <span class="note">(awaits activation after save)</span></p> }
                 @else if (admins().length) { <p>{{ admins().length }} administrator(s) already have access.</p> }
                 @else { <p class="note">No company administrator. You can invite one later.</p> }
               </section>

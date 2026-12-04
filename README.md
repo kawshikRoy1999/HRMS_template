@@ -29,9 +29,9 @@ Use the company selector to compare Acme Technologies with Northstar Services. U
 
 ## Platform onboarding
 
-At `/superadmin/login`, the platform owner can use the demo sign-in and open **Super admins** to add delegates. Share the displayed demo access code with that delegate for sign-in in the same browser. The owner sees all companies. Each delegate sees the companies they onboarded.
+At `/superadmin/login`, **Use platform owner demo** opens the owner role and **Use super admin demo** fills the built-in delegate account. The owner can also open **Super admins** to add delegates who sign in with a generated demo access code in the same browser. The owner sees all companies. Each delegate sees the companies they onboarded.
 
-Use **Companies → Onboard company** to set up a company and provision its workspace with a 30-day Starter trial in one flow. Existing subscription records are available to the platform owner under **Subscriptions**.
+Use **Companies → Onboard company** to set up a company and provision its workspace with a 30-day Starter trial in one flow. If you record an administrator invitation, reopen the **Administrator** step after saving and choose **Activate demo access**. The administrator then signs in at `/login` with their email and the company demo password shown by **Use demo account**. Existing subscription records are available to the platform owner under **Subscriptions**.
 
 ## Source map
 

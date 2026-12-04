@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { formatDate } from '../employees/master/employee-fields';
 import { MasterStore } from '../masters/master-store';
@@ -24,8 +25,16 @@ export class CompanyDirectoryComponent {
   private readonly masters = inject(MasterStore);
   private readonly workspace = inject(WorkspaceService);
   private readonly router = inject(Router);
+  private readonly query = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
 
   protected readonly owner = this.auth.isPlatformOwner;
+  protected readonly accessMessage = computed(() => {
+    switch (this.query().get('access')) {
+      case 'owner-required': return 'This page is available to the platform owner.';
+      case 'company-unavailable': return 'This company is unavailable to your account.';
+      default: return '';
+    }
+  });
   protected readonly search = signal('');
   protected readonly formatDate = formatDate;
   protected readonly rows = computed(() => this.tenants.companies()

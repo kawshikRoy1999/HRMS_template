@@ -34,10 +34,11 @@ export const superAdminGuard: CanActivateFn = (_route, state) => {
   return inject(Router).createUrlTree(['/superadmin/login'], { queryParams: state.url !== '/superadmin' ? { returnUrl: state.url } : {} });
 };
 
-export const platformOwnerGuard: CanActivateFn = () => inject(AuthService).isPlatformOwner() || inject(Router).createUrlTree(['/superadmin']);
+export const platformOwnerGuard: CanActivateFn = () => inject(AuthService).isPlatformOwner()
+  || inject(Router).createUrlTree(['/superadmin'], { queryParams: { access: 'owner-required' } });
 
 export const companyAdminGuard: CanActivateFn = route => {
   const auth = inject(AuthService);
   const company = inject(TenantStore).companies().find(item => item.company.id === route.paramMap.get('companyId'))?.company;
-  return !!company && auth.canManageCompany(company) || inject(Router).createUrlTree(['/superadmin']);
+  return auth.canManageCompany(company) || inject(Router).createUrlTree(['/superadmin'], { queryParams: { access: 'company-unavailable' } });
 };

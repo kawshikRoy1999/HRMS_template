@@ -36,7 +36,7 @@
       <table>
         <thead><tr><th scope="col">Name</th><th scope="col">Work email</th><th scope="col">Status</th><th scope="col">Added</th></tr></thead>
         <tbody>@for (admin of admins(); track admin.email) {
-          <tr><th scope="row">{{ admin.name }}</th><td>{{ admin.email }}</td><td><app-status tone="success">Active</app-status></td><td>{{ formatDate(admin.createdOn.slice(0, 10)) }}</td></tr>
+          <tr><th scope="row">{{ admin.name }}</th><td>{{ admin.email }}</td><td><app-status tone="success">Active</app-status></td><td>{{ admin.createdOn ? formatDate(admin.createdOn.slice(0, 10)) : 'Built-in demo' }}</td></tr>
         }</tbody>
       </table>
     </app-table-region>

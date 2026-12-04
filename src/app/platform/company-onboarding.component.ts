@@ -132,6 +132,11 @@ export class CompanyOnboardingComponent {
 
   /** Checks the current step's fields (required and format) before moving on. */
   protected next(): void {
+    if (this.step().id === 'admin') {
+      const invite = this.invite();
+      const problem = this.invitationProblem(invite.name.trim(), invite.email.trim().toLowerCase());
+      if (problem) return this.fail(...problem);
+    }
     const panel = this.host.nativeElement.querySelector<HTMLElement>('.step-body');
     const invalid = panel ? Array.from(panel.querySelectorAll<HTMLInputElement>('input, select, textarea')).find(control => !control.checkValidity()) : undefined;
     const missing = this.catalog.fields.find(field => this.step().keys.includes(field.key) && field.required && !String(this.values()[field.key] ?? '').trim());
@@ -169,6 +174,22 @@ export class CompanyOnboardingComponent {
     this.error.set('');
   }
 
+  protected activateAdministrator(id: string): void {
+    const company = this.company();
+    const client = this.client();
+    const admin = this.admins().find(item => item.id === id && item.status === 'Invited');
+    if (!company || !client || !admin || !this.auth.canManageCompany(company)) return;
+    const admins = client.admins.map(item => item.id === admin.id ? { ...item, status: 'Active' as const } : item);
+    const saved = this.tenants.save({ ...client, admins }, [`Demo workspace access activated for ${admin.name} at ${company.name}.`], { actor: this.auth.adminSession()?.name });
+    if (!saved) {
+      this.error.set('This browser could not activate the account. Try again with local storage available.');
+      return;
+    }
+    this.error.set('');
+    this.feedback.set(`${admin.name} can now use the demo password on the company sign-in page.`);
+    this.focusStep();
+  }
+
   protected save(event: Event, form: HTMLFormElement): void {
     event.preventDefault();
     const session = this.auth.adminSession();
@@ -191,11 +212,7 @@ export class CompanyOnboardingComponent {
       : this.codeInUse(code) ? ['That company code is already in use.', '#field-CompanyCode']
       : others.some(item => item.name.toLowerCase() === name.toLowerCase()) ? ['This organisation already has a company with that name.', '#field-LegalName']
       : String(values['FinancialYearFrom']) > String(values['FinancialYearTo']) ? ['Financial year to must be after financial year from.', '#field-FinancialYearTo']
-      : wantsInvite && !inviteName ? ['Enter the company administrator’s name.', '#invite-name']
-      : wantsInvite && !EMAIL.test(inviteEmail) ? ['Enter a valid email address, for example name@company.com.', '#invite-email']
-      : wantsInvite && this.tenants.clients().some(tenant => tenant.admins.some(admin => admin.email.toLowerCase() === inviteEmail)) ? ['That email already belongs to a workspace administrator. Use a different work email.', '#invite-email']
-      : !form.reportValidity() ? ['Check the highlighted field.', '']
-      : null;
+      : this.invitationProblem(inviteName, inviteEmail) ?? (!form.reportValidity() ? ['Check the highlighted field.', ''] : null);
     if (problem) {
       this.error.set(problem[0]);
       const key = problem[1].replace('#field-', '');
@@ -214,7 +231,7 @@ export class CompanyOnboardingComponent {
       : client.admins;
     const changes = [
       existing ? `Company information updated: ${name}.` : `Company onboarded: ${name} (${code}).`,
-      ...(wantsInvite ? [`Company administrator invited: ${inviteName} for ${name}.`] : []),
+      ...(wantsInvite ? [`Company administrator invitation recorded for ${inviteName} at ${name}.`] : []),
     ];
     const companies = existing ? client.companies.map(item => item.id === existing.id ? company : item) : [...client.companies, company];
     const record = existing ? companyInfo(this.masters, existing) : undefined;
@@ -231,7 +248,7 @@ export class CompanyOnboardingComponent {
       return;
     }
     this.invite.set({ name: '', email: '', role: 'HR administrator' });
-    const message = existing ? `${name} saved.` : `${name} onboarded.${wantsInvite ? ` ${inviteName} is invited as its administrator.` : ''}`;
+    const message = `${name} ${existing ? 'saved' : 'onboarded'}.${wantsInvite ? ` Activate ${inviteName}’s demo account in the Administrator step.` : ''}`;
     if (existing) {
       this.feedback.set(message);
       this.error.set('');
@@ -243,5 +260,15 @@ export class CompanyOnboardingComponent {
   private codeInUse(code: string): boolean {
     if (code === this.company()?.code) return false;
     return this.tenants.companies().some(item => item.company.code.toUpperCase() === code);
+  }
+
+  private invitationProblem(name: string, email: string): [string, string] | null {
+    if (!name && !email) return null;
+    if (!name) return ['Enter the company administrator’s name.', '#invite-name'];
+    if (!EMAIL.test(email)) return ['Enter a valid email address, for example name@company.com.', '#invite-email'];
+    if (this.tenants.clients().some(tenant => tenant.admins.some(admin => admin.email.toLowerCase() === email))) {
+      return ['That email already belongs to a workspace administrator. Use a different work email.', '#invite-email'];
+    }
+    return null;
   }
 }

@@ -30,9 +30,9 @@
 .step-actions { display: flex; align-items: center; gap: 8px; padding: 10px var(--panel-padding); border-top: 1px solid var(--border); background: var(--table-heading); }
 .spacer { flex: 1; }
 .admin-list { display: grid; gap: 0; margin: 12px var(--panel-padding) 0; padding: 0; border: 1px solid var(--border); list-style: none; }
-.admin-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+.admin-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 10px; }
 .admin-list li + li { border-top: 1px solid var(--border); }
-.admin-list li > div { flex: 1; min-width: 0; }
+.admin-list li > div { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
 .client-avatar { display: grid; flex: none; place-items: center; width: 28px; height: 28px; font-size: 12px; font-weight: 700; }
 .review { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; padding: 12px var(--panel-padding); }
 .review-group { padding: 10px 12px; border: 1px solid var(--border); }

@@ -25,7 +25,7 @@ h1 { margin: -6px 0 0; color: var(--ink); font-size: 23px; font-weight: 720; let
 .password-field { display: flex; align-items: center; gap: 4px; }
 .password-field input { flex: 1; min-width: 0; }
 .submit { justify-content: center; width: 100%; min-height: 38px; margin-top: 4px; }
-.demo { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--border); color: var(--muted); font-size: 12px; }
+.demo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding-top: 12px; border-top: 1px dashed var(--border); color: var(--muted); font-size: 12px; }
 @media (max-width: 820px) {
   .login-page { grid-template-columns: 1fr; }
   .login-panel { display: none; }

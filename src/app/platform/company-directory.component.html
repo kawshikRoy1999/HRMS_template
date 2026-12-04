@@ -3,6 +3,8 @@
   <a appButton="primary" routerLink="/superadmin/companies/new"><app-icon name="plus" /> Onboard company</a>
 </header>
 
+@if (accessMessage()) { <p class="ui-banner" data-tone="warning" role="status">{{ accessMessage() }}</p> }
+
 <section appPanel aria-labelledby="companies-title">
   <div class="collection-toolbar">
     <h2 id="companies-title">Company directory <span class="count">{{ filtered().length }}</span></h2>

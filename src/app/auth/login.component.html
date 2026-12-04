@@ -44,7 +44,12 @@
 
       <div class="demo">
         <span>Demo build</span>
-        <button type="button" appButton="quiet" (click)="useDemo()">Use demo account</button>
+        @if (mode === 'superadmin') {
+          <button type="button" appButton="quiet" (click)="useDemo()">Use super admin demo</button>
+          <button type="button" appButton="quiet" (click)="useDemo(true)">Use platform owner demo</button>
+        } @else {
+          <button type="button" appButton="quiet" (click)="useDemo()">Use demo account</button>
+        }
       </div>
     </form>
   </section>

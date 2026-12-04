@@ -10,12 +10,16 @@ const companyKey = 'hr-xpert.selected-company';
 const supportKey = 'hr-xpert.support-access';
 
 /** Where to return when a super admin support session ends: the workspace that was open before it. */
-interface SupportSession { clientId: string; returnClientId: string; returnCompanyId: string }
+interface SupportSession { clientId: string; companyId?: string; returnClientId: string; returnCompanyId: string }
 
 function readSupport(): SupportSession | null {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(supportKey) ?? 'null');
-    return parsed && typeof parsed === 'object' && 'clientId' in parsed ? parsed as SupportSession : null;
+    if (!parsed || typeof parsed !== 'object') return null;
+    const session = parsed as Partial<SupportSession>;
+    return typeof session.clientId === 'string' && typeof session.returnClientId === 'string'
+      && typeof session.returnCompanyId === 'string' && (session.companyId === undefined || typeof session.companyId === 'string')
+      ? session as SupportSession : null;
   } catch {
     return null;
   }
@@ -56,7 +60,8 @@ export class WorkspaceService {
   /** True while a super admin is viewing this client's workspace for support. */
   readonly supportAccess = computed(() => this.support()?.clientId === this.client().id);
   readonly companies = computed(() => {
-    const allowed = this.supportAccess() ? null : this.allowed();
+    const supportCompany = this.supportAccess() ? this.support()?.companyId : undefined;
+    const allowed = this.supportAccess() ? (supportCompany ? [supportCompany] : null) : this.allowed();
     return allowed ? this.client().companies.filter(company => allowed.includes(company.id)) : this.client().companies;
   });
   readonly company = computed<Company>(() => this.companies().find(company => company.id === this.companyId()) ?? this.companies()[0]);
@@ -76,6 +81,7 @@ export class WorkspaceService {
   }
 
   select(company: Company): void {
+    if (!this.companies().some(item => item.id === company.id)) return;
     this.companyId.set(company.id);
     writeKey(companyKey, company.id);
   }
@@ -93,13 +99,14 @@ export class WorkspaceService {
   /** Super admin support access: opens a client's workspace and remembers the workspace to return to. */
   openClient(clientId: string, companyId?: string): boolean {
     const client = this.tenants.client(clientId);
-    const company = client?.companies.find(item => item.id === companyId) ?? client?.companies[0];
+    const company = companyId === undefined ? client?.companies[0] : client?.companies.find(item => item.id === companyId);
     if (!client || !company) return false;
     const previous = this.support();
     const session: SupportSession = {
       clientId: client.id,
+      companyId,
       returnClientId: previous?.returnClientId ?? this.client().id,
-      returnCompanyId: previous?.returnCompanyId ?? this.company().id,
+      returnCompanyId: previous?.returnCompanyId ?? this.company()?.id ?? '',
     };
     this.support.set(session);
     writeKey(supportKey, JSON.stringify(session));

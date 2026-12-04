@@ -3,7 +3,7 @@ import { brand } from '../shared/brand';
 import { Client, ClientAdmin, ClientCompany, TenantStore, adminCompanyIds, daysUntil } from '../platform/tenant.store';
 import { PlatformAdminStore } from '../platform/platform-admin.store';
 import { WorkspaceService } from '../shared/workspace.service';
-import { DEMO_CLIENT_PASSWORD, DEMO_SUPER_ADMIN } from './demo-accounts';
+import { DEMO_CLIENT_PASSWORD, DEMO_PLATFORM_OWNER } from './demo-accounts';
 
 export type SessionKind = 'client' | 'superadmin';
 
@@ -17,15 +17,16 @@ export interface Session {
 }
 
 /** Why a company user can't (or can no longer) use their workspace. Used as the login page's `reason`. */
-export type AccessProblem = 'suspended' | 'cancelled' | 'trial-ended' | 'disabled' | 'invited' | 'removed';
+export type AccessProblem = 'suspended' | 'cancelled' | 'trial-ended' | 'disabled' | 'invited' | 'removed' | 'no-company';
 
 export const accessMessages: Record<AccessProblem | 'signed-out' | 'expired', string> = {
   'suspended': `Your organisation’s subscription is suspended. Contact your ${brand.name} account manager.`,
   'cancelled': `Your organisation’s subscription has been cancelled. Contact your ${brand.name} account manager.`,
   'trial-ended': `Your organisation’s trial has ended. Contact your ${brand.name} account manager to subscribe.`,
   'disabled': 'Your account has been disabled. Contact your organisation’s client owner.',
-  'invited': 'Your account isn’t set up yet. Use the link in your invitation email to set a password.',
+  'invited': 'Your demo account is awaiting activation. Ask the super admin who onboarded your company to activate it.',
   'removed': 'Your account no longer has access to this organisation.',
+  'no-company': 'Your organisation does not have a company workspace yet. Contact your platform administrator.',
   'signed-out': 'You have signed out.',
   'expired': 'Your session has ended. Sign in again to continue.',
 };
@@ -37,7 +38,12 @@ const LOCK_SECONDS = 60;
 function readSession(kind: SessionKind): Session | null {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(keys[kind]) ?? 'null');
-    return parsed && typeof parsed === 'object' && (parsed as Session).kind === kind ? parsed as Session : null;
+    if (!parsed || typeof parsed !== 'object') return null;
+    const candidate = parsed as Partial<Session>;
+    if (candidate.kind !== kind || typeof candidate.email !== 'string' || !candidate.email.trim()
+      || typeof candidate.name !== 'string' || typeof candidate.role !== 'string' || typeof candidate.signedInAt !== 'string'
+      || (kind === 'client' && (typeof candidate.clientId !== 'string' || !candidate.clientId.trim()))) return null;
+    return candidate as Session;
   } catch {
     return null;
   }
@@ -62,10 +68,10 @@ export class AuthService {
   readonly adminSession = computed(() => {
     const session = this.sessions().superadmin;
     if (!session) return null;
-    if (session.email === DEMO_SUPER_ADMIN.email) return { ...session, role: 'Platform owner' };
+    if (session.email === DEMO_PLATFORM_OWNER.email) return { ...session, role: 'Platform owner' };
     return this.platformAdmins.find(session.email) ? { ...session, role: 'Super admin' } : null;
   });
-  readonly isPlatformOwner = computed(() => this.adminSession()?.email === DEMO_SUPER_ADMIN.email);
+  readonly isPlatformOwner = computed(() => this.adminSession()?.email === DEMO_PLATFORM_OWNER.email);
 
   constructor() {
     const session = this.sessions().client;
@@ -104,24 +110,24 @@ export class AuthService {
     const locked = this.locked('superadmin');
     if (locked) return locked;
     const address = email.trim().toLowerCase();
-    const isOwner = address === DEMO_SUPER_ADMIN.email;
+    const isOwner = address === DEMO_PLATFORM_OWNER.email;
     const admin = isOwner
-      ? (password === DEMO_SUPER_ADMIN.password ? DEMO_SUPER_ADMIN : undefined)
+      ? (password === DEMO_PLATFORM_OWNER.password ? DEMO_PLATFORM_OWNER : undefined)
       : await this.platformAdmins.verify(address, password);
     if (!admin) return this.fail('superadmin');
     this.succeed('superadmin', { kind: 'superadmin', email: admin.email, name: admin.name, role: isOwner ? 'Platform owner' : 'Super admin', signedInAt: new Date().toISOString() });
     return { ok: true };
   }
 
-  canManageCompany(company: ClientCompany): boolean {
+  canManageCompany(company: ClientCompany | undefined): boolean {
     const session = this.adminSession();
-    return !!session && (this.isPlatformOwner() || company.onboardedBy === session.email);
+    return !!session && !!company && (this.isPlatformOwner() || company.onboardedBy === session.email);
   }
 
   async addSuperAdmin(name: string, email: string): Promise<string | undefined> {
     if (!this.isPlatformOwner()) return undefined;
     const address = email.trim().toLowerCase();
-    if (address === DEMO_SUPER_ADMIN.email) return undefined;
+    if (address === DEMO_PLATFORM_OWNER.email) return undefined;
     return this.platformAdmins.add(name.trim(), address);
   }
 
@@ -133,6 +139,7 @@ export class AuthService {
   private problemFor(client: Client | undefined, admin: ClientAdmin | undefined): AccessProblem | null {
     const status = admin?.status;
     if (!client || !admin) return 'removed';
+    if (!client.companies.length) return 'no-company';
     const ids = adminCompanyIds(admin);
     if (ids && !client.companies.some(company => ids.includes(company.id))) return 'removed';
     if (client.status === 'Suspended') return 'suspended';

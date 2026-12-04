@@ -5,7 +5,7 @@ import { BrandLogoComponent } from '../shared/brand-logo.component';
 import { IconComponent } from '../shared/icon.component';
 import { ButtonDirective, ControlDirective, IconButtonDirective } from '../shared/ui/ui-primitives';
 import { AuthService, SessionKind, accessMessages } from './auth.service';
-import { DEMO_CLIENT_EMAIL, DEMO_CLIENT_PASSWORD, DEMO_SUPER_ADMIN } from './demo-accounts';
+import { DEMO_CLIENT_EMAIL, DEMO_CLIENT_PASSWORD, DEMO_PLATFORM_OWNER, DEMO_SUPER_ADMIN } from './demo-accounts';
 
 const copy = {
   client: {
@@ -57,22 +57,34 @@ export class LoginComponent {
 
   constructor() {
     const session = this.mode === 'superadmin' ? this.auth.adminSession() : this.auth.clientSession();
-    if (session) void this.router.navigateByUrl(this.text.home, { replaceUrl: true });
+    if (session?.kind === 'client') {
+      const problem = this.auth.accessProblem(session);
+      if (problem) {
+        this.auth.signOut('client');
+        this.info.set(accessMessages[problem]);
+        this.infoTone.set('warning');
+        return;
+      }
+    }
+    if (session) void this.router.navigateByUrl(this.returnUrl(), { replaceUrl: true });
   }
 
-  protected useDemo(): void {
-    this.email.set(this.mode === 'superadmin' ? DEMO_SUPER_ADMIN.email : DEMO_CLIENT_EMAIL);
-    this.password.set(this.mode === 'superadmin' ? DEMO_SUPER_ADMIN.password : DEMO_CLIENT_PASSWORD);
+  protected useDemo(asOwner = false): void {
+    const account = this.mode === 'client' ? { email: DEMO_CLIENT_EMAIL, password: DEMO_CLIENT_PASSWORD }
+      : asOwner ? DEMO_PLATFORM_OWNER : DEMO_SUPER_ADMIN;
+    this.email.set(account.email);
+    this.password.set(account.password);
     this.error.set('');
     this.errorField.set(null);
   }
 
   protected forgot(): void {
     this.error.set('');
+    this.errorField.set(null);
     this.infoTone.set('warning');
     this.info.set(this.mode === 'superadmin'
-      ? 'Super admin passwords are reset by another platform administrator.'
-      : 'Ask your organisation’s client owner to send a password reset link. Reset emails are sent by the sign-in service.');
+      ? 'Use the demo account buttons or the demo access code provided by your platform owner.'
+      : 'Use the demo account button or sign in with the email your administrator activated in this browser.');
   }
 
   protected async submit(event: Event): Promise<void> {
@@ -107,13 +119,15 @@ export class LoginComponent {
   /** Only same-app paths for this sign-in's area are accepted, so a crafted link can't redirect elsewhere. */
   private returnUrl(): string {
     const target = this.route.snapshot.queryParamMap.get('returnUrl') ?? '';
+    const path = target.split(/[?#]/, 1)[0];
     const safe = target.startsWith('/') && !target.startsWith('//') && !target.includes('\\');
-    const inArea = this.mode === 'superadmin' ? target.startsWith('/superadmin') : !target.startsWith('/superadmin') && !target.startsWith('/login');
+    const platform = path === '/superadmin' || path.startsWith('/superadmin/');
+    const inArea = this.mode === 'superadmin' ? platform && path !== '/superadmin/login' : !platform && path !== '/login';
     return safe && inArea ? target : this.text.home;
   }
 
   private reasonMessage(): string {
     const reason = this.route.snapshot.queryParamMap.get('reason') as keyof typeof accessMessages | null;
-    return reason && reason in accessMessages ? accessMessages[reason] : '';
+    return reason && Object.hasOwn(accessMessages, reason) ? accessMessages[reason] : '';
   }
 }
