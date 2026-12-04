@@ -1,13 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EmployeeStore, employeeName } from '../employees/employee.store';
 import { IconComponent } from '../shared/icon.component';
 import { WorkspaceService } from '../shared/workspace.service';
-import { MasterCatalog, MasterField, masterCatalogs } from './master-schema';
+import { MasterCatalog, MasterField, masterCatalogs, reservedAttendanceCodes } from './master-schema';
 import { MasterRecord, MasterStore, MasterValues } from './master-store';
-import { ButtonDirective, ControlDirective, PanelDirective } from '../shared/ui/ui-primitives';
+import { ButtonDirective, ControlDirective, IconButtonDirective, PanelDirective } from '../shared/ui/ui-primitives';
 import { SearchFieldComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
 import { TableRegionComponent } from '../shared/ui/ui-table';
 import { FindItem, RecordAction, RecordToolbarComponent } from '../shared/ui/ui-record-toolbar';
@@ -15,7 +15,7 @@ import { downloadCsv, fileSlug, printDocument } from '../shared/record-output';
 
 @Component({
   selector: 'app-masters',
-  imports: [FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SearchFieldComponent, SelectFieldComponent, TableRegionComponent, RecordToolbarComponent],
+  imports: [FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, IconButtonDirective, PanelDirective, SearchFieldComponent, SelectFieldComponent, TableRegionComponent, RecordToolbarComponent],
   templateUrl: './masters.component.html',
   styleUrl: './masters.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,7 +49,7 @@ export class MastersComponent {
   });
   protected readonly columns = computed(() => {
     const catalog = this.catalog();
-    return catalog?.fields.filter(field => field.key !== catalog.primary && field.type !== 'textarea').slice(0, 3) ?? [];
+    return catalog?.fields.filter(field => field.key !== catalog.primary && !['textarea', 'image', 'password'].includes(field.type)).slice(0, 3) ?? [];
   });
   protected readonly matchingRecords = computed(() => {
     const catalog = this.catalog();
@@ -70,6 +70,9 @@ export class MastersComponent {
   protected display(field: MasterField, value: string | boolean | undefined): string {
     if (value === '' || value === undefined) return '—';
     if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    if (field.type === 'password') return '••••••';
+    if (field.type === 'image') return 'Uploaded';
+    if (field.type === 'multiselect') return value.split(',').filter(Boolean).join(', ');
     return field.reference ? this.options(field).find(option => option.id === value)?.label ?? value : value;
   }
 
@@ -117,6 +120,16 @@ export class MastersComponent {
       this.error.set(`A record already uses this value for ${labels}.`);
       form.querySelector<HTMLElement>(`#field-${duplicate[0]}`)?.focus();
       return;
+    }
+    if (catalog.table === 'LeaveSetup') {
+      const shortName = String(values['ShortName'] ?? '').toUpperCase();
+      values['ShortName'] = shortName;
+      const first = shortName.charAt(0);
+      if ('POWHUA'.includes(first) && first) {
+        this.error.set(`Short name can't start with ${first}: it is reserved for ${reservedAttendanceCodes[first]}. Choose another first letter.`);
+        form.querySelector<HTMLElement>('#field-ShortName')?.focus();
+        return;
+      }
     }
     if (catalog.table === 'Department' && this.hasDepartmentCycle(id, values['ParentDepartmentId'])) {
       this.error.set('Choose a parent outside this department’s reporting chain.');
@@ -167,6 +180,7 @@ export class MastersComponent {
     if (!catalog) return [];
     const label = (key: string) => catalog.fields.find(field => field.key === key)?.label ?? key;
     return [
+      ...(catalog.guide ? [`Guide reference: ${catalog.guide}.`] : []),
       `${catalog.title} belong to the ${catalog.group} group${catalog.shared ? ' and are shared by every company' : ` and are kept per company (${this.company().name})`}.`,
       'Fields marked * are required. Save checks required values, linked records and date ranges.',
       ...catalog.unique.map(keys => `Each record needs a unique ${keys.map(label).join(' + ')}.`),
@@ -220,7 +234,7 @@ export class MastersComponent {
       catalog.fields.map(field => field.label),
       ...rows.map(record => catalog.fields.map(field => {
         const value = record.values[field.key];
-        return typeof value === 'boolean' ? value : field.reference ? this.display(field, value).replace(/^—$/, '') : value;
+        return typeof value === 'boolean' ? value : field.reference || ['password', 'image', 'multiselect'].includes(field.type) ? this.display(field, value).replace(/^—$/, '') : value;
       })),
     ]);
   }
@@ -232,16 +246,91 @@ export class MastersComponent {
     const record = this.record();
     if (record) {
       printDocument(this.recordLabel(catalog, record), `${catalog.title} · ${subtitle}`, [
-        { title: 'Record details', rows: catalog.fields.map(field => [field.label, this.display(field, record.values[field.key]).replace(/^—$/, '')]) },
+        { title: 'Record details', rows: catalog.fields.filter(field => field.type !== 'image').map(field => [field.label, this.display(field, record.values[field.key]).replace(/^—$/, '')]) },
       ]);
       return;
     }
-    const columns = catalog.fields.filter(field => field.type !== 'textarea').slice(0, 7);
+    const columns = catalog.fields.filter(field => !['textarea', 'image', 'password'].includes(field.type)).slice(0, 7);
     printDocument(catalog.title, `${subtitle} · ${this.matchingRecords().length} records`, [{
       title: 'Records',
       columns: columns.map(field => field.label),
       rows: this.matchingRecords().map(item => columns.map(field => this.display(field, item.values[field.key]).replace(/^—$/, ''))),
     }]);
+  }
+
+  /** Fields grouped into the screen sections from the guide (tabs and panels), in schema order. */
+  protected readonly sections = computed(() => {
+    const catalog = this.catalog();
+    if (!catalog) return [];
+    const names = Array.from(new Set(catalog.fields.map(field => field.section ?? 'Record details')));
+    return names.map(name => ({ name, fields: catalog.fields.filter(field => (field.section ?? 'Record details') === name) }));
+  });
+  protected readonly reservedCodes = Object.entries(reservedAttendanceCodes);
+  protected readonly revealed = signal<Record<string, boolean>>({});
+  protected readonly connection = linkedSignal<unknown, { tone: 'success' | 'warning' | 'danger'; text: string } | null>({ source: () => this.recordId(), computation: () => null });
+
+  protected chosen(field: MasterField): string[] {
+    return String(this.values()[field.key] ?? '').split(',').filter(Boolean);
+  }
+
+  protected toggleReveal(key: string): void {
+    this.revealed.update(state => ({ ...state, [key]: !state[key] }));
+  }
+
+  protected toggleOption(field: MasterField, option: string, checked: boolean): void {
+    const current = this.chosen(field);
+    const next = (field.options ?? []).filter(item => item === option ? checked : current.includes(item));
+    this.change(field, next.join(','));
+  }
+
+  protected async pickImage(field: MasterField, event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 200 * 1024) {
+      this.error.set(`${field.label}: choose a PNG or JPG image under 200 KB.`);
+      return;
+    }
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+    this.change(field, dataUrl);
+  }
+
+  protected image(field: MasterField): string {
+    const value = this.values()[field.key];
+    return typeof value === 'string' && value.startsWith('data:image/') ? value : '';
+  }
+
+  /**
+   * Browsers can't open TCP sockets to attendance devices, so this checks the settings and
+   * explains that the live handshake runs from the attendance connector service.
+   */
+  protected testConnection(): void {
+    const values = this.values();
+    const isFile = values['ConnectionType'] === 'Attendance file';
+    if (isFile) {
+      this.connection.set(values['PunchFilePath']
+        ? { tone: 'success', text: 'Attendance file source is set. Punches are read from this file on the next import.' }
+        : { tone: 'danger', text: 'Enter the attendance file path before testing.' });
+      return;
+    }
+    const ip = String(values['HostName'] ?? '');
+    const port = Number(values['Port']);
+    const field = this.catalog()?.fields.find(item => item.key === 'HostName');
+    if (!ip || !field?.pattern || !new RegExp(`^(?:${field.pattern})$`).test(ip)) {
+      this.connection.set({ tone: 'danger', text: 'Enter a valid IP address, for example 192.168.1.201.' });
+      return;
+    }
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      this.connection.set({ tone: 'danger', text: 'Enter a port number between 1 and 65535 (most devices use 4370).' });
+      return;
+    }
+    this.connection.set({ tone: 'warning', text: `Settings are valid for ${ip}:${port}. The live device handshake runs from the attendance connector service, which isn't connected in this demo.` });
   }
 
   protected step(field: MasterField): number | null {

@@ -9,31 +9,81 @@
       [deleteName]="record() ? recordLabel(selected, record()!) : ''" [deleteBlocked]="deleteBlocked()" [helpTitle]="selected.title" [help]="help()"
       (move)="moveTo($event)" (found)="openRecord($event)" (add)="addRecord()" (cancel)="backToList()" (remove)="deleteRecord()" (print)="printRecords()" (excel)="exportExcel()" />
     <form appPanel class="editor" id="master-editor" #editForm ngNoForm (submit)="save($event, editForm, selected)">
-      <div class="section-heading"><h2>Record details</h2><p>Fields marked with an asterisk are required.</p></div>
-      <div class="fields">
-        @for (field of selected.fields; track field.key) {
-          @if (field.type === 'boolean') {
-            <label class="ui-checkbox"><input appControl type="checkbox" [id]="'field-' + field.key" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)"> {{ field.label }}</label>
-          } @else {
-            <div class="ui-field" [class.wide]="field.type === 'textarea'">
-              <label [for]="'field-' + field.key">{{ field.label }} @if (field.required) { <span class="ui-required" aria-hidden="true">*</span> }</label>
-              @if (field.reference) {
-                <app-select-field>
-                  <select appControl [id]="'field-' + field.key" [required]="field.required" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)">
-                    <option value="">{{ field.required ? 'Select a record' : 'None' }}</option>
-                    @for (option of options(field); track option.id) { <option [value]="option.id">{{ option.label }}</option> }
-                  </select>
-                </app-select-field>
-                @if (field.required && !options(field).length) { <small class="ui-field-hint">Add the related {{ field.label.toLowerCase() }} record before saving.</small> }
-              } @else if (field.type === 'textarea') {
-                <textarea appControl [id]="'field-' + field.key" rows="3" [required]="field.required" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)"></textarea>
+      <p class="form-note">Fields marked <span class="ui-required">*</span> are required.@if (selected.guide) { <span class="guide-ref">{{ selected.guide }}</span> }</p>
+      @for (section of sections(); track section.name) {
+        <fieldset class="form-section">
+          <legend>{{ section.name }}</legend>
+          <div class="fields">
+            @for (field of section.fields; track field.key) {
+              @if (field.type === 'boolean') {
+                <label class="ui-checkbox"><input appControl type="checkbox" [id]="'field-' + field.key" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)"> {{ field.label }}</label>
+              } @else if (field.type === 'multiselect') {
+                <fieldset class="ui-checkbox-group wide" [attr.aria-describedby]="field.hint ? 'hint-' + field.key : null">
+                  <legend>{{ field.label }} @if (field.required) { <span class="ui-required" aria-hidden="true">*</span> }</legend>
+                  @for (option of field.options; track option; let first = $first) {
+                    <label class="ui-checkbox"><input appControl type="checkbox" [id]="first ? 'field-' + field.key : null" [checked]="chosen(field).includes(option)" (change)="toggleOption(field, option, $any($event.target).checked)"> {{ option }}</label>
+                  }
+                </fieldset>
+              } @else if (field.type === 'image') {
+                <div class="ui-field wide">
+                  <span class="ui-field-label">{{ field.label }}</span>
+                  <div class="image-field">
+                    <span class="image-frame">@if (image(field); as src) { <img [src]="src" [alt]="field.label"> } @else { <app-icon name="building" /> }</span>
+                    <label class="ui-button" data-variant="secondary" [for]="'field-' + field.key"><app-icon name="upload" /> {{ image(field) ? 'Replace' : 'Upload' }}</label>
+                    <input class="sr-only" type="file" accept="image/png,image/jpeg" [id]="'field-' + field.key" [attr.aria-describedby]="field.hint ? 'hint-' + field.key : null" (change)="pickImage(field, $event)">
+                    @if (image(field)) { <button type="button" appButton="quiet" (click)="change(field, '')">Remove</button> }
+                  </div>
+                  @if (field.hint) { <small class="ui-field-hint" [id]="'hint-' + field.key">{{ field.hint }}</small> }
+                </div>
               } @else {
-                <input appControl [id]="'field-' + field.key" [type]="field.type" [required]="field.required" [attr.maxlength]="field.maxLength ?? null" [attr.step]="step(field)" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)">
+                <div class="ui-field" [class.wide]="field.type === 'textarea'">
+                  <label [for]="'field-' + field.key">{{ field.label }} @if (field.required) { <span class="ui-required" aria-hidden="true">*</span> }</label>
+                  @if (field.reference) {
+                    <app-select-field>
+                      <select appControl [id]="'field-' + field.key" [required]="field.required" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)">
+                        <option value="">{{ field.required ? 'Select a record' : 'None' }}</option>
+                        @for (option of options(field); track option.id) { <option [value]="option.id">{{ option.label }}</option> }
+                      </select>
+                    </app-select-field>
+                    @if (field.required && !options(field).length) { <small class="ui-field-hint">Add the related {{ field.label.toLowerCase() }} record before saving.</small> }
+                  } @else if (field.type === 'select') {
+                    <app-select-field>
+                      <select appControl [id]="'field-' + field.key" [required]="field.required" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)" [attr.aria-describedby]="field.hint ? 'hint-' + field.key : null">
+                        <option value="">{{ field.required ? 'Select' : 'None' }}</option>
+                        @for (option of field.options; track option) { <option [value]="option">{{ option }}</option> }
+                      </select>
+                    </app-select-field>
+                  } @else if (field.type === 'textarea') {
+                    <textarea appControl [id]="'field-' + field.key" rows="3" [required]="field.required" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)" [attr.aria-describedby]="field.hint ? 'hint-' + field.key : null"></textarea>
+                  } @else if (field.type === 'password') {
+                    <div class="password-field">
+                      <input appControl [id]="'field-' + field.key" [type]="revealed()[field.key] ? 'text' : 'password'" autocomplete="new-password" [required]="field.required" [attr.maxlength]="field.maxLength ?? null" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)">
+                      <button type="button" appIconButton="quiet" [attr.aria-label]="(revealed()[field.key] ? 'Hide ' : 'Show ') + field.label" [attr.aria-pressed]="!!revealed()[field.key]" (click)="toggleReveal(field.key)"><app-icon name="eye" /></button>
+                    </div>
+                  } @else {
+                    <input appControl [id]="'field-' + field.key" [type]="field.type" [required]="field.required" [attr.maxlength]="field.maxLength ?? null" [attr.step]="step(field)"
+                      [attr.min]="field.min ?? null" [attr.max]="field.max ?? null" [attr.pattern]="field.pattern ?? null" [attr.title]="field.patternHint ?? null"
+                      [attr.aria-describedby]="field.hint || field.patternHint ? 'hint-' + field.key : null" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)">
+                  }
+                  @if (field.hint || field.patternHint) { <small class="ui-field-hint" [id]="'hint-' + field.key">{{ field.hint ?? field.patternHint }}</small> }
+                </div>
               }
+            }
+          </div>
+          @if (selected.table === 'LeaveSetup' && section.name === 'Primary leave') {
+            <div class="reserved-codes" aria-label="Reserved first characters">
+              <strong>Reserved first characters</strong>
+              <ul>@for (code of reservedCodes; track code[0]) { <li><b>{{ code[0] }}</b> {{ code[1] }}</li> }</ul>
             </div>
           }
-        }
-      </div>
+          @if (selected.table === 'BiometricMachine' && section.name === 'Device settings') {
+            <div class="connection-test">
+              <button type="button" appButton="secondary" (click)="testConnection()"><app-icon name="activity" /> Test connection</button>
+              @if (connection(); as result) { <p class="ui-banner" [attr.data-tone]="result.tone" role="status">{{ result.text }}</p> }
+            </div>
+          }
+        </fieldset>
+      }
       @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     </form>
   } @else {
