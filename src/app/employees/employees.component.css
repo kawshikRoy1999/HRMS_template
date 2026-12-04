@@ -253,29 +253,6 @@ thead th:nth-child(5) { width: 16%; }
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.field {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  min-width: 0;
-}
-
-.field label {
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.required-marker { color: var(--accent); }
-.optional-marker { margin-left: 3px; color: var(--muted); font-size: 11px; font-weight: 400; }
-
-[aria-invalid="true"] { border-color: var(--error); }
-
-.field-error {
-  color: var(--error);
-  font-size: 12px;
-  line-height: 1.35;
-}
-
 .form-footer {
   display: flex;
   flex-wrap: wrap;
@@ -410,7 +387,6 @@ thead th:nth-child(5) { width: 16%; }
 .section-action { margin-left: auto; }
 .profile-section > .success-banner { margin-bottom: 11px; }
 .history-section { grid-column: 1 / -1; }
-.field-hint { color: var(--muted); font-size: 12px; line-height: 1.35; }
 
 .dialog-header { display: flex; justify-content: space-between; align-items: start; gap: 10px; padding: 12px var(--panel-padding, 14px); border-bottom: 1px solid var(--border); }
 .dialog-header h2 { margin: 2px 0 0; font-size: 20px; font-weight: 690; line-height: 1.2; letter-spacing: -.025em; }

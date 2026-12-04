@@ -57,6 +57,8 @@ All colours, gradients, shadows, scrollbars and density live as CSS variables at
 
 Tones are named by meaning, never by colour: `brand`, `success`, `warning`, `danger`, `info`, `neutral` (see `StatusTone` in `ui-primitives.ts`). The current **Ocean** theme uses a navy → ocean brand gradient with a coral → amber highlight; it contains no purple or green hues (success is cerulean). Shape (`--radius`), elevation (`--shadow-*`) and density are tokens too.
 
+Form fields follow one pattern, styled entirely by the `--field-*`, `--dropdown-*`, `--option-*` and `--checkbox-*` tokens in `src/styles.css`. Wrap each field in `.ui-field`: a `<label>` (add `<span class="ui-required">*</span>` for required fields), the control, then an optional `.ui-field-hint` or `.ui-field-error`. Use `.ui-checkbox` for a checkbox with its label. In Chromium 135+ the select dropdown list is styled through `appearance: base-select`; other browsers fall back to the native list with the same styled trigger.
+
 Use `appControl` on native form elements. Put a native `select` inside `app-select-field`, a search input inside `app-search-field`, or a native `table` inside `app-table-region`. The feature page owns the values, validation, sorting, and records while the shared components own presentation and common interactions.
 
 This front-end template uses fictional records and stores new employee profiles and operational decisions in the current browser. The ASP.NET Core API, SQL Server, authentication, server-side authorization, payroll calculations, bank transfers, and statutory submissions are outside this template. Company selection demonstrates scope in the interface. Production company and role permissions belong in the API.

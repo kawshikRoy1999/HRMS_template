@@ -15,24 +15,24 @@
           <div><h2 id="identity-heading">Employee identity</h2><p>Use the name that belongs on employment records.</p></div>
         </div>
         <div class="form-grid">
-          <div class="field">
-            <label for="first-name">First name <span class="required-marker" aria-hidden="true">*</span></label>
+          <div class="ui-field">
+            <label for="first-name">First name <span class="ui-required" aria-hidden="true">*</span></label>
             <input appControl id="first-name" formControlName="firstName" autocomplete="off" maxlength="200" required
               [attr.aria-invalid]="invalid('firstName') || null"
               [attr.aria-describedby]="invalid('firstName') ? 'first-name-error' : null">
-            @if (invalid('firstName')) { <p class="field-error" id="first-name-error">Enter a first name.</p> }
+            @if (invalid('firstName')) { <p class="ui-field-error" id="first-name-error">Enter a first name.</p> }
           </div>
-          <div class="field">
-            <label for="last-name">Last name <span class="optional-marker">Optional</span></label>
+          <div class="ui-field">
+            <label for="last-name">Last name <span class="ui-optional">Optional</span></label>
             <input appControl id="last-name" formControlName="lastName" autocomplete="off" maxlength="200">
           </div>
-          <div class="field">
-            <label for="work-email">Work email <span class="optional-marker">Optional</span></label>
+          <div class="ui-field">
+            <label for="work-email">Work email <span class="ui-optional">Optional</span></label>
             <input appControl id="work-email" type="email" formControlName="workEmail" autocomplete="off" maxlength="254" placeholder="name@company.com"
               [attr.aria-invalid]="invalid('workEmail') || null"
               [attr.aria-describedby]="invalid('workEmail') ? 'work-email-error' : null">
             @if (invalid('workEmail')) {
-              <p class="field-error" id="work-email-error">
+              <p class="ui-field-error" id="work-email-error">
                 {{ employeeForm.controls.workEmail.hasError('duplicate') ? 'This work email is already assigned to an employee.' : 'Enter a valid work email address.' }}
               </p>
             }
@@ -46,15 +46,15 @@
           <div><h2 id="employment-heading">Employment assignment</h2><p>Set the employee’s initial role and location.</p></div>
         </div>
         <div class="form-grid">
-          <div class="field">
-            <label for="designation">Designation <span class="required-marker" aria-hidden="true">*</span></label>
+          <div class="ui-field">
+            <label for="designation">Designation <span class="ui-required" aria-hidden="true">*</span></label>
             <input appControl id="designation" formControlName="designation" maxlength="100" placeholder="e.g. Payroll Specialist" required
               [attr.aria-invalid]="invalid('designation') || null"
               [attr.aria-describedby]="invalid('designation') ? 'designation-error' : null">
-            @if (invalid('designation')) { <p class="field-error" id="designation-error">Enter a designation.</p> }
+            @if (invalid('designation')) { <p class="ui-field-error" id="designation-error">Enter a designation.</p> }
           </div>
-          <div class="field">
-            <label for="department">Department <span class="required-marker" aria-hidden="true">*</span></label>
+          <div class="ui-field">
+            <label for="department">Department <span class="ui-required" aria-hidden="true">*</span></label>
             <app-select-field class="select-control">
               <select appControl id="department" formControlName="department" required
                 [attr.aria-invalid]="invalid('department') || null"
@@ -63,10 +63,10 @@
                 @for (department of departments; track department) { <option [value]="department">{{ department }}</option> }
               </select>
             </app-select-field>
-            @if (invalid('department')) { <p class="field-error" id="department-error">Select a department.</p> }
+            @if (invalid('department')) { <p class="ui-field-error" id="department-error">Select a department.</p> }
           </div>
-          <div class="field">
-            <label for="branch">Branch <span class="required-marker" aria-hidden="true">*</span></label>
+          <div class="ui-field">
+            <label for="branch">Branch <span class="ui-required" aria-hidden="true">*</span></label>
             <app-select-field class="select-control">
               <select appControl id="branch" formControlName="branch" required
                 [attr.aria-invalid]="invalid('branch') || null"
@@ -75,10 +75,10 @@
                 @for (branch of branches; track branch) { <option [value]="branch">{{ branch }}</option> }
               </select>
             </app-select-field>
-            @if (invalid('branch')) { <p class="field-error" id="branch-error">Select a branch.</p> }
+            @if (invalid('branch')) { <p class="ui-field-error" id="branch-error">Select a branch.</p> }
           </div>
-          <div class="field">
-            <label for="category">Employment category <span class="required-marker" aria-hidden="true">*</span></label>
+          <div class="ui-field">
+            <label for="category">Employment category <span class="ui-required" aria-hidden="true">*</span></label>
             <app-select-field class="select-control">
               <select appControl id="category" formControlName="category" required
                 [attr.aria-invalid]="invalid('category') || null"
@@ -87,14 +87,14 @@
                 @for (category of categories; track category) { <option [value]="category">{{ category }}</option> }
               </select>
             </app-select-field>
-            @if (invalid('category')) { <p class="field-error" id="category-error">Select an employment category.</p> }
+            @if (invalid('category')) { <p class="ui-field-error" id="category-error">Select an employment category.</p> }
           </div>
-          <div class="field">
-            <label for="date-of-joining">Date of joining <span class="required-marker" aria-hidden="true">*</span></label>
+          <div class="ui-field">
+            <label for="date-of-joining">Date of joining <span class="ui-required" aria-hidden="true">*</span></label>
             <input appControl id="date-of-joining" type="date" formControlName="dateOfJoining" required
               [attr.aria-invalid]="invalid('dateOfJoining') || null"
               [attr.aria-describedby]="invalid('dateOfJoining') ? 'date-of-joining-error' : null">
-            @if (invalid('dateOfJoining')) { <p class="field-error" id="date-of-joining-error">Enter a valid date of joining.</p> }
+            @if (invalid('dateOfJoining')) { <p class="ui-field-error" id="date-of-joining-error">Enter a valid date of joining.</p> }
           </div>
         </div>
       </section>
@@ -338,18 +338,18 @@
         <button type="button" appIconButton="outline" aria-label="Close employee details" (click)="closeAssignment()"><app-icon name="x" /></button>
       </header>
       <div class="dialog-body">
-        <div class="field">
+        <div class="ui-field">
           <label for="applicable-from">Applicable From</label>
           <input appControl id="applicable-from" type="date" formControlName="applicableFrom" [min]="person.dateOfJoining"
             (input)="assignmentDate.set($any($event.target).value)"
             [attr.aria-invalid]="assignmentInvalid('applicableFrom') || null"
             [attr.aria-describedby]="assignmentInvalid('applicableFrom') ? 'applicable-from-error' : 'applicable-from-hint'">
           @if (assignmentInvalid('applicableFrom')) {
-            <p class="field-error" id="applicable-from-error">
+            <p class="ui-field-error" id="applicable-from-error">
               @if (assignmentForm.controls.applicableFrom.hasError('beforeJoining')) { Choose a date on or after the date of joining. } @else { Enter the date the assignment applies from. }
             </p>
           } @else {
-            <p class="field-hint" id="applicable-from-hint">Pay periods from this date use the new assignment.</p>
+            <p class="ui-field-hint" id="applicable-from-hint">Pay periods from this date use the new assignment.</p>
           }
         </div>
         @if (backdated()) {
@@ -359,7 +359,7 @@
           </div>
         }
         <div class="dialog-grid">
-          <div class="field">
+          <div class="ui-field">
             <label for="assignment-branch">Branch</label>
             <app-select-field>
               <select appControl id="assignment-branch" formControlName="branch" [attr.aria-invalid]="assignmentInvalid('branch') || null">
@@ -367,7 +367,7 @@
               </select>
             </app-select-field>
           </div>
-          <div class="field">
+          <div class="ui-field">
             <label for="assignment-department">Department</label>
             <app-select-field>
               <select appControl id="assignment-department" formControlName="department" [attr.aria-invalid]="assignmentInvalid('department') || null">
@@ -375,14 +375,14 @@
               </select>
             </app-select-field>
           </div>
-          <div class="field">
+          <div class="ui-field">
             <label for="assignment-designation">Designation</label>
             <input appControl id="assignment-designation" formControlName="designation" maxlength="100"
               [attr.aria-invalid]="assignmentInvalid('designation') || null"
               [attr.aria-describedby]="assignmentInvalid('designation') ? 'assignment-designation-error' : null">
-            @if (assignmentInvalid('designation')) { <p class="field-error" id="assignment-designation-error">Enter a designation.</p> }
+            @if (assignmentInvalid('designation')) { <p class="ui-field-error" id="assignment-designation-error">Enter a designation.</p> }
           </div>
-          <div class="field">
+          <div class="ui-field">
             <label for="assignment-reporting">Reporting To</label>
             <app-select-field>
               <select appControl id="assignment-reporting" formControlName="reportingTo" aria-describedby="assignment-reporting-hint">
@@ -390,7 +390,7 @@
                 @for (manager of reportingOptions(); track manager.id) { <option [value]="manager.id">{{ employeeName(manager) }} · {{ manager.id }}</option> }
               </select>
             </app-select-field>
-            <p class="field-hint" id="assignment-reporting-hint">Approvals route to this person. Check them in Reporting heads.</p>
+            <p class="ui-field-hint" id="assignment-reporting-hint">Approvals route to this person. Check them in Reporting heads.</p>
           </div>
         </div>
       </div>

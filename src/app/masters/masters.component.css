@@ -22,11 +22,8 @@ td a:hover { text-decoration: underline; }
 .editor .section-heading { border-bottom: 1px solid var(--border); }
 .editor .section-heading p { font-size: 13px; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 16px; padding: 12px var(--panel-padding); }
-.field { display: grid; min-width: 0; align-content: start; gap: 4px; }
-.field label, .checkbox { font-size: 13px; font-weight: 620; }
-.field small { color: var(--muted); }
 .wide { grid-column: 1 / -1; }
-.checkbox { display: flex; align-items: center; align-self: end; min-height: var(--control-height); gap: 7px; }
+.ui-checkbox { align-self: end; }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 8px var(--panel-padding); border-top: 1px solid var(--border); background: var(--table-heading); }
 .error, .feedback { margin: 0 0 var(--section-gap); padding: 7px 10px; border-inline-start: 2px solid currentColor; background: var(--error-bg); color: var(--error); }
 .editor .error { margin: 0 var(--panel-padding) 10px; }

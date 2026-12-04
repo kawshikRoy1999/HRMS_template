@@ -41,13 +41,13 @@
     </header>
 
     <div class="collection-filters" aria-label="Collection filters">
-      <div class="filter-input search-filter">
+      <div class="ui-field filter-input search-filter">
         <label for="operation-search">Search</label>
         <app-search-field>
           <input appControl type="search" id="operation-search" [value]="search()" [placeholder]="module.search" (input)="filter('search', $any($event.target).value)" />
         </app-search-field>
       </div>
-      <div class="filter-input">
+      <div class="ui-field filter-input">
         <label for="operation-status">Status</label>
         <app-select-field>
           <select appControl id="operation-status" [value]="status()" (change)="filter('status', $any($event.target).value)">
@@ -56,7 +56,7 @@
           </select>
         </app-select-field>
       </div>
-      <div class="filter-input">
+      <div class="ui-field filter-input">
         <label for="operation-period">Period</label>
         <app-select-field>
           <select appControl id="operation-period" [value]="period()" (change)="filter('period', $any($event.target).value)">

@@ -9,10 +9,10 @@
       <div class="fields">
         @for (field of selected.fields; track field.key) {
           @if (field.type === 'boolean') {
-            <label class="checkbox"><input appControl type="checkbox" [id]="'field-' + field.key" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)"> {{ field.label }}</label>
+            <label class="ui-checkbox"><input appControl type="checkbox" [id]="'field-' + field.key" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)"> {{ field.label }}</label>
           } @else {
-            <div class="field" [class.wide]="field.type === 'textarea'">
-              <label [for]="'field-' + field.key">{{ field.label }} @if (field.required) { <span aria-hidden="true">*</span> }</label>
+            <div class="ui-field" [class.wide]="field.type === 'textarea'">
+              <label [for]="'field-' + field.key">{{ field.label }} @if (field.required) { <span class="ui-required" aria-hidden="true">*</span> }</label>
               @if (field.reference) {
                 <app-select-field>
                   <select appControl [id]="'field-' + field.key" [required]="field.required" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)">
@@ -20,7 +20,7 @@
                     @for (option of options(field); track option.id) { <option [value]="option.id">{{ option.label }}</option> }
                   </select>
                 </app-select-field>
-                @if (field.required && !options(field).length) { <small>Add the related {{ field.label.toLowerCase() }} record before saving.</small> }
+                @if (field.required && !options(field).length) { <small class="ui-field-hint">Add the related {{ field.label.toLowerCase() }} record before saving.</small> }
               } @else if (field.type === 'textarea') {
                 <textarea appControl [id]="'field-' + field.key" rows="3" [required]="field.required" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)"></textarea>
               } @else {
