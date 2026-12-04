@@ -118,7 +118,7 @@
       </app-table-region>
     } @else {
       <div class="empty-state">
-        <span class="metric-icon" data-tone="violet"><app-icon [name]="hasFilters() ? 'search' : module.icon" /></span>
+        <span class="metric-icon" data-tone="brand"><app-icon [name]="hasFilters() ? 'search' : module.icon" /></span>
         <h3>{{ hasFilters() && records().length ? 'No matching records' : 'No records yet' }}</h3>
         @if (hasFilters() && records().length) {
           <p>Try another search or clear your filters.</p>

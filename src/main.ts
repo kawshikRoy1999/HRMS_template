@@ -3,6 +3,7 @@ import { Title, bootstrapApplication } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy, provideRouter, withInMemoryScrolling } from '@angular/router';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
+import { applyBrowserTheme } from './app/shared/browser-theme';
 
 @Injectable()
 class WorkspaceTitleStrategy extends TitleStrategy {
@@ -19,4 +20,4 @@ bootstrapApplication(AppComponent, {
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' })),
     { provide: TitleStrategy, useClass: WorkspaceTitleStrategy },
   ],
-}).catch((error: unknown) => console.error(error));
+}).then(() => applyBrowserTheme()).catch((error: unknown) => console.error(error));

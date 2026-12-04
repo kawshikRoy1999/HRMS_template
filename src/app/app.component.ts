@@ -3,6 +3,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { IconComponent } from './shared/icon.component';
+import { BrandLogoComponent } from './shared/brand-logo.component';
 import { Company, WorkspaceService, companies } from './shared/workspace.service';
 import { mastersDestination, navigation, searchDestinations, settingsDestination } from './navigation';
 import { ControlDirective, DialogDirective, IconButtonDirective } from './shared/ui/ui-primitives';
@@ -11,14 +12,14 @@ import { SearchFieldComponent } from './shared/ui/ui-fields';
 type Popover = 'company' | 'notifications' | 'profile';
 
 const acmeNotifications = [
-  { id: 'payroll', icon: 'wallet', tone: 'violet', title: 'November payroll was prepared for review', detail: 'Nov 30 · 10:42 AM', path: '/payroll', query: { record: 'PR-2026-11' } },
+  { id: 'payroll', icon: 'wallet', tone: 'brand', title: 'November payroll was prepared for review', detail: 'Nov 30 · 10:42 AM', path: '/payroll', query: { record: 'PR-2026-11' } },
   { id: 'leave', icon: 'calendar', tone: 'green', title: 'New leave requests were submitted', detail: 'Nov 30 · 9:28 AM', path: '/leave', query: { status: 'Pending' } },
   { id: 'attendance', icon: 'clock', tone: 'amber', title: 'An attendance exception was flagged', detail: 'Nov 30 · 8:55 AM', path: '/attendance', query: { status: 'Missing punch' } },
 ] as const;
 
 @Component({
   selector: 'app-root',
-  imports: [IconComponent, RouterLink, RouterLinkActive, RouterOutlet, ControlDirective, DialogDirective, IconButtonDirective, SearchFieldComponent],
+  imports: [BrandLogoComponent, IconComponent, RouterLink, RouterLinkActive, RouterOutlet, ControlDirective, DialogDirective, IconButtonDirective, SearchFieldComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

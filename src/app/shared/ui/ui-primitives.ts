@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Directive, input } from '@angular/core';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'quiet';
-export type StatusTone = 'neutral' | 'violet' | 'green' | 'amber' | 'red';
+export type StatusTone = 'neutral' | 'brand' | 'green' | 'amber' | 'red';
 
 @Directive({
   selector: 'button[appButton], a[appButton]',

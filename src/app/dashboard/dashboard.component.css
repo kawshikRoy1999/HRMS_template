@@ -21,7 +21,8 @@
   align-items: center;
   gap: 10px;
   padding: 8px var(--panel-padding, 14px);
-  border-inline-start: 3px solid var(--accent);
+  border-inline-start: 3px solid transparent;
+  border-image: var(--gradient-brand-vertical) 1;
 }
 
 .checklist .feature-icon { width: 30px; height: 30px; font-size: 17px; }
@@ -63,10 +64,10 @@
   font-size: 15px;
 }
 
-[data-theme='violet'] { --tone-text: var(--accent); --tone-bg: var(--accent-soft); }
-[data-theme='green'] { --tone-text: #12654f; --tone-bg: #e7f3ec; }
-[data-theme='amber'] { --tone-text: #87520b; --tone-bg: #f8efdf; }
-[data-theme='blue'] { --tone-text: #2d519c; --tone-bg: #e9effa; }
+[data-theme='brand'] { --tone-text: var(--accent); --tone-bg: var(--accent-soft); }
+[data-theme='green'] { --tone-text: var(--success); --tone-bg: var(--success-bg); }
+[data-theme='amber'] { --tone-text: var(--warning); --tone-bg: var(--warning-bg); }
+[data-theme='blue'] { --tone-text: var(--info); --tone-bg: var(--info-bg); }
 
 .metric-value, .metric-detail { grid-column: 1 / -1; }
 
@@ -110,8 +111,8 @@
 .chart { display: block; width: 100%; min-width: 460px; height: 166px; }
 .chart-gridline { stroke: var(--border); stroke-width: 1; }
 .chart-axis-label { fill: var(--muted); font-size: 12px; font-weight: 500; }
-.chart-line { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.chart-marker-line { stroke: #8b75d2; stroke-width: 1; stroke-dasharray: 4 4; }
+.chart-line { fill: none; stroke: var(--chart-line); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.chart-marker-line { stroke: var(--chart-marker); stroke-width: 1; stroke-dasharray: 4 4; }
 .chart-hit-zone { fill: transparent; }
 .chart-indicator { pointer-events: none; }
 .chart-halo { fill: var(--accent-soft); }

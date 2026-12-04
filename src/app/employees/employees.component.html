@@ -11,7 +11,7 @@
     <form class="employee-form" [formGroup]="employeeForm" (ngSubmit)="saveEmployee()" novalidate>
       <section appPanel class="form-section" aria-labelledby="identity-heading">
         <div class="section-intro">
-          <span class="section-icon violet"><app-icon name="user" /></span>
+          <span class="section-icon brand"><app-icon name="user" /></span>
           <div><h2 id="identity-heading">Employee identity</h2><p>Use the name that belongs on employment records.</p></div>
         </div>
         <div class="form-grid">
@@ -42,7 +42,7 @@
 
       <section appPanel class="form-section" aria-labelledby="employment-heading">
         <div class="section-intro">
-          <span class="section-icon violet"><app-icon name="briefcase" /></span>
+          <span class="section-icon brand"><app-icon name="briefcase" /></span>
           <div><h2 id="employment-heading">Employment assignment</h2><p>Set the employee’s initial role and location.</p></div>
         </div>
         <div class="form-grid">
@@ -127,7 +127,7 @@
       <div class="profile-grid">
         <section appPanel class="profile-section" aria-labelledby="assignment-heading">
           <div class="section-intro">
-            <span class="section-icon violet"><app-icon name="briefcase" /></span>
+            <span class="section-icon brand"><app-icon name="briefcase" /></span>
             <div><h2 id="assignment-heading">Employment details</h2><p>Current assignment at {{ company().name }}.</p></div>
             <button type="button" appButton="secondary" class="section-action" (click)="openAssignment()"><app-icon name="pencil" /> Change organization</button>
           </div>
@@ -152,7 +152,7 @@
         </section>
         <section appPanel class="profile-section" aria-labelledby="readiness-heading">
           <div class="section-intro">
-            <span class="section-icon violet"><app-icon name="circle-check" /></span>
+            <span class="section-icon brand"><app-icon name="circle-check" /></span>
             <div><h2 id="readiness-heading">Onboarding checklist</h2><p>Review the setup needed before the first payroll run.</p></div>
           </div>
           <ul class="setup-list">
@@ -170,7 +170,7 @@
         </section>
         <section appPanel class="profile-section history-section" aria-labelledby="history-heading">
           <div class="section-intro">
-            <span class="section-icon violet"><app-icon name="calendar" /></span>
+            <span class="section-icon brand"><app-icon name="calendar" /></span>
             <div><h2 id="history-heading">Organization history</h2><p>Each assignment applies from its Applicable From date.</p></div>
           </div>
           <app-table-region label="Organization history" minWidth="560px">
@@ -196,7 +196,7 @@
       </div>
     } @else {
       <section appPanel class="empty-state">
-        <span class="section-icon violet"><app-icon name="users" /></span>
+        <span class="section-icon brand"><app-icon name="users" /></span>
         <h1>Employee not found</h1>
         <p>This employee code is unavailable in {{ company().name }}.</p>
         <a appButton="primary" routerLink="/employees">View employee directory</a>
@@ -220,7 +220,7 @@
 
     <div appPanel class="summary-grid" role="group" aria-label="Employee totals">
       <div class="summary-card">
-        <span class="section-icon violet"><app-icon name="users" /></span>
+        <span class="section-icon brand"><app-icon name="users" /></span>
         <div><p>Total employees</p><strong>{{ employees().length }}</strong></div>
       </div>
       <div class="summary-card">
@@ -309,14 +309,14 @@
         </footer>
       } @else if (hasFilters()) {
         <div class="empty-state">
-          <span class="section-icon violet"><app-icon name="search" /></span>
+          <span class="section-icon brand"><app-icon name="search" /></span>
           <h3>No matching employees</h3>
           <p>Try another search or clear your filters.</p>
           <button appButton="secondary" type="button" (click)="clearFilters()">Clear filters</button>
         </div>
       } @else {
         <div class="empty-state">
-          <span class="section-icon violet"><app-icon name="users" /></span>
+          <span class="section-icon brand"><app-icon name="users" /></span>
           <h3>No employees yet</h3>
           <p>Add the first employee for {{ company().name }}.</p>
           <a appButton="primary" routerLink="/employees/new"><app-icon name="plus" /> Add employee</a>

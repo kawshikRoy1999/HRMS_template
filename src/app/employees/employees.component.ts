@@ -169,7 +169,7 @@ export class EmployeesComponent {
   }
 
   assignmentTone(state: 'Scheduled' | 'Current' | 'Previous'): StatusTone {
-    return state === 'Current' ? 'green' : state === 'Scheduled' ? 'violet' : 'neutral';
+    return state === 'Current' ? 'green' : state === 'Scheduled' ? 'brand' : 'neutral';
   }
 
   search(event: Event): void {
@@ -201,7 +201,7 @@ export class EmployeesComponent {
 
   statusTone(status: Employee['status']): StatusTone {
     if (status === 'Active') return 'green';
-    return status === 'On leave' ? 'amber' : 'violet';
+    return status === 'On leave' ? 'amber' : 'brand';
   }
 
   goToPage(page: number): void {

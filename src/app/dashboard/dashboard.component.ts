@@ -104,7 +104,7 @@ export class DashboardComponent {
     const payroll = this.novemberPayroll();
     const approvals = this.operations.records(this.companyId(), 'approvals').filter(record => record.status === 'Pending').length;
     return [
-      { label: 'Total employees', value: employees.length, detail: `${onboarding} onboarding`, icon: 'users', theme: 'violet', route: '/employees' },
+      { label: 'Total employees', value: employees.length, detail: `${onboarding} onboarding`, icon: 'users', theme: 'brand', route: '/employees' },
       { label: 'Present Nov 30', value: attendance.size ? attendance.present : '—', detail: attendance.size ? 'Completed attendance records' : 'No attendance recorded', icon: 'clock', theme: 'green', route: '/attendance', query: { status: 'Present', period: '2026-11' } },
       { label: 'Pending approvals', value: approvals, detail: 'Awaiting a decision', icon: 'clipboard-check', theme: 'amber', route: '/approvals', query: { status: 'Pending' } },
       { label: 'November payroll', value: payroll ? '₹18.64L' : '—', detail: payroll ? `${payroll.status} · Net pay` : 'No payroll run', icon: 'wallet', theme: 'blue', route: '/payroll', query: payroll ? { record: payroll.id } : undefined },
@@ -117,7 +117,7 @@ export class DashboardComponent {
     const pendingLeave = this.operations.records(company, 'leave').filter(record => record.status === 'Pending').length;
     const missingPunch = this.operations.records(company, 'attendance').filter(record => record.status === 'Missing punch').length;
     return [
-      { label: 'Leave requests', detail: 'Awaiting approval', count: pendingLeave, icon: 'calendar', theme: 'violet', route: '/leave', query: { status: 'Pending' } },
+      { label: 'Leave requests', detail: 'Awaiting approval', count: pendingLeave, icon: 'calendar', theme: 'brand', route: '/leave', query: { status: 'Pending' } },
       { label: 'Attendance corrections', detail: 'Missing punches to review', count: missingPunch, icon: 'clock', theme: 'amber', route: '/attendance', query: { status: 'Missing punch' } },
       { label: 'Payroll review', detail: 'November 2026 pay run', count: payroll && ['Draft', 'In review'].includes(payroll.status) ? 1 : 0, icon: 'wallet', theme: 'blue', route: '/payroll', query: { record: payroll?.id } },
     ].filter(queue => queue.count > 0);

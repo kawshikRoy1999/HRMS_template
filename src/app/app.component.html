@@ -7,7 +7,7 @@
 <aside class="sidebar" id="workspace-navigation" [class.sidebar-open]="sidebarOpen()" [attr.role]="sidebarOpen() ? 'dialog' : null" [attr.aria-modal]="sidebarOpen() ? 'true' : null" aria-label="Workspace sidebar">
   <div class="brand-row">
     <a class="brand" routerLink="/overview" aria-label="HR Xpert overview" (click)="closeSidebarForNavigation()">
-      <img src="favicon.svg" width="28" height="28" alt="">
+      <app-brand-logo [size]="28" />
       <strong>HR<span>Xpert</span></strong>
     </a>
     <button #sidebarClose appIconButton="quiet" class="mobile-close" type="button" aria-label="Close navigation" (click)="closeSidebar()"><app-icon name="x" /></button>

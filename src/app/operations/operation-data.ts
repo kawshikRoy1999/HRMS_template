@@ -23,7 +23,7 @@ interface OperationMetric {
   icon: string;
   hint: string;
   statuses?: string[];
-  tone: 'violet' | 'green' | 'amber';
+  tone: 'brand' | 'green' | 'amber';
 }
 
 export interface OperationAction {
@@ -81,7 +81,7 @@ export const modules: Record<OperationKey, OperationModule> = {
   attendance: {
     title: 'Attendance', section: 'Workforce', description: 'Review daily time records and identify exceptions before payroll close.', collection: 'Attendance records', identityLabel: 'Employee', dateLabel: 'Work date', search: 'Search employee or ID', icon: 'clock',
     columns: [{ key: 'shift', label: 'Shift' }, { key: 'checkIn', label: 'Check-in' }, { key: 'checkOut', label: 'Check-out' }, { key: 'work', label: 'Worked', numeric: true }],
-    metrics: [{ label: 'Attendance records', icon: 'calendar', hint: 'Across the demo attendance log', tone: 'violet' }, { label: 'Present', icon: 'check-circle', statuses: ['Present'], hint: 'Completed attendance records', tone: 'green' }, { label: 'Exceptions', icon: 'triangle-alert', statuses: ['Late arrival', 'Missing punch'], hint: 'Late arrivals and missing punches', tone: 'amber' }],
+    metrics: [{ label: 'Attendance records', icon: 'calendar', hint: 'Across the demo attendance log', tone: 'brand' }, { label: 'Present', icon: 'check-circle', statuses: ['Present'], hint: 'Completed attendance records', tone: 'green' }, { label: 'Exceptions', icon: 'triangle-alert', statuses: ['Late arrival', 'Missing punch'], hint: 'Late arrivals and missing punches', tone: 'amber' }],
     related: [{ label: 'Review approvals', route: '/approvals', icon: 'clipboard-check' }],
     records: [
       { id: 'AD-5828', name: 'Ananya Sharma', context: 'EMP-1024 · Product', date: '2026-11-30', status: 'Present', fields: { shift: 'General', checkIn: '09:01', checkOut: '18:02', work: '8h 01m' } },
@@ -96,13 +96,13 @@ export const modules: Record<OperationKey, OperationModule> = {
   leave: {
     title: 'Leave management', section: 'Workforce', description: 'Review employee leave requests, dates, and approval decisions.', collection: 'Leave requests', identityLabel: 'Employee', dateLabel: 'Submitted', search: 'Search employee or request ID', icon: 'calendar',
     columns: [{ key: 'type', label: 'Leave type' }, { key: 'start', label: 'Starts' }, { key: 'end', label: 'Ends' }, { key: 'days', label: 'Duration', numeric: true }],
-    metrics: [{ label: 'Leave requests', icon: 'calendar', hint: 'Across all request statuses', tone: 'violet' }, { label: 'Approved', icon: 'check-circle', statuses: ['Approved'], hint: 'Requests with a positive decision', tone: 'green' }, { label: 'Awaiting approval', icon: 'clock', statuses: ['Pending'], hint: 'Requests still awaiting a decision', tone: 'amber' }],
+    metrics: [{ label: 'Leave requests', icon: 'calendar', hint: 'Across all request statuses', tone: 'brand' }, { label: 'Approved', icon: 'check-circle', statuses: ['Approved'], hint: 'Requests with a positive decision', tone: 'green' }, { label: 'Awaiting approval', icon: 'clock', statuses: ['Pending'], hint: 'Requests still awaiting a decision', tone: 'amber' }],
     records: leaveRequests, actions: decisions,
   },
   payroll: {
     title: 'Payroll', section: 'Operations', description: 'Review payroll periods, run versions, and settlement status.', collection: 'Payroll runs', identityLabel: 'Payroll period', dateLabel: 'Period end', search: 'Search period or run ID', icon: 'wallet',
     columns: [{ key: 'version', label: 'Run' }, { key: 'employees', label: 'Employees', numeric: true }, { key: 'gross', label: 'Gross pay', numeric: true }, { key: 'net', label: 'Net pay', numeric: true }],
-    metrics: [{ label: 'Payroll runs', icon: 'wallet', hint: 'Across available payroll periods', tone: 'violet' }, { label: 'Locked or settled', icon: 'check-circle', statuses: ['Locked', 'Settled'], hint: 'Runs with approved payroll results', tone: 'green' }, { label: 'Open runs', icon: 'clock', statuses: ['Draft', 'In review'], hint: 'Draft runs and runs under review', tone: 'amber' }],
+    metrics: [{ label: 'Payroll runs', icon: 'wallet', hint: 'Across available payroll periods', tone: 'brand' }, { label: 'Locked or settled', icon: 'check-circle', statuses: ['Locked', 'Settled'], hint: 'Runs with approved payroll results', tone: 'green' }, { label: 'Open runs', icon: 'clock', statuses: ['Draft', 'In review'], hint: 'Draft runs and runs under review', tone: 'amber' }],
     records: [
       { id: 'PR-2026-11', name: 'November 2026', context: 'Monthly payroll · India', date: '2026-11-30', status: 'Draft', fields: { version: 'Version 1', employees: '248', gross: '₹20,43,180', net: '₹18,64,200' }, note: 'Attendance has been prepared for review. This demo action updates the run status in this browser.' },
       { id: 'PR-2026-10', name: 'October 2026', context: 'Monthly payroll · India', date: '2026-10-31', status: 'Settled', fields: { version: 'Version 1', employees: '245', gross: '₹20,15,710', net: '₹18,39,540' } },
@@ -115,13 +115,13 @@ export const modules: Record<OperationKey, OperationModule> = {
   approvals: {
     title: 'Approvals', section: 'Workforce', description: 'Review the requests assigned to your approval queue.', collection: 'Approval queue', identityLabel: 'Requested by', dateLabel: 'Submitted', search: 'Search name, request, or ID', icon: 'clipboard-check',
     columns: [{ key: 'type', label: 'Request type' }, { key: 'reviewer', label: 'Reviewer' }],
-    metrics: [{ label: 'Requests in queue', icon: 'clipboard-check', hint: 'Across available approval decisions', tone: 'violet' }, { label: 'Approved', icon: 'check-circle', statuses: ['Approved'], hint: 'Requests already approved', tone: 'green' }, { label: 'Pending review', icon: 'clock', statuses: ['Pending'], hint: 'Requests still awaiting a decision', tone: 'amber' }],
+    metrics: [{ label: 'Requests in queue', icon: 'clipboard-check', hint: 'Across available approval decisions', tone: 'brand' }, { label: 'Approved', icon: 'check-circle', statuses: ['Approved'], hint: 'Requests already approved', tone: 'green' }, { label: 'Pending review', icon: 'clock', statuses: ['Pending'], hint: 'Requests still awaiting a decision', tone: 'amber' }],
     records: approvals, actions: decisions,
   },
   compliance: {
     title: 'Compliance', section: 'Operations', description: 'Track statutory filings and their submission status by period.', collection: 'Statutory filings', identityLabel: 'Filing', dateLabel: 'Due date', search: 'Search filing or reference', icon: 'shield',
     columns: [{ key: 'period', label: 'Period' }, { key: 'jurisdiction', label: 'Jurisdiction' }, { key: 'reference', label: 'Acknowledgement' }],
-    metrics: [{ label: 'Filing records', icon: 'file-text', hint: 'Across listed filing periods', tone: 'violet' }, { label: 'Acknowledged', icon: 'check-circle', statuses: ['Acknowledged'], hint: 'Filings with a recorded acknowledgement', tone: 'green' }, { label: 'In preparation', icon: 'clock', statuses: ['Draft', 'Ready'], hint: 'Filings requiring follow-through', tone: 'amber' }],
+    metrics: [{ label: 'Filing records', icon: 'file-text', hint: 'Across listed filing periods', tone: 'brand' }, { label: 'Acknowledged', icon: 'check-circle', statuses: ['Acknowledged'], hint: 'Filings with a recorded acknowledgement', tone: 'green' }, { label: 'In preparation', icon: 'clock', statuses: ['Draft', 'Ready'], hint: 'Filings requiring follow-through', tone: 'amber' }],
     records: [
       { id: 'ST-104', name: 'Provident Fund return', context: 'EPF · Monthly contribution', date: '2026-12-15', status: 'Draft', fields: { period: 'November 2026', jurisdiction: 'India', reference: '—' } },
       { id: 'ST-103', name: 'Employees’ State Insurance return', context: 'ESI · Monthly contribution', date: '2026-12-15', status: 'Draft', fields: { period: 'November 2026', jurisdiction: 'India', reference: '—' } },
@@ -132,13 +132,13 @@ export const modules: Record<OperationKey, OperationModule> = {
   finance: {
     title: 'Loans & reimbursements', section: 'Operations', description: 'Track employee advances, payroll recoveries, and expense claims.', collection: 'Finance requests', identityLabel: 'Employee', dateLabel: 'Submitted', search: 'Search employee, type, or ID', icon: 'wallet',
     columns: [{ key: 'type', label: 'Request type' }, { key: 'category', label: 'Category' }, { key: 'amount', label: 'Amount', numeric: true }],
-    metrics: [{ label: 'Finance requests', icon: 'wallet', hint: 'Across claims and advances', tone: 'violet' }, { label: 'Paid', icon: 'check-circle', statuses: ['Paid'], hint: 'Reimbursements marked paid', tone: 'green' }, { label: 'Awaiting approval', icon: 'clock', statuses: ['Pending'], hint: 'Requests still awaiting a decision', tone: 'amber' }],
+    metrics: [{ label: 'Finance requests', icon: 'wallet', hint: 'Across claims and advances', tone: 'brand' }, { label: 'Paid', icon: 'check-circle', statuses: ['Paid'], hint: 'Reimbursements marked paid', tone: 'green' }, { label: 'Awaiting approval', icon: 'clock', statuses: ['Pending'], hint: 'Requests still awaiting a decision', tone: 'amber' }],
     records: expenseClaims, actions: decisions,
   },
   assets: {
     title: 'Assets', section: 'Operations', description: 'Review tagged equipment, employee assignments, and inventory availability.', collection: 'Asset inventory', identityLabel: 'Asset', dateLabel: 'Last movement', search: 'Search asset, assignee, or tag', icon: 'box',
     columns: [{ key: 'category', label: 'Category' }, { key: 'assignedTo', label: 'Assigned to' }, { key: 'location', label: 'Location' }],
-    metrics: [{ label: 'Tagged assets', icon: 'box', hint: 'Across inventory and assignments', tone: 'violet' }, { label: 'Available', icon: 'check-circle', statuses: ['Available'], hint: 'Items available to issue', tone: 'green' }, { label: 'Issued', icon: 'users', statuses: ['Issued'], hint: 'Items currently held by employees', tone: 'amber' }],
+    metrics: [{ label: 'Tagged assets', icon: 'box', hint: 'Across inventory and assignments', tone: 'brand' }, { label: 'Available', icon: 'check-circle', statuses: ['Available'], hint: 'Items available to issue', tone: 'green' }, { label: 'Issued', icon: 'users', statuses: ['Issued'], hint: 'Items currently held by employees', tone: 'amber' }],
     records: [
       { id: 'AST-0238', name: 'ThinkPad T14 Gen 5', context: 'Laptop · Bengaluru inventory', date: '2026-11-28', status: 'Issued', fields: { category: 'Laptop', assignedTo: 'Ananya Sharma', location: 'Bengaluru HQ' } },
       { id: 'AST-0237', name: 'Dell 27-inch QHD monitor', context: 'Display · Mumbai inventory', date: '2026-11-26', status: 'Available', fields: { category: 'Display', assignedTo: '—', location: 'Mumbai office' } },
@@ -149,7 +149,7 @@ export const modules: Record<OperationKey, OperationModule> = {
   people: {
     title: 'HR & performance', section: 'Workforce', description: 'Keep track of performance cycles and employee letter requests.', collection: 'HR records', identityLabel: 'Record', dateLabel: 'Updated', search: 'Search employee, cycle, or ID', icon: 'users',
     columns: [{ key: 'type', label: 'Record type' }, { key: 'owner', label: 'Owner' }, { key: 'period', label: 'Period' }],
-    metrics: [{ label: 'HR records', icon: 'users', hint: 'Across cycles and employee letters', tone: 'violet' }, { label: 'Completed', icon: 'check-circle', statuses: ['Completed', 'Issued'], hint: 'Closed cycles and issued letters', tone: 'green' }, { label: 'In progress', icon: 'clock', statuses: ['Active', 'Draft'], hint: 'Open cycles and letter drafts', tone: 'amber' }],
+    metrics: [{ label: 'HR records', icon: 'users', hint: 'Across cycles and employee letters', tone: 'brand' }, { label: 'Completed', icon: 'check-circle', statuses: ['Completed', 'Issued'], hint: 'Closed cycles and issued letters', tone: 'green' }, { label: 'In progress', icon: 'clock', statuses: ['Active', 'Draft'], hint: 'Open cycles and letter drafts', tone: 'amber' }],
     records: [
       { id: 'HR-301', name: 'Annual performance review', context: 'All departments', date: '2026-11-28', status: 'Active', fields: { type: 'Performance cycle', owner: 'Meera Shah', period: 'FY 2026–27' } },
       { id: 'HR-300', name: 'Employment confirmation', context: 'Aditya Rao · Sales', date: '2026-11-26', status: 'Draft', fields: { type: 'HR letter', owner: 'Priya Nair', period: 'November 2026' } },
@@ -160,7 +160,7 @@ export const modules: Record<OperationKey, OperationModule> = {
   reports: {
     title: 'Reports', section: 'Operations', description: 'Find standard HR reports and review their most recent run.', collection: 'Report catalog', identityLabel: 'Report name', dateLabel: 'Last run', search: 'Search report or module', icon: 'file-text',
     columns: [{ key: 'module', label: 'Module' }, { key: 'period', label: 'Reporting period' }, { key: 'format', label: 'Format' }],
-    metrics: [{ label: 'Available reports', icon: 'file-text', hint: 'Across functional modules', tone: 'violet' }, { label: 'Generated', icon: 'check-circle', statuses: ['Generated'], hint: 'Reports with a completed run', tone: 'green' }, { label: 'Ready to run', icon: 'clock', statuses: ['Ready'], hint: 'Available report definitions', tone: 'amber' }],
+    metrics: [{ label: 'Available reports', icon: 'file-text', hint: 'Across functional modules', tone: 'brand' }, { label: 'Generated', icon: 'check-circle', statuses: ['Generated'], hint: 'Reports with a completed run', tone: 'green' }, { label: 'Ready to run', icon: 'clock', statuses: ['Ready'], hint: 'Available report definitions', tone: 'amber' }],
     records: [
       { id: 'RP-105', name: 'Employee register', context: 'Employee and organization assignments', date: '2026-11-30', status: 'Generated', fields: { module: 'Employees', period: 'Current', format: 'CSV' } },
       { id: 'RP-104', name: 'Monthly attendance register', context: 'Daily work and exception details', date: '2026-11-29', status: 'Generated', fields: { module: 'Attendance', period: 'November 2026', format: 'CSV' } },
@@ -171,7 +171,7 @@ export const modules: Record<OperationKey, OperationModule> = {
   settings: {
     title: 'Settings', section: 'Administration', description: 'Review organization master data, policies, and workspace administration.', collection: 'Configuration catalog', identityLabel: 'Configuration', dateLabel: 'Last updated', search: 'Search configuration or category', icon: 'settings',
     columns: [{ key: 'category', label: 'Category' }, { key: 'scope', label: 'Scope' }, { key: 'owner', label: 'Owner' }],
-    metrics: [{ label: 'Configuration records', icon: 'settings', hint: 'Across the workspace catalog', tone: 'violet' }, { label: 'Active', icon: 'check-circle', statuses: ['Active'], hint: 'Currently effective configurations', tone: 'green' }, { label: 'Draft', icon: 'clock', statuses: ['Draft'], hint: 'Configurations undergoing review', tone: 'amber' }],
+    metrics: [{ label: 'Configuration records', icon: 'settings', hint: 'Across the workspace catalog', tone: 'brand' }, { label: 'Active', icon: 'check-circle', statuses: ['Active'], hint: 'Currently effective configurations', tone: 'green' }, { label: 'Draft', icon: 'clock', statuses: ['Draft'], hint: 'Configurations undergoing review', tone: 'amber' }],
     related: [{ label: 'Master data', route: '/masters', icon: 'building' }, { label: 'Integrations', route: '/integrations', icon: 'activity' }, { label: 'Audit log', route: '/audit', icon: 'shield' }],
     records: [
       { id: 'CFG-105', name: 'Financial year 2026–27', context: 'Organization master data', date: '2026-11-26', status: 'Active', fields: { category: 'Financial year', scope: 'Company', owner: 'Neha Kapoor' } },
@@ -184,7 +184,7 @@ export const modules: Record<OperationKey, OperationModule> = {
   integrations: {
     title: 'Integrations', section: 'Administration', description: 'Review import batches and connected workflow jobs.', collection: 'Integration activity', identityLabel: 'Integration', dateLabel: 'Last activity', search: 'Search integration or batch ID', icon: 'activity',
     columns: [{ key: 'type', label: 'Job type' }, { key: 'source', label: 'Source' }, { key: 'rows', label: 'Records', numeric: true }],
-    metrics: [{ label: 'Integration jobs', icon: 'activity', hint: 'Across available batch history', tone: 'violet' }, { label: 'Completed', icon: 'check-circle', statuses: ['Completed'], hint: 'Jobs successfully processed', tone: 'green' }, { label: 'Needs attention', icon: 'triangle-alert', statuses: ['Failed'], hint: 'Jobs with processing errors', tone: 'amber' }],
+    metrics: [{ label: 'Integration jobs', icon: 'activity', hint: 'Across available batch history', tone: 'brand' }, { label: 'Completed', icon: 'check-circle', statuses: ['Completed'], hint: 'Jobs successfully processed', tone: 'green' }, { label: 'Needs attention', icon: 'triangle-alert', statuses: ['Failed'], hint: 'Jobs with processing errors', tone: 'amber' }],
     records: [
       { id: 'INT-133', name: 'Biometric attendance import', context: 'Bengaluru HQ device', date: '2026-11-30', status: 'Completed', fields: { type: 'Attendance import', source: 'HQ reception terminal', rows: '186' } },
       { id: 'INT-132', name: 'Employee master import', context: 'People Operations', date: '2026-11-27', status: 'Failed', fields: { type: 'Employee import', source: 'CSV file', rows: '7' }, note: 'One source row is missing an employee code.' },
@@ -194,7 +194,7 @@ export const modules: Record<OperationKey, OperationModule> = {
   audit: {
     title: 'Audit log', section: 'Administration', description: 'Inspect recorded changes and their actors across the workspace.', collection: 'Audit events', identityLabel: 'Event', dateLabel: 'Event date', search: 'Search event, actor, or reference', icon: 'shield',
     columns: [{ key: 'actor', label: 'Actor' }, { key: 'record', label: 'Record' }, { key: 'module', label: 'Module' }],
-    metrics: [{ label: 'Audit events', icon: 'shield', hint: 'Across the demo audit log', tone: 'violet' }, { label: 'Succeeded', icon: 'check-circle', statuses: ['Succeeded'], hint: 'Events with a completed outcome', tone: 'green' }, { label: 'Denied', icon: 'triangle-alert', statuses: ['Denied'], hint: 'Events blocked by access controls', tone: 'amber' }],
+    metrics: [{ label: 'Audit events', icon: 'shield', hint: 'Across the demo audit log', tone: 'brand' }, { label: 'Succeeded', icon: 'check-circle', statuses: ['Succeeded'], hint: 'Events with a completed outcome', tone: 'green' }, { label: 'Denied', icon: 'triangle-alert', statuses: ['Denied'], hint: 'Events blocked by access controls', tone: 'amber' }],
     records: [
       { id: 'AUD-714', name: 'Leave request approved', context: 'Approval decision', date: '2026-11-30', status: 'Succeeded', fields: { actor: 'Neha Kapoor', record: 'LV-1046', module: 'Leave' } },
       { id: 'AUD-713', name: 'Payroll register access', context: 'Report access', date: '2026-11-28', status: 'Denied', fields: { actor: 'Rohan Mehta', record: 'RP-102', module: 'Reports' } },
@@ -204,7 +204,7 @@ export const modules: Record<OperationKey, OperationModule> = {
   'self-service': {
     title: 'Employee self-service', section: 'Workforce', description: 'Review employee-submitted requests and their current decisions.', collection: 'Employee requests', identityLabel: 'Employee', dateLabel: 'Submitted', search: 'Search employee, request, or ID', icon: 'users',
     columns: [{ key: 'type', label: 'Request type' }, { key: 'reviewer', label: 'Current reviewer' }],
-    metrics: [{ label: 'Submitted requests', icon: 'file-text', hint: 'Across employee self-service', tone: 'violet' }, { label: 'Approved', icon: 'check-circle', statuses: ['Approved'], hint: 'Requests with a positive decision', tone: 'green' }, { label: 'Pending review', icon: 'clock', statuses: ['Pending'], hint: 'Requests still awaiting a decision', tone: 'amber' }],
+    metrics: [{ label: 'Submitted requests', icon: 'file-text', hint: 'Across employee self-service', tone: 'brand' }, { label: 'Approved', icon: 'check-circle', statuses: ['Approved'], hint: 'Requests with a positive decision', tone: 'green' }, { label: 'Pending review', icon: 'clock', statuses: ['Pending'], hint: 'Requests still awaiting a decision', tone: 'amber' }],
     records: approvals,
     related: [{ label: 'Go to approvals', route: '/approvals', icon: 'clipboard-check' }],
   },

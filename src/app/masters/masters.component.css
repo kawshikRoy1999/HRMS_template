@@ -28,9 +28,9 @@ td a:hover { text-decoration: underline; }
 .wide { grid-column: 1 / -1; }
 .checkbox { display: flex; align-items: center; align-self: end; min-height: var(--control-height); gap: 7px; }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 8px var(--panel-padding); border-top: 1px solid var(--border); background: var(--table-heading); }
-.error, .feedback { margin: 0 0 var(--section-gap); padding: 7px 10px; border-inline-start: 2px solid currentColor; background: #ffeff3; color: var(--error); }
+.error, .feedback { margin: 0 0 var(--section-gap); padding: 7px 10px; border-inline-start: 2px solid currentColor; background: var(--error-bg); color: var(--error); }
 .editor .error { margin: 0 var(--panel-padding) 10px; }
-.feedback { background: #e8f7ee; color: var(--success); }
+.feedback { background: var(--success-bg); color: var(--success); }
 @media (max-width: 1080px) { .groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 580px) {
   .groups, .fields { grid-template-columns: 1fr; }

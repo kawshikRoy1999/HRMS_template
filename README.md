@@ -38,12 +38,24 @@ Use the company selector to compare Acme Technologies with Northstar Services. U
 
 ## Change the design in one place
 
+All colours, gradients, shadows, scrollbars and density live as CSS variables at the top of `src/styles.css`, in two layers:
+
+1. **Primitive palette** (between `palette:start` and `palette:end`) is the only place in the project where a literal colour value (hex, `rgb()`, a named colour) may appear.
+2. **Semantic tokens** (`--accent`, `--success-bg`, `--gradient-brand`, …) reference the palette. Components, templates, inline SVG and scripts use only these tokens.
+
+**No hard-coded colours anywhere else.** `npm run check:colors` scans `src` and `public` and fails on any literal colour outside the palette. It runs before `npm run check` and `npm run build`. The logo (`app-brand-logo`), the favicon and the browser `theme-color` are drawn from tokens, so re-theming means editing the palette only.
+
 | Change | Source |
 | --- | --- |
-| Colors, control height, table row height, and spacing | `src/styles.css` |
-| Shared buttons, fields, panels, dialogs, badges, and table styles | `src/app/shared/ui/ui.css` |
+| Brand palette (`--brand-50` … `--brand-900`) and gradients (`--gradient-brand`, `--gradient-brand-soft`, `--gradient-brand-vertical`) | `src/styles.css` |
+| Semantic tones (`--success*`, `--warning*`, `--error*`, `--info*`, `--neutral-*`, `--tone-brand-*`) | `src/styles.css` |
+| Shadows, overlays, chart colours and scrollbar (`--scrollbar-*`) | `src/styles.css` |
+| Control height, table row height, spacing and radius | `src/styles.css` |
+| Shared buttons, fields, panels, dialogs, status badges, `.ui-tone` chips, `.ui-banner` messages and table styles | `src/app/shared/ui/ui.css` |
 | Dropdown chrome and search fields | `src/app/shared/ui/ui-fields.ts` |
 | Table region, sort buttons, and pagination | `src/app/shared/ui/ui-table.ts` |
+
+Tones are named by meaning, not by colour: `brand`, `green`, `amber`, `red`, `blue`, `neutral` (see `StatusTone` in `ui-primitives.ts`). Primary actions, the active navigation item, dialogs and the logo use the brand gradient; text and borders use the solid `--accent`.
 
 Use `appControl` on native form elements. Put a native `select` inside `app-select-field`, a search input inside `app-search-field`, or a native `table` inside `app-table-region`. The feature page owns the values, validation, sorting, and records while the shared components own presentation and common interactions.
 
