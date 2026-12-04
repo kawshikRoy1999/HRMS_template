@@ -21,9 +21,13 @@ export const moduleGuard: CanActivateFn = route => {
     <section appPanel class="not-included" aria-labelledby="not-included-title">
       <span class="ui-tone" data-tone="warning"><app-icon name="lock" /></span>
       <div>
-        <h1 id="not-included-title">{{ module()?.label ?? 'This module' }} isn’t part of your subscription</h1>
-        <p>{{ client().name }} is on the {{ plan()?.name ?? 'current' }} plan, which doesn’t include {{ module()?.label ?? 'this module' }}.
-          @if (module()?.available === false) { It is planned for the {{ module()?.release?.toLowerCase() }}. } @else { To add it, your client owner can contact the {{ brandName }} account manager. }</p>
+        @if (module()?.available === false) {
+          <h1 id="not-included-title">{{ module()?.label ?? 'This module' }} is coming in {{ module()?.release === 'Phase 2' ? 'Phase 2' : 'a later release' }}</h1>
+          <p>It isn’t available in this version yet. Everything else in your plan works as normal.</p>
+        } @else {
+          <h1 id="not-included-title">{{ module()?.label ?? 'This module' }} isn’t part of your subscription</h1>
+          <p>{{ client().name }} is on the {{ plan()?.name ?? 'current' }} plan, which doesn’t include {{ module()?.label ?? 'this module' }}. To add it, your client owner can contact the {{ brandName }} account manager.</p>
+        }
         <div class="actions">
           <a appButton="primary" routerLink="/overview"><app-icon name="home" /> Go to overview</a>
         </div>

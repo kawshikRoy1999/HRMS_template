@@ -1,6 +1,6 @@
 import { GuideOperationKey, guideModules } from './operation-guide-data';
 
-export type OperationKey = 'attendance' | 'leave' | 'payroll' | 'approvals' | 'compliance' | 'finance' | 'assets' | 'people' | 'reports' | 'settings' | 'integrations' | 'audit' | 'self-service' | 'shifts' | 'onboarding' | 'documents' | 'exit' | 'helpdesk' | GuideOperationKey;
+export type OperationKey = 'attendance' | 'leave' | 'payroll' | 'approvals' | 'compliance' | 'finance' | 'assets' | 'people' | 'reports' | 'settings' | 'integrations' | 'audit' | 'self-service' | 'shifts' | 'onboarding' | 'documents' | 'exit' | 'helpdesk' | 'recruitment' | GuideOperationKey;
 
 export interface OperationRecord {
   id: string;
@@ -75,9 +75,33 @@ const expenseClaims: OperationRecord[] = [
   { id: 'FN-7403', name: 'Leena Menon', context: 'People Operations · Bengaluru', date: '2026-11-18', status: 'Paid', fields: { type: 'Expense claim', amount: '₹7,120', category: 'Recruiting event', reviewer: 'Meera Shah' } },
 ];
 
-const approvals = [...leaveRequests.slice(0, 3), ...attendanceRequests, expenseClaims[0]];
+const approvals = [...leaveRequests.slice(0, 3), ...attendanceRequests];
 
 export const modules: Record<OperationKey, OperationModule> = {
+  recruitment: {
+    title: 'Recruitment', section: 'People ops', description: 'Track job openings and move candidates from application to offer.', collection: 'Candidates', identityLabel: 'Candidate', dateLabel: 'Applied on', search: 'Search candidate, role or ID', icon: 'briefcase',
+    columns: [{ key: 'opening', label: 'Opening' }, { key: 'source', label: 'Source' }, { key: 'interviewer', label: 'Interviewer' }, { key: 'experience', label: 'Experience', numeric: true }],
+    metrics: [
+      { label: 'In pipeline', icon: 'users', statuses: ['Applied', 'Screening', 'Interview'], hint: 'Applied, screening or interviewing', tone: 'brand' },
+      { label: 'Interviews', icon: 'calendar', statuses: ['Interview'], hint: 'Scheduled with a panel', tone: 'warning' },
+      { label: 'Offers', icon: 'check-circle', statuses: ['Offer sent', 'Offer accepted'], hint: 'Sent or accepted', tone: 'success' },
+    ],
+    records: [
+      { id: 'RC-2108', name: 'Tanvi Kulkarni', context: 'Engineering · Bengaluru', date: '2026-11-29', status: 'Applied', fields: { opening: 'Frontend developer', source: 'Careers page', interviewer: '—', experience: '3 yrs' } },
+      { id: 'RC-2107', name: 'Imran Sheikh', context: 'Sales · Mumbai', date: '2026-11-27', status: 'Screening', fields: { opening: 'Account executive', source: 'Referral · Aditya Rao', interviewer: 'Karan Malhotra', experience: '4 yrs' }, note: 'Referred by Aditya Rao. Screening call booked for 2 Dec.' },
+      { id: 'RC-2105', name: 'Pooja Reddy', context: 'Finance · Hyderabad', date: '2026-11-22', status: 'Interview', fields: { opening: 'Payroll specialist', source: 'Job portal', interviewer: 'Neha Kapoor', experience: '5 yrs' }, note: 'Second round with the finance lead on 3 Dec, 11:00.' },
+      { id: 'RC-2103', name: 'Arnav Choudhary', context: 'Engineering · Bengaluru', date: '2026-11-18', status: 'Interview', fields: { opening: 'Frontend developer', source: 'Job portal', interviewer: 'Arjun Mehta', experience: '2 yrs' } },
+      { id: 'RC-2101', name: 'Sara Thomas', context: 'Engineering · Bengaluru', date: '2026-11-04', status: 'Offer accepted', fields: { opening: 'Developer', source: 'Careers page', interviewer: 'Arjun Mehta', experience: '3 yrs' }, note: 'Joining on 7 Dec. Moved to onboarding.' },
+      { id: 'RC-2099', name: 'Manish Gupta', context: 'Operations · Delhi', date: '2026-11-02', status: 'Rejected', fields: { opening: 'Operations coordinator', source: 'Job portal', interviewer: 'Rohan Gupta', experience: '1 yr' } },
+    ],
+    actions: [
+      { label: 'Move to screening', from: 'Applied', to: 'Screening', description: 'The candidate is shortlisted for a screening call.' },
+      { label: 'Schedule interview', from: 'Screening', to: 'Interview', description: 'The candidate moves to the interview stage.' },
+      { label: 'Send offer', from: 'Interview', to: 'Offer sent', description: 'An offer letter is generated from the Documents templates.' },
+      { label: 'Reject', from: 'Interview', to: 'Rejected', description: 'The candidate is closed with a regret email.', tone: 'secondary' },
+    ],
+    related: [{ label: 'Onboarding', route: '/onboarding', icon: 'user-plus' }],
+  },
   attendance: {
     title: 'Attendance', section: 'Workforce', description: 'Review daily time records and identify exceptions before payroll close.', collection: 'Attendance records', identityLabel: 'Employee', dateLabel: 'Work date', search: 'Search employee or ID', icon: 'clock',
     columns: [{ key: 'shift', label: 'Shift' }, { key: 'checkIn', label: 'Check-in' }, { key: 'checkOut', label: 'Check-out' }, { key: 'work', label: 'Worked', numeric: true }],
@@ -172,7 +196,7 @@ export const modules: Record<OperationKey, OperationModule> = {
     title: 'Settings', section: 'Administration', description: 'Review organization master data, policies, and workspace administration.', collection: 'Configuration catalog', identityLabel: 'Configuration', dateLabel: 'Last updated', search: 'Search configuration or category', icon: 'settings',
     columns: [{ key: 'category', label: 'Category' }, { key: 'scope', label: 'Scope' }, { key: 'owner', label: 'Owner' }],
     metrics: [{ label: 'Configuration records', icon: 'settings', hint: 'Across the workspace catalog', tone: 'brand' }, { label: 'Active', icon: 'check-circle', statuses: ['Active'], hint: 'Currently effective configurations', tone: 'success' }, { label: 'Draft', icon: 'clock', statuses: ['Draft'], hint: 'Configurations undergoing review', tone: 'warning' }],
-    related: [{ label: 'Master data', route: '/masters', icon: 'building' }, { label: 'Integrations', route: '/integrations', icon: 'activity' }, { label: 'Audit log', route: '/audit', icon: 'shield' }],
+    related: [{ label: 'Company setup', route: '/masters', icon: 'building' }, { label: 'Integrations', route: '/integrations', icon: 'activity' }, { label: 'Audit log', route: '/audit', icon: 'shield' }],
     records: [
       { id: 'CFG-105', name: 'Financial year 2026–27', context: 'Organization master data', date: '2026-11-26', status: 'Active', fields: { category: 'Financial year', scope: 'Company', owner: 'Neha Kapoor' } },
       { id: 'CFG-104', name: 'Bengaluru HQ branch', context: 'Organization master data', date: '2026-11-25', status: 'Active', fields: { category: 'Branch', scope: 'Bengaluru', owner: 'Meera Shah' } },

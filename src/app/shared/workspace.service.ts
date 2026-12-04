@@ -77,7 +77,9 @@ export class WorkspaceService {
   /** Whether the current client's subscription includes a module. Core HR is always on. */
   entitled(key: ModuleKey | undefined): boolean {
     if (!key) return true;
-    return !!moduleByKey(key)?.locked || this.modules().has(key);
+    const module = moduleByKey(key);
+    // Roadmap modules stay hidden even if an older subscription lists them.
+    return !!module?.locked || (!!module?.available && this.modules().has(key));
   }
 
   select(company: Company): void {

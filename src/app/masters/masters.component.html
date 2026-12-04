@@ -32,7 +32,7 @@
     <header class="workspace-page-header page-heading">
       <div><h1>{{ selected.title }}</h1><p>{{ scopeLabel(selected) }}</p></div>
       <div class="page-actions">
-        <a appButton="secondary" routerLink="/masters"><app-icon name="arrow-left" /> Master data</a>
+        <a appButton="secondary" routerLink="/masters"><app-icon name="arrow-left" /> Company setup</a>
       </div>
     </header>
     <app-record-toolbar class="sticky-toolbar" [actions]="toolbarActions()" [noun]="noun(selected)" [plural]="selected.title.toLowerCase()"
@@ -62,7 +62,7 @@
   }
 } @else {
   <header class="workspace-page-header page-heading">
-    <div><h1>Master data</h1><p>Manage company settings and shared catalogs.</p></div>
+    <div><h1>Company setup</h1><p>Manage company settings and shared catalogs.</p></div>
     <app-search-field class="catalog-search"><input appControl type="search" aria-label="Find a catalog" placeholder="Find a catalog" [ngModel]="search()" (ngModelChange)="search.set($event)"></app-search-field>
   </header>
   @if (catalogSlug()) { <p class="error" role="alert">That catalog is unavailable. Choose a catalog below.</p> }

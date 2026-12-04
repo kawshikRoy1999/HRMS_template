@@ -33,15 +33,15 @@ export const platformModules: readonly PlatformModule[] = [
   { key: 'leave', label: 'Leave & holidays', description: 'Leave policies, balances, holiday calendars and leave requests.', release: 'Core HR', available: true, routes: ['leave'] },
   { key: 'self-service', label: 'Employee & manager self-service', description: 'Employee portal, manager approvals and the mobile app.', release: 'Core HR', available: true, routes: ['self-service'] },
   { key: 'reports', label: 'Reports & dashboards', description: 'Standard HR reports, dashboards and scheduled exports.', release: 'Core HR', available: true, routes: ['reports'] },
-  { key: 'recruitment', label: 'Recruitment', description: 'Requisitions, job openings, candidates and interviews.', release: 'Initial rollout', available: false, routes: [] },
+  { key: 'recruitment', label: 'Recruitment', description: 'Requisitions, job openings, candidates and interviews.', release: 'Initial rollout', available: true, routes: ['recruitment'] },
   { key: 'onboarding', label: 'Onboarding', description: 'Pre-joining tasks, joining checklists and induction.', release: 'Initial rollout', available: true, routes: ['onboarding'] },
   { key: 'documents', label: 'Documents & letters', description: 'Document vault with access control and automated letter generation.', release: 'Initial rollout', available: true, routes: ['documents'] },
   { key: 'exit', label: 'Exit management', description: 'Resignation, clearance, exit interview and full-and-final hand-off.', release: 'Initial rollout', available: true, routes: ['exit'] },
   { key: 'assets', label: 'Asset management', description: 'Asset allocation, returns and recovery tracking.', release: 'Initial rollout', available: true, routes: ['assets'] },
   { key: 'helpdesk', label: 'Helpdesk', description: 'Employee tickets, categories and service levels.', release: 'Initial rollout', available: true, routes: ['helpdesk'] },
-  { key: 'expenses', label: 'Expenses & loans', description: 'Expense claims, advances and loan recovery.', release: 'Later release', available: true, routes: ['finance'] },
-  { key: 'performance', label: 'Performance', description: 'Goals, review cycles and HR development.', release: 'Later release', available: true, routes: ['people'] },
-  { key: 'payroll', label: 'Payroll & compliance', description: 'Monthly payroll inputs, salary processing and statutory filings.', release: 'Phase 2', available: true, routes: ['payroll', 'data-entry', 'compliance'] },
+  { key: 'expenses', label: 'Expenses & loans', description: 'Expense claims, advances and loan recovery.', release: 'Later release', available: false, routes: ['finance'] },
+  { key: 'performance', label: 'Performance', description: 'Goals, review cycles and HR development.', release: 'Later release', available: false, routes: ['people'] },
+  { key: 'payroll', label: 'Payroll & compliance', description: 'Monthly payroll inputs, salary processing and statutory filings.', release: 'Phase 2', available: false, routes: ['payroll', 'data-entry', 'compliance'] },
 ];
 
 export function moduleForRoute(path: string): PlatformModule | undefined {

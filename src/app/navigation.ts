@@ -6,44 +6,36 @@ export interface Destination {
   readonly ownerOnly?: boolean;
 }
 
+/** Phase 1 demo menu: Core HR first, then the initial-rollout modules. Later-release and Phase 2 modules stay hidden. */
 export const navigation: ReadonlyArray<{ label: string; items: readonly Destination[] }> = [
   {
-    label: 'Workspace',
+    label: 'Core HR',
     items: [
       { label: 'Overview', path: '/overview', icon: 'grid', keywords: 'home dashboard metrics' },
-      { label: 'Employees', path: '/employees', icon: 'users', keywords: 'employee directory onboarding organization' },
-      { label: 'Attendance', path: '/attendance', icon: 'clock', keywords: 'time shifts exception punch roster' },
-      { label: 'Leave', path: '/leave', icon: 'calendar', keywords: 'absence vacation balance' },
+      { label: 'Employees', path: '/employees', icon: 'users', keywords: 'employee directory lifecycle organization' },
+      { label: 'Attendance', path: '/attendance', icon: 'clock', keywords: 'time punch regularisation register monthly closing' },
+      { label: 'Leave', path: '/leave', icon: 'calendar', keywords: 'absence vacation balance holiday policy' },
       { label: 'Shifts & roster', path: '/shifts', icon: 'repeat', keywords: 'roster shift swap rotation' },
-      { label: 'Data entry', path: '/data-entry', icon: 'clipboard-check', keywords: 'monthly payroll handoff attendance entry over time OT salary calc lock' },
-      { label: 'Payroll', path: '/payroll', icon: 'wallet', keywords: 'salary payouts pay run settlement payslips' },
       { label: 'Approvals', path: '/approvals', icon: 'clipboard-check', keywords: 'reviews requests pending workflow' },
+      { label: 'Self-service', path: '/self-service', icon: 'user', keywords: 'ESS employee manager portal' },
+      { label: 'Reports', path: '/reports', icon: 'chart', keywords: 'analytics dashboards downloads' },
     ],
   },
   {
     label: 'People ops',
     items: [
+      { label: 'Recruitment', path: '/recruitment', icon: 'briefcase', keywords: 'hiring job openings candidates interviews requisition' },
       { label: 'Onboarding', path: '/onboarding', icon: 'user-plus', keywords: 'new joiner offer pre-joining checklist' },
       { label: 'Documents', path: '/documents', icon: 'file-text', keywords: 'letters documents acknowledgement vault' },
-      { label: 'Exit', path: '/exit', icon: 'log-out', keywords: 'resignation clearance full and final' },
+      { label: 'Exit', path: '/exit', icon: 'log-out', keywords: 'resignation clearance exit interview' },
+      { label: 'Assets', path: '/assets', icon: 'box', keywords: 'inventory allocation return recovery' },
       { label: 'Helpdesk', path: '/helpdesk', icon: 'circle-help', keywords: 'tickets queries SLA' },
-    ],
-  },
-  {
-    label: 'Manage',
-    items: [
-      { label: 'Compliance', path: '/compliance', icon: 'shield', keywords: 'PF ESI TDS tax statutory filing' },
-      { label: 'Loans & expenses', path: '/finance', icon: 'briefcase', keywords: 'finance reimbursements advances claims' },
-      { label: 'Assets', path: '/assets', icon: 'box', keywords: 'inventory issue return scrap' },
-      { label: 'HR development', path: '/people', icon: 'activity', keywords: 'performance reviews letters HRD' },
-      { label: 'Self-service', path: '/self-service', icon: 'user', keywords: 'ESS employee portal manager' },
-      { label: 'Reports', path: '/reports', icon: 'chart', keywords: 'salary register analytics downloads' },
     ],
   },
 ];
 
 export const settingsDestination: Destination = { label: 'Settings', path: '/settings', icon: 'settings', keywords: 'master data company roles access security administration' };
-export const mastersDestination: Destination = { label: 'Master data', path: '/masters', icon: 'building', keywords: 'catalog setup company branch division department designation grade category bank currency leave shift salary statutory' };
+export const mastersDestination: Destination = { label: 'Company setup', path: '/masters', icon: 'building', keywords: 'catalog setup company branch division department designation grade category bank currency leave shift salary statutory' };
 
 export const searchDestinations: readonly Destination[] = [
   ...navigation.flatMap((group) => group.items),
