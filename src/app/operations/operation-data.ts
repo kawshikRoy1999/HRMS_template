@@ -1,6 +1,6 @@
 import { GuideOperationKey, guideModules } from './operation-guide-data';
 
-export type OperationKey = 'attendance' | 'leave' | 'payroll' | 'approvals' | 'compliance' | 'finance' | 'assets' | 'people' | 'reports' | 'settings' | 'integrations' | 'audit' | 'self-service' | GuideOperationKey;
+export type OperationKey = 'attendance' | 'leave' | 'payroll' | 'approvals' | 'compliance' | 'finance' | 'assets' | 'people' | 'reports' | 'settings' | 'integrations' | 'audit' | 'self-service' | 'shifts' | 'onboarding' | 'documents' | 'exit' | 'helpdesk' | GuideOperationKey;
 
 export interface OperationRecord {
   id: string;
@@ -82,7 +82,7 @@ export const modules: Record<OperationKey, OperationModule> = {
     title: 'Attendance', section: 'Workforce', description: 'Review daily time records and identify exceptions before payroll close.', collection: 'Attendance records', identityLabel: 'Employee', dateLabel: 'Work date', search: 'Search employee or ID', icon: 'clock',
     columns: [{ key: 'shift', label: 'Shift' }, { key: 'checkIn', label: 'Check-in' }, { key: 'checkOut', label: 'Check-out' }, { key: 'work', label: 'Worked', numeric: true }],
     metrics: [{ label: 'Attendance records', icon: 'calendar', hint: 'Across the demo attendance log', tone: 'brand' }, { label: 'Present', icon: 'check-circle', statuses: ['Present'], hint: 'Completed attendance records', tone: 'success' }, { label: 'Exceptions', icon: 'triangle-alert', statuses: ['Late arrival', 'Missing punch'], hint: 'Late arrivals and missing punches', tone: 'warning' }],
-    related: [{ label: 'Review approvals', route: '/approvals', icon: 'clipboard-check' }],
+    related: [{ label: 'Monthly register', route: '/attendance/register', icon: 'grid' }, { label: 'Review approvals', route: '/approvals', icon: 'clipboard-check' }],
     records: [
       { id: 'AD-5828', name: 'Ananya Sharma', context: 'EMP-1024 · Product', date: '2026-11-30', status: 'Present', fields: { shift: 'General', checkIn: '09:01', checkOut: '18:02', work: '8h 01m' } },
       { id: 'AD-5827', name: 'Vikram Singh', context: 'EMP-1043 · Operations', date: '2026-11-30', status: 'Missing punch', fields: { shift: 'General', checkIn: '—', checkOut: '18:03', work: '—' }, note: 'An attendance correction is in the approvals queue.' },
@@ -207,6 +207,68 @@ export const modules: Record<OperationKey, OperationModule> = {
     metrics: [{ label: 'Submitted requests', icon: 'file-text', hint: 'Across employee self-service', tone: 'brand' }, { label: 'Approved', icon: 'check-circle', statuses: ['Approved'], hint: 'Requests with a positive decision', tone: 'success' }, { label: 'Pending review', icon: 'clock', statuses: ['Pending'], hint: 'Requests still awaiting a decision', tone: 'warning' }],
     records: approvals,
     related: [{ label: 'Go to approvals', route: '/approvals', icon: 'clipboard-check' }],
+  },
+  shifts: {
+    title: 'Shifts & roster', section: 'Workforce', description: 'Plan weekly rosters, assign shifts and decide shift-swap requests.', collection: 'Roster and swap requests', identityLabel: 'Employee', dateLabel: 'Roster date', search: 'Search employee, shift or ID', icon: 'calendar',
+    columns: [{ key: 'type', label: 'Entry' }, { key: 'shift', label: 'Shift' }, { key: 'week', label: 'Week' }, { key: 'reviewer', label: 'Approver' }],
+    metrics: [{ label: 'Roster entries', icon: 'calendar', hint: 'Assignments and swap requests', tone: 'brand' }, { label: 'Published', icon: 'check-circle', statuses: ['Published', 'Approved'], hint: 'Live roster and approved swaps', tone: 'success' }, { label: 'Waiting', icon: 'clock', statuses: ['Pending', 'Draft'], hint: 'Draft rosters and pending swaps', tone: 'warning' }],
+    records: [
+      { id: 'RS-2049', name: 'Vikram Singh', context: 'Operations · Bengaluru', date: '2026-12-07', status: 'Pending', fields: { type: 'Shift swap', shift: 'Night → General', week: '7–13 Dec', reviewer: 'Sneha Iyer' }, note: 'Swapping with Kabir Joshi for one week.' },
+      { id: 'RS-2048', name: 'Support team', context: '38 employees · Bengaluru', date: '2026-12-07', status: 'Draft', fields: { type: 'Weekly roster', shift: 'Rotational', week: '7–13 Dec', reviewer: 'Imran Ali' } },
+      { id: 'RS-2047', name: 'Engineering', context: '84 employees · Mumbai', date: '2026-11-30', status: 'Published', fields: { type: 'Weekly roster', shift: 'General / Flex', week: '30 Nov–6 Dec', reviewer: 'Karan Malhotra' } },
+      { id: 'RS-2046', name: 'Farah Khan', context: 'Engineering · Mumbai', date: '2026-11-28', status: 'Approved', fields: { type: 'Shift swap', shift: 'Flex → General', week: '30 Nov–6 Dec', reviewer: 'Karan Malhotra' } },
+    ],
+    actions: [...decisions, { label: 'Publish roster', from: 'Draft', to: 'Published', description: 'Employees will see this roster in self-service and the mobile app.' }],
+    related: [{ label: 'Shift master', route: '/masters/shift', icon: 'clock' }],
+  },
+  onboarding: {
+    title: 'Onboarding', section: 'People ops', description: 'Track offers, pre-joining documents and joining checklists for new hires.', collection: 'New joiners', identityLabel: 'Joiner', dateLabel: 'Joining date', search: 'Search joiner or ID', icon: 'user-plus',
+    columns: [{ key: 'role', label: 'Role' }, { key: 'checklist', label: 'Checklist', numeric: true }, { key: 'buddy', label: 'Buddy' }],
+    metrics: [{ label: 'Joiners', icon: 'user-plus', hint: 'Offers accepted and recent joiners', tone: 'brand' }, { label: 'Joined', icon: 'check-circle', statuses: ['Joined'], hint: 'Checklist complete', tone: 'success' }, { label: 'Pre-joining', icon: 'clock', statuses: ['Offer accepted', 'Documents pending'], hint: 'Tasks still open before day one', tone: 'warning' }],
+    records: [
+      { id: 'ON-311', name: 'Karan Malhotra', context: 'Sales · Delhi', date: '2026-12-07', status: 'Documents pending', fields: { role: 'Account executive', checklist: '4 / 9', buddy: 'Aditya Rao' }, note: 'PAN and previous employer relieving letter outstanding.' },
+      { id: 'ON-310', name: 'Sara Thomas', context: 'Engineering · Bengaluru', date: '2026-12-07', status: 'Offer accepted', fields: { role: 'Developer', checklist: '2 / 9', buddy: 'Rohan Mehta' } },
+      { id: 'ON-309', name: 'Nikhil Bose', context: 'Support · Bengaluru', date: '2026-12-07', status: 'Offer accepted', fields: { role: 'Support associate', checklist: '1 / 9', buddy: 'Vikram Singh' } },
+      { id: 'ON-305', name: 'Leena Menon', context: 'People Operations · Bengaluru', date: '2026-11-16', status: 'Joined', fields: { role: 'HR executive', checklist: '9 / 9', buddy: 'Priya Nair' } },
+    ],
+    actions: [{ label: 'Mark documents received', from: 'Documents pending', to: 'Ready to join', description: 'All pre-joining documents are verified.' }, { label: 'Request documents', from: 'Offer accepted', to: 'Documents pending', description: 'The joiner gets a document checklist by email.' }, { label: 'Mark as joined', from: 'Ready to join', to: 'Joined', description: 'An employee record is created from the offer.' }],
+    related: [{ label: 'Add employee', route: '/employees/new', icon: 'user-plus' }],
+  },
+  documents: {
+    title: 'Documents & letters', section: 'People ops', description: 'Generate HR letters, collect employee documents and track acknowledgements.', collection: 'Documents', identityLabel: 'Document', dateLabel: 'Updated', search: 'Search document, employee or ID', icon: 'file-text',
+    columns: [{ key: 'type', label: 'Type' }, { key: 'employee', label: 'Employee' }, { key: 'access', label: 'Visible to' }],
+    metrics: [{ label: 'Documents', icon: 'file-text', hint: 'Letters and uploaded documents', tone: 'brand' }, { label: 'Acknowledged', icon: 'check-circle', statuses: ['Acknowledged', 'Verified'], hint: 'Signed or verified', tone: 'success' }, { label: 'Waiting', icon: 'clock', statuses: ['Draft', 'Sent', 'Uploaded'], hint: 'Needs action from HR or the employee', tone: 'warning' }],
+    records: [
+      { id: 'DOC-881', name: 'Offer letter', context: 'Karan Malhotra · Sales', date: '2026-11-30', status: 'Sent', fields: { type: 'Letter', employee: 'Karan Malhotra', access: 'Employee, HR' } },
+      { id: 'DOC-880', name: 'PAN card', context: 'Sara Thomas · Engineering', date: '2026-11-29', status: 'Uploaded', fields: { type: 'Identity proof', employee: 'Sara Thomas', access: 'HR only' } },
+      { id: 'DOC-879', name: 'Salary revision letter', context: 'Rohan Mehta · Engineering', date: '2026-11-27', status: 'Draft', fields: { type: 'Letter', employee: 'Rohan Mehta', access: 'Employee, HR' } },
+      { id: 'DOC-874', name: 'Experience letter', context: 'Kavya Bose · Finance', date: '2026-11-24', status: 'Acknowledged', fields: { type: 'Letter', employee: 'Kavya Bose', access: 'Employee, HR' } },
+    ],
+    actions: [{ label: 'Send for acknowledgement', from: 'Draft', to: 'Sent', description: 'The employee signs the letter in self-service.' }, { label: 'Verify document', from: 'Uploaded', to: 'Verified', description: 'The document matches the employee record.' }],
+  },
+  exit: {
+    title: 'Exit management', section: 'People ops', description: 'Process resignations, clearances and exit interviews before full and final settlement.', collection: 'Exits', identityLabel: 'Employee', dateLabel: 'Last working day', search: 'Search employee or ID', icon: 'log-out',
+    columns: [{ key: 'reason', label: 'Reason' }, { key: 'clearance', label: 'Clearance', numeric: true }, { key: 'reviewer', label: 'Approver' }],
+    metrics: [{ label: 'Exits', icon: 'log-out', hint: 'Resignations in progress and closed', tone: 'brand' }, { label: 'Settled', icon: 'check-circle', statuses: ['Settled'], hint: 'Full and final completed', tone: 'success' }, { label: 'In notice', icon: 'clock', statuses: ['Pending', 'Notice period', 'Clearance'], hint: 'Approval, notice or clearance open', tone: 'warning' }],
+    records: [
+      { id: 'EX-071', name: 'Meera Iyer', context: 'Sales · Mumbai', date: '2027-01-15', status: 'Pending', fields: { reason: 'Higher studies', clearance: '0 / 6', reviewer: 'Karan Malhotra' }, note: 'Resignation submitted on 30 Nov. Manager approval pending.' },
+      { id: 'EX-070', name: 'Imran Ali', context: 'Support · Bengaluru', date: '2026-12-20', status: 'Notice period', fields: { reason: 'Relocation', clearance: '2 / 6', reviewer: 'Sneha Iyer' } },
+      { id: 'EX-068', name: 'Neha Gupta', context: 'Finance · Ahmedabad', date: '2026-12-05', status: 'Clearance', fields: { reason: 'Career change', clearance: '5 / 6', reviewer: 'Neha Kapoor' } },
+      { id: 'EX-064', name: 'Kavya Bose', context: 'Finance · Ahmedabad', date: '2026-11-15', status: 'Settled', fields: { reason: 'Personal', clearance: '6 / 6', reviewer: 'Neha Kapoor' } },
+    ],
+    actions: [{ label: 'Decline resignation', from: 'Pending', to: 'Withdrawn', description: 'The resignation is withdrawn after discussion.', tone: 'secondary' }, { label: 'Accept resignation', from: 'Pending', to: 'Notice period', description: 'The notice period starts and clearance tasks are created.' }, { label: 'Start clearance', from: 'Notice period', to: 'Clearance', description: 'IT, finance, admin and manager clearances are requested.' }, { label: 'Hand off to payroll', from: 'Clearance', to: 'Settled', description: 'Full and final settlement is sent to payroll.' }],
+    related: [{ label: 'Assets to recover', route: '/assets', icon: 'box' }],
+  },
+  helpdesk: {
+    title: 'Helpdesk', section: 'People ops', description: 'Answer employee questions and requests within the agreed service levels.', collection: 'Tickets', identityLabel: 'Ticket', dateLabel: 'Raised', search: 'Search ticket, employee or ID', icon: 'circle-help',
+    columns: [{ key: 'category', label: 'Category' }, { key: 'raisedBy', label: 'Raised by' }, { key: 'assignedTo', label: 'Assigned to' }, { key: 'sla', label: 'SLA' }],
+    metrics: [{ label: 'Tickets', icon: 'circle-help', hint: 'Open and resolved this month', tone: 'brand' }, { label: 'Resolved', icon: 'check-circle', statuses: ['Resolved'], hint: 'Closed within or after SLA', tone: 'success' }, { label: 'Open', icon: 'clock', statuses: ['Open', 'In progress'], hint: 'Waiting on HR', tone: 'warning' }],
+    records: [
+      { id: 'HD-552', name: 'Form 16 not visible', context: 'Payroll query', date: '2026-11-30', status: 'Open', fields: { category: 'Payroll', raisedBy: 'Rohan Mehta', assignedTo: 'Neha Kapoor', sla: 'Due in 6 h' } },
+      { id: 'HD-551', name: 'Wrong leave balance', context: 'Leave query', date: '2026-11-29', status: 'In progress', fields: { category: 'Leave', raisedBy: 'Diya Patel', assignedTo: 'Priya Nair', sla: 'Due today' } },
+      { id: 'HD-549', name: 'Address proof letter', context: 'Letter request', date: '2026-11-27', status: 'Resolved', fields: { category: 'Documents', raisedBy: 'Aditya Rao', assignedTo: 'Priya Nair', sla: 'Met' } },
+    ],
+    actions: [{ label: 'Start work', from: 'Open', to: 'In progress', description: 'The ticket is assigned to you.' }, { label: 'Resolve ticket', from: 'In progress', to: 'Resolved', description: 'The employee is notified and can reopen within 7 days.' }],
   },
   ...guideModules,
 };

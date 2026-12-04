@@ -1,0 +1,64 @@
+<header class="workspace-page-header page-heading">
+  <div>
+    <h1>Attendance register</h1>
+    <p>{{ title() }} · @if (locked()) { locked for payroll } @else { month open, locks on {{ lockDate() }} for payroll }</p>
+  </div>
+  <div class="header-actions">
+    <a appButton="secondary" routerLink="/attendance"><app-icon name="arrow-left" /> Daily attendance</a>
+    <div class="month-switch" role="group" aria-label="Month">
+      <button type="button" appIconButton="quiet" aria-label="Previous month" (click)="shift(-1)"><app-icon name="chevron-left" /></button>
+      <strong>{{ title() }}</strong>
+      <button type="button" appIconButton="quiet" aria-label="Next month" (click)="shift(1)"><app-icon name="chevron-right" /></button>
+    </div>
+    <button type="button" appButton="secondary" [disabled]="!rows().length" (click)="export()"><app-icon name="download" /> Export</button>
+    <button type="button" [appButton]="locked() ? 'secondary' : 'primary'" [disabled]="!rows().length" (click)="toggleLock()"><app-icon name="lock" /> {{ locked() ? 'Reopen month' : 'Lock month' }}</button>
+  </div>
+</header>
+
+@if (feedback()) { <p class="ui-banner" data-tone="success" role="status"><app-icon name="check-circle" /> {{ feedback() }}</p> }
+
+@let s = summary();
+<div class="stat-row">
+  <article appPanel class="stat"><span>Average attendance</span><strong>{{ s.rate }}%</strong><small>Present or late on working days</small></article>
+  <article appPanel class="stat"><span>Late check-ins</span><strong>{{ s.late }}</strong><small>After the shift grace time</small></article>
+  <article appPanel class="stat"><span>Loss of pay days</span><strong>{{ s.lop }}</strong><small>Across {{ s.lopPeople }} employees</small></article>
+  <article appPanel class="stat"><span>Overtime</span><strong>{{ s.overtime }} h</strong><small>Paid through payroll later</small></article>
+</div>
+
+<section appPanel aria-labelledby="register-title">
+  <div class="register-toolbar">
+    <h2 id="register-title">{{ rows().length }} employees</h2>
+    <ul class="legend" aria-label="Legend">
+      @for (item of legend; track item[0]) { <li><span class="cell" [attr.data-mark]="item[0]">{{ item[0] === 'WO' || item[0] === 'H' ? '' : item[0] }}</span> {{ item[1] }}</li> }
+    </ul>
+  </div>
+  @if (!locked()) { <p class="hint">Select a working-day cell to correct it. Corrected cells are underlined.</p> }
+  @if (rows().length) {
+    <app-table-region label="Attendance register" minWidth="1180px">
+      <table class="register">
+        <thead><tr>
+          <th scope="col" class="sticky-col">Employee</th>
+          @for (day of days(); track day.date) { <th scope="col" class="day" [class.off]="day.off || day.holiday"><span>{{ day.weekday }}</span>{{ day.day }}</th> }
+          <th scope="col" class="num">Present</th><th scope="col" class="num">LOP</th>
+        </tr></thead>
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr>
+              <th scope="row" class="sticky-col"><strong>{{ row.name }}</strong><small>{{ row.id }}</small></th>
+              @for (cell of row.cells; track cell.key) {
+                <td class="day">
+                  <button type="button" class="cell" [attr.data-mark]="cell.mark" [class.corrected]="cell.corrected"
+                    [disabled]="locked() || cell.off || cell.holiday || cell.future" [attr.aria-label]="row.name + ', ' + cell.date + ': ' + label(cell.mark)" [title]="label(cell.mark)"
+                    (click)="correct(cell)">{{ cell.mark === 'WO' || cell.mark === 'H' ? '' : cell.mark }}</button>
+                </td>
+              }
+              <td class="num">{{ row.present }}</td><td class="num" [class.lop]="row.lop">{{ row.lop }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </app-table-region>
+  } @else {
+    <p class="hint">No employees in {{ workspace.company().name }} yet.</p>
+  }
+</section>

@@ -1,0 +1,238 @@
+<header class="workspace-page-header page-heading">
+  <div>
+    <h1>Settings</h1>
+    <p>Who can sign in to {{ workspace.client().name }}, what they can do, who approves what and how sign-in is protected.</p>
+  </div>
+  <nav class="quick-links" aria-label="Other settings">
+    <a appButton="secondary" routerLink="/masters/company"><app-icon name="building" /> Company and branches</a>
+    <a appButton="secondary" routerLink="/masters"><app-icon name="layers" /> Master data</a>
+    <a appButton="secondary" routerLink="/audit"><app-icon name="file-text" /> Audit log</a>
+  </nav>
+</header>
+
+@if (feedback()) { <p class="ui-banner" data-tone="success" role="status"><app-icon name="check-circle" /> {{ feedback() }}</p> }
+@if (error()) { <p class="ui-banner" data-tone="danger" role="alert"><app-icon name="triangle-alert" /> {{ error() }}</p> }
+
+<app-tabs label="Settings" idPrefix="settings" [tabs]="tabs()" [selected]="tab()" (selectedChange)="selectTab($event)">
+  @switch (tab()) {
+    @case ('users') {
+      @let stats = userStats();
+      <div class="stat-row">
+        <article appPanel class="stat">
+          <span>Licences used</span><strong>{{ stats.used }} <small>/ {{ stats.licensed }}</small></strong>
+          <span class="bar" aria-hidden="true"><span [style.width.%]="stats.used / stats.licensed * 100"></span></span>
+        </article>
+        <article appPanel class="stat"><span>Active</span><strong>{{ stats.active }}</strong><small>Can sign in today</small></article>
+        <article appPanel class="stat"><span>Invites pending</span><strong>{{ stats.invited }}</strong>
+          @if (stats.invited) { <button type="button" appButton="quiet" (click)="resendAll()">Resend all</button> } @else { <small>Everyone has joined</small> }</article>
+        <article appPanel class="stat" [class.attention]="stats.noTwoStep"><span>No 2-step login</span><strong>{{ stats.noTwoStep }}</strong><small>{{ stats.noTwoStepAdmins }} of them are admins</small></article>
+      </div>
+
+      <section appPanel aria-labelledby="users-title">
+        <div class="collection-toolbar">
+          <div><h2 id="users-title">Users</h2><p class="note">People who can sign in to {{ workspace.client().name }}. Access adds up across roles.</p></div>
+          <button type="button" appButton="primary" [attr.aria-expanded]="adding()" (click)="adding.set(!adding()); error.set('')"><app-icon name="user-plus" /> Add user</button>
+        </div>
+
+        @if (adding()) {
+          @let draft = draftUser();
+          <div class="add-user" role="group" aria-labelledby="add-user-title">
+            <h3 id="add-user-title">Add user</h3>
+            <p class="note">Linking to an employee fills the details and keeps them in sync.</p>
+            <div class="ui-form-grid">
+              <div class="ui-field"><label for="user-employee">Employee <span class="ui-optional">Optional</span></label>
+                <app-select-field><select appControl id="user-employee" [ngModel]="draft.employeeId" (ngModelChange)="linkEmployee($event)">
+                  <option value="">Not an employee</option>@for (item of employees(); track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+                </select></app-select-field></div>
+              <div class="ui-field"><label for="user-name">Full name</label><input appControl id="user-name" maxlength="80" [ngModel]="draft.name" (ngModelChange)="draftUser.set({ employeeId: draft.employeeId, name: $event, email: draft.email, roles: draft.roles, scope: draft.scope })"></div>
+              <div class="ui-field"><label for="user-email">Work email (sign-in ID)</label><input appControl id="user-email" type="email" maxlength="120" [ngModel]="draft.email" (ngModelChange)="draftUser.set({ employeeId: draft.employeeId, name: draft.name, email: $event, roles: draft.roles, scope: draft.scope })"></div>
+              <div class="ui-field"><label for="user-scope">Data access</label>
+                <app-select-field><select appControl id="user-scope" [ngModel]="draft.scope" (ngModelChange)="draftUser.set({ employeeId: draft.employeeId, name: draft.name, email: draft.email, roles: draft.roles, scope: $event })">
+                  @for (scope of scopes; track scope) { <option [value]="scope">{{ scope }}</option> }
+                </select></app-select-field></div>
+            </div>
+            <fieldset class="role-picker">
+              <legend>Roles <span class="note">Pick one or more.</span></legend>
+              @for (role of state().roles; track role.id) {
+                <label class="role-option" [class.chosen]="draft.roles.includes(role.id)">
+                  <input type="checkbox" [checked]="draft.roles.includes(role.id)" (change)="toggleDraftRole(role.id, $any($event.target).checked)">
+                  <span><strong>{{ role.name }}</strong><small>{{ role.description }}</small></span>
+                </label>
+              }
+            </fieldset>
+            <div class="row-actions-end">
+              <button type="button" appButton="secondary" (click)="adding.set(false); error.set('')">Cancel</button>
+              <button type="button" appButton="primary" (click)="saveUser()"><app-icon name="mail" /> Save and send invite</button>
+            </div>
+          </div>
+        }
+
+        <app-table-region label="Users" minWidth="860px">
+          <table>
+            <thead><tr><th scope="col">User</th><th scope="col">Roles</th><th scope="col">Data access</th><th scope="col">Sign-in</th><th scope="col">Last active</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+              @for (user of state().users; track user.id) {
+                <tr>
+                  <td><div class="person"><span class="avatar" [attr.data-tone]="avatarTone(user.name)" aria-hidden="true">{{ initials(user.name) }}</span><div><strong>{{ user.name }}</strong><small class="sub">{{ user.email }}</small></div></div></td>
+                  <td><div class="chips">@for (role of user.roles; track role) { <span class="chip">{{ roleName(role) }}</span> }</div></td>
+                  <td>{{ user.scope }}</td>
+                  <td>@if (user.signIn === 'Password only') { <span class="warn-text"><app-icon name="triangle-alert" /> Password only</span> } @else { {{ user.signIn }} }</td>
+                  <td>{{ user.lastActive }}</td>
+                  <td><app-status [tone]="user.status === 'Active' ? 'success' : user.status === 'Invited' ? 'warning' : 'neutral'">{{ user.status }}</app-status></td>
+                  <td class="row-actions">
+                    @if (user.status === 'Disabled') { <button type="button" appButton="quiet" (click)="setUserStatus(user, 'Active')">Enable</button> }
+                    @else {
+                      @if (user.status === 'Invited') { <button type="button" appButton="quiet" (click)="setUserStatus(user, 'Invited')">Resend</button> }
+                      <button type="button" appButton="quiet" (click)="setUserStatus(user, 'Disabled')">Disable</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </app-table-region>
+      </section>
+    }
+
+    @case ('roles') {
+      <div class="split">
+        <section appPanel class="list-panel" aria-labelledby="roles-title">
+          <div class="collection-toolbar"><h2 id="roles-title">Roles</h2></div>
+          <ul class="pick-list">
+            @for (role of state().roles; track role.id) {
+              <li><button type="button" [class.current]="role.id === roleId()" [attr.aria-current]="role.id === roleId() ? 'true' : null" (click)="roleId.set(role.id); error.set('')">
+                <span class="pick-title"><strong>{{ role.name }}</strong><span class="chip" [class.muted-chip]="!role.builtIn">{{ role.builtIn ? 'Built-in' : 'Custom' }}</span></span>
+                <small>{{ role.description }}</small>
+                <small class="count-line">{{ roleUsers().get(role.id) ?? 0 }} users · {{ role.scope }}</small>
+              </button></li>
+            }
+          </ul>
+        </section>
+
+        @if (roleDraft(); as role) {
+          <section appPanel aria-labelledby="role-title">
+            <div class="collection-toolbar">
+              <div><h2 id="role-title">{{ role.name }}</h2>
+                <p class="note">@if (role.builtIn) { Built-in roles keep every company safe from day one. Duplicate it to make your own. } @else { Custom role. Changes apply to its users at their next sign-in. }</p></div>
+              <div class="toolbar-actions">
+                <button type="button" appButton="secondary" (click)="duplicateRole()"><app-icon name="plus" /> Duplicate</button>
+                @if (!role.builtIn) {
+                  <button type="button" appButton="quiet" (click)="deleteRole()">Delete role</button>
+                  <button type="button" appButton="primary" [disabled]="!roleDirty()" (click)="saveRole()">Save changes</button>
+                }
+              </div>
+            </div>
+            @if (!role.builtIn) {
+              <div class="ui-form-grid pad">
+                <div class="ui-field"><label for="role-name">Role name</label><input appControl id="role-name" maxlength="40" [ngModel]="role.name" (ngModelChange)="patchRole({ name: $event })"></div>
+                <div class="ui-field"><label for="role-desc">Description</label><input appControl id="role-desc" maxlength="120" [ngModel]="role.description" (ngModelChange)="patchRole({ description: $event })"></div>
+                <div class="ui-field"><label for="role-scope">Default data scope</label>
+                  <app-select-field><select appControl id="role-scope" [ngModel]="role.scope" (ngModelChange)="patchRole({ scope: $event })">@for (scope of scopes; track scope) { <option [value]="scope">{{ scope }}</option> }</select></app-select-field></div>
+              </div>
+            }
+            <app-table-region label="Permissions" minWidth="720px">
+              <table class="matrix">
+                <thead><tr><th scope="col">Module</th>@for (permission of permissions; track permission) { <th scope="col" class="center">{{ permission | titlecase }}</th> }</tr></thead>
+                <tbody>
+                  @for (module of modules; track module.key) {
+                    <tr>
+                      <th scope="row"><strong>{{ module.label }}</strong><small class="sub">{{ module.detail }}</small></th>
+                      @for (permission of permissions; track permission) {
+                        <td class="center">
+                          @if (module.allowed.includes(permission)) {
+                            <input type="checkbox" class="grant" [attr.aria-label]="permission + ' ' + module.label" [checked]="granted(module.key, permission)" [disabled]="role.builtIn" (change)="toggleGrant(module.key, permission, $any($event.target).checked)">
+                          } @else { <span class="na" aria-label="Not applicable">–</span> }
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </app-table-region>
+          </section>
+        }
+      </div>
+    }
+
+    @case ('workflows') {
+      <div class="split">
+        <section appPanel class="list-panel" aria-labelledby="flows-title">
+          <div class="collection-toolbar"><h2 id="flows-title">Requests</h2></div>
+          <ul class="pick-list">
+            @for (flow of state().workflows; track flow.id) {
+              <li><button type="button" [class.current]="flow.id === workflowId()" [attr.aria-current]="flow.id === workflowId() ? 'true' : null" (click)="workflowId.set(flow.id); error.set('')">
+                <span class="pick-title"><strong>{{ flow.label }}</strong><span class="chip">{{ flow.autoApprove ? 'Assign' : flow.steps.length + (flow.steps.length === 1 ? ' step' : ' steps') }}</span></span>
+              </button></li>
+            }
+          </ul>
+        </section>
+
+        @if (workflowDraft(); as flow) {
+          <section appPanel aria-labelledby="flow-title">
+            <div class="collection-toolbar">
+              <div><h2 id="flow-title">{{ flow.label }}</h2><p class="note">Applies to all employees. Decide who approves, in which order, and what happens if nobody acts.</p></div>
+              <button type="button" appButton="primary" [disabled]="!workflowDirty()" (click)="saveWorkflow()">Save workflow</button>
+            </div>
+            <ol class="flow">
+              <li class="flow-start"><span class="flow-dot" aria-hidden="true"><app-icon name="user" /></span><div><strong>Employee sends request</strong><small class="sub">From self-service or the mobile app</small></div></li>
+              @for (step of flow.steps; track $index; let i = $index; let last = $last) {
+                <li>
+                  <span class="flow-dot number" aria-hidden="true">{{ i + 1 }}</span>
+                  <div class="flow-step">
+                    <div class="ui-field"><label [for]="'approver-' + i">{{ flow.autoApprove ? 'Assigned to' : 'Approver' }}</label>
+                      <app-select-field><select appControl [id]="'approver-' + i" [ngModel]="step.approver" (ngModelChange)="patchStep(i, { approver: $event })">@for (item of approvers; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></div>
+                    <div class="ui-field"><label [for]="'escalate-' + i">Escalate after (hours)</label><input appControl type="number" min="1" max="240" [id]="'escalate-' + i" [ngModel]="step.escalateAfterHours" (ngModelChange)="patchStep(i, { escalateAfterHours: +$event })"></div>
+                    <div class="step-tools">
+                      <button type="button" appIconButton="quiet" [disabled]="i === 0" [attr.aria-label]="'Move step ' + (i + 1) + ' up'" (click)="moveStep(i, -1)"><app-icon name="chevron-up" /></button>
+                      <button type="button" appIconButton="quiet" [disabled]="last" [attr.aria-label]="'Move step ' + (i + 1) + ' down'" (click)="moveStep(i, 1)"><app-icon name="chevron-down" /></button>
+                      <button type="button" appIconButton="quiet" [disabled]="flow.steps.length === 1" [attr.aria-label]="'Remove step ' + (i + 1)" (click)="removeStep(i)"><app-icon name="trash" /></button>
+                    </div>
+                  </div>
+                </li>
+              }
+              <li class="flow-end"><span class="flow-dot" aria-hidden="true"><app-icon name="check-circle" /></span><div><strong>Decision</strong><small class="sub">The employee is notified and the record updates</small></div></li>
+            </ol>
+            <div class="pad"><button type="button" appButton="secondary" [disabled]="flow.steps.length >= 5" (click)="addStep()"><app-icon name="plus" /> Add step</button></div>
+          </section>
+        }
+      </div>
+    }
+
+    @case ('security') {
+      @let policy = security();
+      <section appPanel class="score-panel" aria-labelledby="score-title">
+        <div class="score-ring" [attr.data-tone]="score().value >= 80 ? 'success' : 'warning'" [style.--score]="score().value" aria-hidden="true"><span>{{ score().value }}</span></div>
+        <div>
+          <h2 id="score-title">Security score: {{ score().value >= 80 ? 'good' : score().value >= 50 ? 'fair' : 'weak' }}</h2>
+          @if (score().issues.length) { <ul class="issues">@for (issue of score().issues; track issue) { <li>{{ issue }}</li> }</ul> } @else { <p class="note">Every recommended protection is on.</p> }
+        </div>
+        <button type="button" appButton="primary" class="score-save" [disabled]="!securityDirty()" (click)="saveSecurity()">Save changes</button>
+      </section>
+
+      <div class="security-grid">
+        <section appPanel class="pad" aria-labelledby="methods-title">
+          <h2 id="methods-title">Sign-in methods</h2>
+          <label class="switch"><input type="checkbox" [checked]="policy.methods.password" (change)="toggleMethod('password', $any($event.target).checked)"> Email and password</label>
+          <label class="switch"><input type="checkbox" [checked]="policy.methods.otp" (change)="toggleMethod('otp', $any($event.target).checked)"> Mobile OTP</label>
+          <label class="switch"><input type="checkbox" [checked]="policy.methods.google" (change)="toggleMethod('google', $any($event.target).checked)"> Google Workspace</label>
+          <label class="switch"><input type="checkbox" [checked]="policy.methods.microsoft" (change)="toggleMethod('microsoft', $any($event.target).checked)"> Microsoft 365</label>
+          <div class="ui-field"><label for="two-step">2-step login required for</label>
+            <app-select-field><select appControl id="two-step" [ngModel]="policy.twoStep" (ngModelChange)="patchSecurity({ twoStep: $event })"><option>Everyone</option><option>Admins only</option><option>Nobody</option></select></app-select-field></div>
+        </section>
+        <section appPanel class="pad" aria-labelledby="passwords-title">
+          <h2 id="passwords-title">Passwords</h2>
+          <div class="ui-field"><label for="min-length">Minimum length</label><input appControl id="min-length" type="number" min="8" max="64" [ngModel]="policy.minLength" (ngModelChange)="patchSecurity({ minLength: +$event })"><small class="ui-field-hint">Must include a number and a symbol.</small></div>
+          <div class="ui-field"><label for="rotate">Change every (days, 0 = never)</label><input appControl id="rotate" type="number" min="0" max="365" [ngModel]="policy.rotateDays" (ngModelChange)="patchSecurity({ rotateDays: +$event })"></div>
+          <div class="ui-field"><label for="lock-after">Lock after failed attempts</label><input appControl id="lock-after" type="number" min="3" max="10" [ngModel]="policy.lockAfter" (ngModelChange)="patchSecurity({ lockAfter: +$event })"></div>
+        </section>
+        <section appPanel class="pad" aria-labelledby="access-title">
+          <h2 id="access-title">Access and attendance</h2>
+          <label class="switch"><input type="checkbox" [checked]="policy.officeNetworkAdmins" (change)="patchSecurity({ officeNetworkAdmins: $any($event.target).checked })"> Admins sign in only from the office network</label>
+          <label class="switch"><input type="checkbox" [checked]="policy.geoFence" (change)="patchSecurity({ geoFence: $any($event.target).checked })"> Geo-fenced mobile check-in</label>
+          <label class="switch"><input type="checkbox" [checked]="policy.faceMatch" (change)="patchSecurity({ faceMatch: $any($event.target).checked })"> Face match on mobile check-in</label>
+          <p class="note">Keeps attendance honest: check-ins outside a branch’s geo-fence go to the manager for approval.</p>
+        </section>
+      </div>
+    }
+  }
+</app-tabs>

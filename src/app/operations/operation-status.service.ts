@@ -16,6 +16,11 @@ export class OperationStatusService {
     }));
   }
 
+  /** A decision saved for a record that is not in the demo data (for example leave applied on behalf). */
+  statusOf(companyId: string, recordId: string): string | undefined {
+    return this.statuses()[`${companyId}:${recordId}`];
+  }
+
   update(companyId: string, recordId: string, status: string): boolean {
     const next = { ...this.statuses(), [`${companyId}:${recordId}`]: status };
     this.statuses.set(next);

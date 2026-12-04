@@ -328,3 +328,17 @@
   .metric-card { grid-template-rows: minmax(30px, auto) auto auto; padding-inline: 9px; }
 }
 .empty-activity { color: var(--muted); }
+
+.people-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--section-gap); margin-bottom: var(--section-gap); }
+.people-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.people-list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); }
+.person-copy { display: grid; flex: 1; min-width: 0; }
+.person-copy strong { font-size: 13px; }
+.person-copy small { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.row-buttons { display: flex; flex: none; gap: 6px; }
+.decision-note { margin: 0 0 6px; color: var(--success); font-size: 12px; font-weight: 600; }
+.leave-chip { flex: none; padding: 2px 8px; border-radius: 99px; background: var(--info-bg); color: var(--info); font-size: 11px; font-weight: 650; }
+.leave-chip[data-type='Sick leave'] { background: var(--warning-bg); color: var(--warning); }
+.leave-chip[data-type='Earned leave'] { background: var(--success-bg); color: var(--success); }
+@media (max-width: 1100px) { .people-grid { grid-template-columns: 1fr 1fr; } .people-grid > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .people-grid { grid-template-columns: 1fr; } }

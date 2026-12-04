@@ -1,0 +1,131 @@
+<header class="workspace-page-header page-heading">
+  <div>
+    <h1>Leave</h1>
+    <p>{{ counts().Pending }} {{ counts().Pending === 1 ? 'request' : 'requests' }} waiting · {{ outToday() }} {{ outToday() === 1 ? 'person' : 'people' }} out today</p>
+  </div>
+  <div class="header-actions">
+    <a appButton="secondary" routerLink="/masters/leave-setup"><app-icon name="settings" /> Leave policies</a>
+    <a appButton="secondary" routerLink="/masters/holiday"><app-icon name="calendar" /> Holiday calendar</a>
+    <button type="button" appButton="primary" [attr.aria-expanded]="applying()" (click)="applying.set(!applying()); error.set('')"><app-icon name="plus" /> Apply on behalf</button>
+  </div>
+</header>
+
+@if (feedback()) { <p class="ui-banner" data-tone="success" role="status"><app-icon name="check-circle" /> {{ feedback() }}</p> }
+@if (error()) { <p class="ui-banner" data-tone="danger" role="alert"><app-icon name="triangle-alert" /> {{ error() }}</p> }
+
+@if (applying()) {
+  @let d = draft();
+  <section appPanel class="apply" aria-labelledby="apply-title">
+    <div class="apply-head"><h2 id="apply-title">Apply leave on behalf of an employee</h2><p class="note">Goes to the employee’s approver like any other request.</p></div>
+    <div class="apply-grid">
+      <div class="ui-field"><label for="apply-employee">Employee</label>
+        <app-select-field><select appControl id="apply-employee" [ngModel]="d.employeeId" (ngModelChange)="patch({ employeeId: $event })">
+          <option value="">Select</option>@for (item of employeeOptions(); track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+        </select></app-select-field></div>
+      <fieldset class="type-picker">
+        <legend>Leave type</legend>
+        @for (type of types; track type.code) {
+          @let left = d.employeeId ? (balances().find(row => row.id === d.employeeId)?.items?.find(item => item.code === type.code)?.left) : undefined;
+          <label class="type-option" [class.chosen]="d.type === type.name">
+            <input type="radio" name="leave-type" [checked]="d.type === type.name" (change)="patch({ type: type.name })">
+            <strong>{{ type.name }}</strong><small>@if (left !== undefined) { {{ left }} {{ left === 1 ? 'day' : 'days' }} left } @else { {{ type.quota }} a year }</small>
+          </label>
+        }
+      </fieldset>
+      <div class="ui-field"><label for="apply-start">From</label><input appControl id="apply-start" type="date" [ngModel]="d.start" (ngModelChange)="patch({ start: $event })"></div>
+      <div class="ui-field"><label for="apply-end">To</label><input appControl id="apply-end" type="date" [disabled]="d.session !== 'Full day'" [min]="d.start" [ngModel]="d.session !== 'Full day' ? d.start : d.end" (ngModelChange)="patch({ end: $event })"></div>
+      <div class="ui-field"><label for="apply-session">Day</label>
+        <app-select-field><select appControl id="apply-session" [ngModel]="d.session" (ngModelChange)="patch({ session: $event })">@for (item of sessions; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></div>
+      <div class="ui-field wide"><label for="apply-reason">Reason</label><textarea appControl id="apply-reason" rows="2" maxlength="300" [ngModel]="d.reason" (ngModelChange)="patch({ reason: $event })"></textarea></div>
+    </div>
+    <div class="apply-foot">
+      <span class="note">@if (draftDays()) { <strong>{{ draftDays() }} {{ draftDays() === 1 ? 'day' : 'days' }}</strong>@if (draftBalance() !== undefined) { · {{ draftBalance()! - draftDays() }} {{ d.type.toLowerCase() }} left after } } @else { Sundays are not counted. }</span>
+      <button type="button" appButton="secondary" (click)="applying.set(false); error.set('')">Cancel</button>
+      <button type="button" appButton="primary" (click)="apply()"><app-icon name="mail" /> Send request</button>
+    </div>
+  </section>
+}
+
+<app-tabs label="Leave" idPrefix="leave" [tabs]="tabs()" [selected]="tab()" (selectedChange)="selectTab($event)">
+  <section appPanel>
+    <div class="toolbar">
+      <input appControl class="search" type="search" aria-label="Search" [placeholder]="tab() === 'balances' ? 'Search employee' : 'Search employee, type or ID'" [ngModel]="search()" (ngModelChange)="search.set($event)">
+      @if (tab() === 'Pending' && visible().length) {
+        <label class="select-all"><input type="checkbox" [checked]="allSelected()" (change)="toggleAll($any($event.target).checked)"> Select all</label>
+        <span class="spacer"></span>
+        <button type="button" appButton="secondary" [disabled]="!selected().size" (click)="decide([...selected()], 'Declined')">Decline selected</button>
+        <button type="button" appButton="primary" [disabled]="!selected().size" (click)="decide([...selected()], 'Approved')">Approve selected @if (selected().size) { ({{ selected().size }}) }</button>
+      }
+      @if (tab() === 'balances') { <span class="spacer"></span><button type="button" appButton="secondary" (click)="export()"><app-icon name="download" /> Export</button> }
+      @if (tab() === 'calendar') {
+        <span class="spacer"></span>
+        <div class="month-switch" role="group" aria-label="Month">
+          <button type="button" appButton="quiet" aria-label="Previous month" (click)="shiftMonth(-1)"><app-icon name="chevron-left" /></button>
+          <strong>{{ calendarTitle() }}</strong>
+          <button type="button" appButton="quiet" aria-label="Next month" (click)="shiftMonth(1)"><app-icon name="chevron-right" /></button>
+        </div>
+      }
+    </div>
+
+    @switch (tab()) {
+      @case ('balances') {
+        <app-table-region label="Leave balances" minWidth="760px">
+          <table>
+            <thead><tr><th scope="col">Employee</th>@for (type of types; track type.code) { <th scope="col">{{ type.name }}</th> }</tr></thead>
+            <tbody>
+              @for (row of balances(); track row.id) {
+                <tr>
+                  <td><div class="person"><span class="avatar" aria-hidden="true">{{ initials(row.name) }}</span><div><strong>{{ row.name }}</strong><small class="sub">{{ row.id }}@if (row.team) { · {{ row.team }} }</small></div></div></td>
+                  @for (item of row.items; track item.code) {
+                    <td><span class="balance"><strong>{{ item.left }}</strong><small>/ {{ item.quota }}</small></span><span class="meter" aria-hidden="true"><span [class.low]="item.percent < 25" [style.width.%]="item.percent"></span></span></td>
+                  }
+                </tr>
+              } @empty { <tr><td [attr.colspan]="types.length + 1" class="empty">No employees match.</td></tr> }
+            </tbody>
+          </table>
+        </app-table-region>
+      }
+      @case ('calendar') {
+        @if (calendarRows().length) {
+          <app-table-region label="Team calendar" minWidth="1100px">
+            <table class="calendar">
+              <thead><tr><th scope="col" class="who">Employee</th>@for (item of calendarDays(); track item.date) { <th scope="col" class="day" [class.off]="item.off || item.holiday" [class.today]="item.today"><span>{{ item.weekday }}</span>{{ item.day }}</th> }</tr></thead>
+              <tbody>
+                @for (row of calendarRows(); track row.name) {
+                  <tr><th scope="row" class="who">{{ row.name }}</th>
+                    @for (cell of row.cells; track cell.date) {
+                      <td class="day" [class.off]="cell.off || cell.holiday" [class.today]="cell.today">@if (cell.request) { <span class="pill" [attr.data-code]="cell.code" [class.pending]="cell.request.status === 'Pending'" [title]="cell.request.type + ' · ' + cell.request.status">{{ cell.code }}</span> }</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </app-table-region>
+          <p class="legend">@for (type of types; track type.code) { <span><span class="pill" [attr.data-code]="type.code">{{ type.code }}</span> {{ type.name }}</span> } <span><span class="pill pending">CL</span> Pending</span></p>
+        } @else { <p class="empty">Nobody has leave in {{ calendarTitle() }}.</p> }
+      }
+      @default {
+        @if (visible().length) {
+          <ul class="requests">
+            @for (request of visible(); track request.id) {
+              <li [class.chosen]="selected().has(request.id)">
+                @if (tab() === 'Pending') { <input type="checkbox" [attr.aria-label]="'Select ' + request.name" [checked]="selected().has(request.id)" (change)="toggle(request.id, $any($event.target).checked)"> }
+                <span class="avatar" aria-hidden="true">{{ initials(request.name) }}</span>
+                <span class="who"><strong>{{ request.name }}</strong><small class="sub">{{ request.team }}@if (request.byHr) { · applied by HR }</small></span>
+                <span class="pill wide" [attr.data-code]="code(request.type)">{{ request.type }}</span>
+                <span class="when"><strong>{{ range(request) }}</strong><small class="sub">{{ request.session === 'Full day' ? request.days + (request.days === 1 ? ' day' : ' days') : request.session }}</small></span>
+                <span class="reason" [title]="request.reason">{{ request.reason || '—' }}</span>
+                @if (tab() === 'Pending') {
+                  <span class="actions">
+                    <button type="button" appButton="secondary" (click)="decide([request.id], 'Declined')">Decline</button>
+                    <button type="button" appButton="primary" (click)="decide([request.id], 'Approved')">Approve</button>
+                  </span>
+                } @else { <app-status [tone]="request.status === 'Approved' ? 'success' : 'neutral'">{{ request.status }}</app-status> }
+              </li>
+            }
+          </ul>
+        } @else { <p class="empty">@if (tab() === 'Pending') { All caught up. No requests are waiting. } @else { No {{ tab().toLowerCase() }} requests. }</p> }
+      }
+    }
+  </section>
+</app-tabs>

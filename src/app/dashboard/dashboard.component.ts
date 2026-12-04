@@ -125,6 +125,35 @@ export class DashboardComponent {
     ].filter(queue => queue.count > 0 && this.workspace.entitled(moduleForRoute(queue.route)?.key));
   });
 
+  // ---- People widgets (approve in place, out today, coming up) ----
+  protected readonly decisionNote = signal('');
+  protected readonly waiting = computed(() => this.workspace.entitled('leave')
+    ? this.operations.records(this.companyId(), 'approvals').filter(record => record.status === 'Pending').slice(0, 4)
+    : []);
+  protected readonly outToday = computed(() => this.operations.records(this.companyId(), 'leave')
+    .filter(record => record.status === 'Approved').slice(0, 4)
+    .map(record => ({ name: record.name, team: record.context.split(' · ')[0], type: record.fields['type'] ?? 'Leave' })));
+  protected readonly comingUp = computed(() => {
+    const employees = this.employeeStore.list(this.companyId());
+    const anniversaries = employees.filter(employee => employee.dateOfJoining?.slice(5, 7) === '12' && employee.dateOfJoining < '2026-01-01').slice(0, 2);
+    const joiners = employees.filter(employee => employee.status === 'Onboarding');
+    return [
+      ...(anniversaries.length ? [{ icon: 'star', theme: 'brand', title: 'Work anniversary', detail: anniversaries.map(employee => `${employee.firstName} ${employee.lastName}`).join(', ') + ' · this month' }] : []),
+      ...(joiners.length ? [{ icon: 'user-plus', theme: 'success', title: `${joiners.length} new ${joiners.length === 1 ? 'joiner' : 'joiners'}`, detail: 'Onboarding in progress' }] : []),
+      { icon: 'calendar', theme: 'info', title: 'Christmas holiday', detail: 'Friday, 25 Dec · all branches' },
+      { icon: 'lock', theme: 'warning', title: 'Attendance lock', detail: 'November locks on 2 Dec for payroll' },
+    ];
+  });
+
+  protected initials(name: string): string {
+    return name.split(/\s+/).map(part => part.charAt(0)).join('').slice(0, 2).toUpperCase();
+  }
+
+  protected decide(id: string, name: string, status: 'Approved' | 'Declined'): void {
+    this.decisionNote.set(this.operations.update(this.companyId(), id, status)
+      ? `${name}’s request ${status.toLowerCase()}.` : 'This browser could not save the decision.');
+  }
+
   protected readonly chart = computed(() => {
     const metric = this.attendanceMetric();
     const days = this.dailyAttendance();

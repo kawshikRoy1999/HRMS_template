@@ -1,0 +1,42 @@
+<header class="workspace-page-header page-heading">
+  <div><h1>Platform overview</h1><p>All client companies: revenue, growth and what needs attention.</p></div>
+  <a appButton="primary" routerLink="/superadmin/companies/new"><app-icon name="plus" /> Onboard company</a>
+</header>
+
+@let m = metrics();
+<div class="kpis">
+  <article appPanel class="kpi"><span class="ui-tone kpi-icon" data-tone="brand"><app-icon name="wallet" /></span><div><h2>Monthly recurring revenue</h2><strong>{{ rupees.format(m.mrr) }}</strong><p>Active subscriptions, excl. GST</p></div></article>
+  <article appPanel class="kpi"><span class="ui-tone kpi-icon" data-tone="success"><app-icon name="building" /></span><div><h2>Paying clients</h2><strong>{{ m.paying }}</strong><p>+ {{ m.trials }} on free trial · {{ m.companies }} companies</p></div></article>
+  <article appPanel class="kpi"><span class="ui-tone kpi-icon" data-tone="info"><app-icon name="users" /></span><div><h2>Employees on platform</h2><strong>{{ m.employees }}</strong><p>Across all companies</p></div></article>
+  <article appPanel class="kpi"><span class="ui-tone kpi-icon" data-tone="warning"><app-icon name="calendar" /></span><div><h2>Renewals in 30 days</h2><strong>{{ m.renewals }}</strong><p>{{ rupees.format(m.renewalValue) }} up for renewal</p></div></article>
+</div>
+
+<div class="overview-grid">
+  <section appPanel class="chart-panel" aria-labelledby="mrr-title">
+    <div class="collection-toolbar"><div><h2 id="mrr-title">Recurring revenue</h2><p class="note">Sample shape until real billing data is connected.</p></div></div>
+    <div class="bars" role="img" [attr.aria-label]="'Monthly recurring revenue for the last 12 months, now ' + rupees.format(m.mrr)">
+      @for (bar of trend(); track bar.label + $index) {
+        <div class="bar-col"><span class="bar-value">{{ bar.current ? rupees.format(bar.value) : '' }}</span><span class="bar" [class.current]="bar.current" [style.height.%]="bar.height" [title]="bar.label + ': ' + rupees.format(bar.value)"></span><span class="bar-label">{{ bar.label }}</span></div>
+      }
+    </div>
+  </section>
+
+  <section appPanel aria-labelledby="attention-title">
+    <div class="collection-toolbar"><h2 id="attention-title">Needs attention <span class="count">{{ attention().length }}</span></h2></div>
+    @if (attention().length) {
+      <ul class="plain-list">
+        @for (item of attention(); track item.id + item.text) {
+          <li><span class="dot" [attr.data-tone]="item.tone"></span><span><a class="row-link" [routerLink]="['/superadmin/clients', item.id]">{{ item.name }}</a><small class="sub">{{ item.text }}</small></span></li>
+        }
+      </ul>
+    } @else { <p class="empty-note">Nothing needs attention.</p> }
+    <a class="panel-link" routerLink="/superadmin/support"><app-icon name="circle-help" /> {{ m.openTickets }} open support {{ m.openTickets === 1 ? 'ticket' : 'tickets' }}</a>
+  </section>
+</div>
+
+<section appPanel aria-labelledby="recent-title">
+  <div class="collection-toolbar"><h2 id="recent-title">Recent platform activity</h2><a class="row-link" routerLink="/superadmin/activity">View all</a></div>
+  <ul class="plain-list">
+    @for (entry of recent(); track entry.id) { <li><span class="dot"></span><span><strong>{{ entry.client }}</strong> · {{ entry.text }}<small class="sub">{{ entry.actor }} · {{ formatDate(entry.at.slice(0, 10)) }}</small></span></li> }
+  </ul>
+</section>

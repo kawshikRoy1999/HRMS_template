@@ -1,0 +1,61 @@
+<header class="workspace-page-header page-heading">
+  <div><h1>Support and announcements</h1><p>Questions from client companies, and updates you send to them.</p></div>
+</header>
+@if (feedback()) { <p class="ui-banner" data-tone="success" role="status"><app-icon name="check-circle" /> {{ feedback() }}</p> }
+@if (error()) { <p class="ui-banner" data-tone="danger" role="alert"><app-icon name="triangle-alert" /> {{ error() }}</p> }
+
+<app-tabs label="Support" idPrefix="support" [tabs]="tabs()" [selected]="tab()" (selectedChange)="tab.set($any($event)); feedback.set('')">
+  @if (tab() === 'tickets') {
+    <section appPanel aria-labelledby="tickets-title">
+      <div class="collection-toolbar">
+        <h2 id="tickets-title">Tickets <span class="count">{{ tickets().length }}</span></h2>
+        <app-select-field><select appControl aria-label="Filter tickets" [ngModel]="filter()" (ngModelChange)="filter.set($event)">
+          <option value="Unresolved">Unresolved</option><option value="">All tickets</option>@for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }
+        </select></app-select-field>
+      </div>
+      @if (tickets().length) {
+        <app-table-region label="Support tickets" minWidth="860px">
+          <table>
+            <thead><tr><th scope="col">Ticket</th><th scope="col">Client</th><th scope="col">Priority</th><th scope="col">Raised</th><th scope="col">Assignee</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+              @for (ticket of tickets(); track ticket.id) {
+                <tr>
+                  <td><strong>{{ ticket.subject }}</strong><small class="sub">{{ ticket.id }} · {{ ticket.raisedBy }}</small></td>
+                  <td>{{ ticket.clientName }}</td>
+                  <td><app-status [tone]="ticket.priority === 'Urgent' || ticket.priority === 'High' ? 'danger' : 'neutral'">{{ ticket.priority }}</app-status></td>
+                  <td>{{ formatDate(ticket.createdAt) }}</td>
+                  <td>{{ ticket.assignee || 'Unassigned' }}</td>
+                  <td><app-select-field><select appControl [attr.aria-label]="'Status of ' + ticket.id" [ngModel]="ticket.status" (ngModelChange)="setStatus(ticket, $event)">@for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }</select></app-select-field></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </app-table-region>
+      } @else { <p class="empty-note">No tickets match this filter.</p> }
+    </section>
+  } @else {
+    <div class="overview-grid">
+      <section appPanel aria-labelledby="sent-title">
+        <div class="collection-toolbar"><h2 id="sent-title">Sent announcements</h2></div>
+        @if (announcements().length) {
+          <ul class="plain-list">
+            @for (item of announcements(); track item.id) {
+              <li><span class="dot"></span><span class="grow"><strong>{{ item.title }}</strong><small class="sub">{{ item.audience }} · {{ formatDate(item.publishedAt) }} · {{ item.author }}</small><span class="body">{{ item.body }}</span></span>
+                <button type="button" appButton="quiet" (click)="remove(item)">Withdraw</button></li>
+            }
+          </ul>
+        } @else { <p class="empty-note">No announcements yet.</p> }
+      </section>
+      <section appPanel aria-labelledby="new-title">
+        <div class="collection-toolbar"><h2 id="new-title">New announcement</h2></div>
+        <div class="compose">
+          <div class="ui-field"><label for="ann-title">Title</label><input appControl id="ann-title" maxlength="80" [ngModel]="draft().title" (ngModelChange)="draft.set({ title: $event, body: draft().body, audience: draft().audience })"></div>
+          <div class="ui-field"><label for="ann-body">Message</label><textarea appControl id="ann-body" rows="4" maxlength="600" [ngModel]="draft().body" (ngModelChange)="draft.set({ title: draft().title, body: $event, audience: draft().audience })"></textarea></div>
+          <div class="ui-field"><label for="ann-audience">Send to</label><app-select-field><select appControl id="ann-audience" [ngModel]="draft().audience" (ngModelChange)="draft.set({ title: draft().title, body: draft().body, audience: $event })"><option>All clients</option><option>Paying clients</option><option>Trials only</option></select></app-select-field></div>
+          <button type="button" appButton="primary" (click)="publish()"><app-icon name="mail" /> Send announcement</button>
+          <p class="note">Shown as a banner to every admin of the chosen clients at their next sign-in.</p>
+        </div>
+      </section>
+    </div>
+  }
+</app-tabs>
