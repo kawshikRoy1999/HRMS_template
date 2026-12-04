@@ -7,6 +7,19 @@ export type Company = ClientCompany;
 
 const clientKey = 'hr-xpert.selected-client';
 const companyKey = 'hr-xpert.selected-company';
+const supportKey = 'hr-xpert.support-access';
+
+/** Where to return when a super admin support session ends: the workspace that was open before it. */
+interface SupportSession { clientId: string; returnClientId: string; returnCompanyId: string }
+
+function readSupport(): SupportSession | null {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(supportKey) ?? 'null');
+    return parsed && typeof parsed === 'object' && 'clientId' in parsed ? parsed as SupportSession : null;
+  } catch {
+    return null;
+  }
+}
 
 function readKey(key: string): string | null {
   try {
@@ -16,9 +29,9 @@ function readKey(key: string): string | null {
   }
 }
 
-function writeKey(key: string, value: string): void {
+function writeKey(key: string, value: string | null): void {
   try {
-    localStorage.setItem(key, value);
+    if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
   } catch {
     // Selection remains available in memory when storage is disabled.
   }
@@ -33,6 +46,7 @@ export class WorkspaceService {
   private readonly tenants = inject(TenantStore);
   private readonly clientId = signal(readKey(clientKey));
   private readonly companyId = signal(readKey(companyKey));
+  private readonly support = signal(readSupport());
 
   readonly client = computed<Client>(() => this.tenants.client(this.clientId())
     ?? this.tenants.clientForCompany(this.companyId() ?? '')
@@ -40,6 +54,8 @@ export class WorkspaceService {
   readonly companies = computed(() => this.client().companies);
   readonly company = computed<Company>(() => this.companies().find(company => company.id === this.companyId()) ?? this.companies()[0]);
   private readonly modules = computed(() => new Set<string>(this.client().modules));
+  /** True while a super admin is viewing this client's workspace for support. */
+  readonly supportAccess = computed(() => this.support()?.clientId === this.client().id);
 
   /** Whether the current client's subscription includes a module. Core HR is always on. */
   entitled(key: ModuleKey | undefined): boolean {
@@ -52,14 +68,52 @@ export class WorkspaceService {
     writeKey(companyKey, company.id);
   }
 
-  /** Switches the workspace to another client (platform support access) and opens one of its companies. */
+  /** A company user signed in: open their own client's workspace (keeping the last company they used there). */
+  signIn(clientId: string): void {
+    const client = this.tenants.client(clientId);
+    if (!client) return;
+    this.support.set(null);
+    writeKey(supportKey, null);
+    this.setClient(client.id);
+    const company = client.companies.find(item => item.id === this.companyId()) ?? client.companies[0];
+    if (company) this.select(company);
+  }
+
+  /** Super admin support access: opens a client's workspace and remembers the workspace to return to. */
   openClient(clientId: string, companyId?: string): boolean {
     const client = this.tenants.client(clientId);
     const company = client?.companies.find(item => item.id === companyId) ?? client?.companies[0];
     if (!client || !company) return false;
-    this.clientId.set(client.id);
-    writeKey(clientKey, client.id);
+    const previous = this.support();
+    const session: SupportSession = {
+      clientId: client.id,
+      returnClientId: previous?.returnClientId ?? this.client().id,
+      returnCompanyId: previous?.returnCompanyId ?? this.company().id,
+    };
+    this.support.set(session);
+    writeKey(supportKey, JSON.stringify(session));
+    this.setClient(client.id);
     this.select(company);
     return true;
+  }
+
+  /** Ends support access and restores the workspace that was open before it. Returns the client that was viewed. */
+  endSupport(): string | null {
+    const session = this.support();
+    if (!session) return null;
+    this.support.set(null);
+    writeKey(supportKey, null);
+    const client = this.tenants.client(session.returnClientId);
+    if (client) {
+      this.setClient(client.id);
+      const company = client.companies.find(item => item.id === session.returnCompanyId) ?? client.companies[0];
+      if (company) this.select(company);
+    }
+    return session.clientId;
+  }
+
+  private setClient(id: string): void {
+    this.clientId.set(id);
+    writeKey(clientKey, id);
   }
 }

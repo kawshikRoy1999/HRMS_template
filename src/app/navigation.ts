@@ -34,8 +34,6 @@ export const navigation: ReadonlyArray<{ label: string; items: readonly Destinat
 export const settingsDestination: Destination = { label: 'Settings', path: '/settings', icon: 'settings', keywords: 'master data company roles access security administration' };
 export const mastersDestination: Destination = { label: 'Master data', path: '/masters', icon: 'building', keywords: 'catalog setup company branch division department designation grade category bank currency leave shift salary statutory' };
 
-export const platformDestination: Destination = { label: 'Client administration', path: '/platform', icon: 'layers', keywords: 'SaaS clients tenants subscription plans modules billing seats provisioning' };
-
 export const searchDestinations: readonly Destination[] = [
   ...navigation.flatMap((group) => group.items),
   { label: 'Add employee', path: '/employees/new', icon: 'user-plus', keywords: 'create hire onboarding' },
@@ -45,7 +43,24 @@ export const searchDestinations: readonly Destination[] = [
   { label: 'Bulk import utilities', path: '/bulk-import', icon: 'download', keywords: 'excel import masters employee salary structure increment update' },
   { label: 'Verification checklist', path: '/verification', icon: 'check-circle', keywords: 'acceptance test UAT checklist go-live' },
   { label: 'Audit log', path: '/audit', icon: 'file-text', keywords: 'audit security activity events' },
-  platformDestination,
-  { label: 'Add client', path: '/platform/clients/new', icon: 'plus', keywords: 'new tenant subscription provision onboard client' },
-  { label: 'Plans & modules', path: '/platform/plans', icon: 'layers', keywords: 'pricing subscription plan module matrix' },
+];
+
+/**
+ * Super admin console (platform operator). Kept apart from client workspaces: a client's users never see
+ * these pages, and the super admin console never shows a client's company menu.
+ */
+export const platformNavigation: ReadonlyArray<{ label: string; items: readonly Destination[] }> = [
+  {
+    label: 'Super admin',
+    items: [
+      { label: 'Clients', path: '/superadmin', icon: 'building', keywords: 'SaaS clients tenants subscription billing seats provisioning' },
+      { label: 'Plans & modules', path: '/superadmin/plans', icon: 'layers', keywords: 'pricing subscription plan module matrix' },
+      { label: 'Platform activity', path: '/superadmin/activity', icon: 'activity', keywords: 'audit log changes support access' },
+    ],
+  },
+];
+
+export const platformSearchDestinations: readonly Destination[] = [
+  ...platformNavigation.flatMap((group) => group.items),
+  { label: 'Add client', path: '/superadmin/clients/new', icon: 'plus', keywords: 'new tenant subscription provision onboard client' },
 ];

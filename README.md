@@ -1,6 +1,6 @@
-# HR Xpert Angular template
+# Wiz HR Evolved Angular template
 
-HR staff can find an employee, resolve attendance and leave exceptions, and review the next payroll run from one company-scoped workspace. The template uses standalone Angular components and the console patterns supplied with the HR Xpert architecture.
+HR staff can find an employee, resolve attendance and leave exceptions, and review the next payroll run from one company-scoped workspace. The template uses standalone Angular components and the console patterns supplied with the Wiz HR Evolved architecture.
 
 ## Run locally
 

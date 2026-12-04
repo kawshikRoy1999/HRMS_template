@@ -1,19 +1,23 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { brand } from './shared/brand';
 import { Route, RouterLink, Routes } from '@angular/router';
 import { searchDestinations } from './navigation';
 import { ButtonDirective } from './shared/ui/ui-primitives';
 import { ModuleUnavailableComponent, moduleGuard } from './platform/module-access';
+import { superAdminGuard, workspaceGuard } from './auth/auth.guards';
 
 @Component({
   imports: [RouterLink, ButtonDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>Page not found</h1>
-    <p>This address is unavailable in HR Xpert.</p>
+    <p>This address is unavailable in {{ name }}.</p>
     <a appButton="primary" routerLink="/overview">Go to overview</a>
   `,
 })
-class NotFoundComponent {}
+class NotFoundComponent {
+  protected readonly name = brand.name;
+}
 
 const loadEmployees = () => import('./employees/employees.component').then((module) => module.EmployeesComponent);
 const loadOperations = () => import('./operations/operations.component').then((module) => module.OperationsComponent);
@@ -31,18 +35,36 @@ function operationRoute(path: string): Route {
   };
 }
 
+const loadLogin = () => import('./auth/login.component').then((module) => module.LoginComponent);
+
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'overview' },
-  { path: 'overview', title: 'Overview', loadComponent: () => import('./dashboard/dashboard.component').then((module) => module.DashboardComponent) },
-  { path: 'employees', title: 'Employees', loadComponent: loadEmployees },
-  { path: 'employees/new', title: 'Add employee', loadComponent: loadEmployees },
-  { path: 'employees/:id', title: 'Employee profile', loadComponent: loadEmployees },
-  ...['masters', 'masters/:catalog', 'masters/:catalog/:record'].map(path => ({ path, title: 'Master data', loadComponent: loadMasters })),
-  ...['attendance', 'leave', 'payroll', 'approvals', 'compliance', 'finance', 'assets', 'people', 'self-service', 'reports', 'settings', 'integrations', 'audit', 'data-entry', 'bulk-import', 'verification'].map(operationRoute),
-  { path: 'platform', title: 'Client administration', loadComponent: loadPlatform },
-  { path: 'platform/:section', title: 'Client administration', loadComponent: loadPlatform },
-  { path: 'platform/clients/new', title: 'Add client', loadComponent: loadClient },
-  { path: 'platform/clients/:id', title: 'Client', loadComponent: loadClient },
-  { path: 'not-included/:module', title: 'Not in subscription', component: ModuleUnavailableComponent },
-  { path: '**', title: 'Page not found', component: NotFoundComponent },
+  // Company users start here; the workspace pages below redirect to it when nobody is signed in.
+  { path: 'login', title: 'Sign in', data: { mode: 'client' }, loadComponent: loadLogin },
+  // Super admin console: its own sign-in and its own guard. Company sign-ins never open it.
+  { path: 'superadmin/login', title: 'Super admin sign-in', data: { mode: 'superadmin' }, loadComponent: loadLogin },
+  {
+    path: 'superadmin',
+    canActivateChild: [superAdminGuard],
+    children: [
+      { path: '', title: 'Clients', loadComponent: loadPlatform },
+      { path: 'clients/new', title: 'Add client', loadComponent: loadClient },
+      { path: 'clients/:id', title: 'Client', loadComponent: loadClient },
+      { path: ':section', title: 'Super admin', loadComponent: loadPlatform },
+    ],
+  },
+  {
+    path: '',
+    canActivateChild: [workspaceGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'overview' },
+      { path: 'overview', title: 'Overview', loadComponent: () => import('./dashboard/dashboard.component').then((module) => module.DashboardComponent) },
+      { path: 'employees', title: 'Employees', loadComponent: loadEmployees },
+      { path: 'employees/new', title: 'Add employee', loadComponent: loadEmployees },
+      { path: 'employees/:id', title: 'Employee profile', loadComponent: loadEmployees },
+      ...['masters', 'masters/:catalog', 'masters/:catalog/:record'].map(path => ({ path, title: 'Master data', loadComponent: loadMasters })),
+      ...['attendance', 'leave', 'payroll', 'approvals', 'compliance', 'finance', 'assets', 'people', 'self-service', 'reports', 'settings', 'integrations', 'audit', 'data-entry', 'bulk-import', 'verification'].map(operationRoute),
+      { path: 'not-included/:module', title: 'Not in subscription', component: ModuleUnavailableComponent },
+      { path: '**', title: 'Page not found', component: NotFoundComponent },
+    ],
+  },
 ];

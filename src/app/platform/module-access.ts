@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { brand } from '../shared/brand';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, CanActivateFn, Router, RouterLink } from '@angular/router';
 import { WorkspaceService } from '../shared/workspace.service';
@@ -22,10 +23,9 @@ export const moduleGuard: CanActivateFn = route => {
       <div>
         <h1 id="not-included-title">{{ module()?.label ?? 'This module' }} isn’t part of your subscription</h1>
         <p>{{ client().name }} is on the {{ plan()?.name ?? 'current' }} plan, which doesn’t include {{ module()?.label ?? 'this module' }}.
-          @if (module()?.available === false) { It is planned for the {{ module()?.release?.toLowerCase() }}. } @else { A platform administrator can add it to the subscription. }</p>
+          @if (module()?.available === false) { It is planned for the {{ module()?.release?.toLowerCase() }}. } @else { To add it, your client owner can contact the {{ brandName }} account manager. }</p>
         <div class="actions">
           <a appButton="primary" routerLink="/overview"><app-icon name="home" /> Go to overview</a>
-          <a appButton="secondary" [routerLink]="['/platform/clients', client().id]" [queryParams]="{ tab: 'modules' }"><app-icon name="layers" /> Manage subscription</a>
         </div>
       </div>
     </section>
@@ -41,6 +41,7 @@ export const moduleGuard: CanActivateFn = route => {
 export class ModuleUnavailableComponent {
   private readonly workspace = inject(WorkspaceService);
   private readonly params = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
+  protected readonly brandName = brand.name;
   protected readonly client = this.workspace.client;
   protected readonly module = computed(() => moduleByKey(this.params().get('module') ?? ''));
   protected readonly plan = computed(() => planById(this.client().planId));

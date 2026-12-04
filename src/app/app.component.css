@@ -78,8 +78,8 @@ kbd { padding: 0 4px; border: 1px solid var(--border); background: var(--surface
 
 .popover { position: absolute; z-index: 25; top: calc(100% + 4px); right: 0; padding: 4px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-popover); }
 .company-popover { left: 0; right: 0; }
-.company-popover button, .profile-popover a { display: flex; align-items: center; gap: 7px; width: 100%; min-height: var(--control-height); padding: 4px 6px; border: 0; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 550; text-align: left; text-decoration: none; }
-.company-popover button:hover, .company-popover button.selected, .profile-popover a:hover { background: var(--accent-soft); color: var(--accent-hover); }
+.company-popover button, .profile-popover a, .profile-popover button { display: flex; align-items: center; gap: 7px; width: 100%; min-height: var(--control-height); padding: 4px 6px; border: 0; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 550; text-align: left; text-decoration: none; }
+.company-popover button:hover, .company-popover button.selected, .profile-popover a:hover, .profile-popover button:hover { background: var(--accent-soft); color: var(--accent-hover); }
 .company-popover .company-icon { flex-basis: 24px; width: 24px; height: 24px; font-size: 11px; }
 .company-popover button > app-icon { margin-left: auto; }
 .notifications-popover { width: min(330px, calc(100vw - 24px)); }
@@ -142,3 +142,10 @@ kbd { padding: 0 4px; border: 1px solid var(--border); background: var(--surface
   .profile-control { padding-left: 5px; }
   .notifications-popover { right: -39px; }
 }
+
+.console-badge { display: flex; align-items: center; gap: 9px; margin: 10px var(--sidebar-inset); padding: 8px; border: 1px solid var(--border); background: var(--canvas); }
+.console-icon { display: grid; flex: 0 0 26px; place-items: center; width: 26px; height: 26px; background: var(--gradient-brand); color: var(--on-accent); font-size: 14px; }
+.console-badge strong { display: block; color: var(--ink); font-size: 12px; font-weight: 680; }
+.console-badge small { color: var(--muted); font-size: 11px; }
+.support-banner { margin-bottom: 8px; border-color: var(--brand-200); background: var(--brand-50); color: var(--info); }
+.support-banner > span { flex: 1; }

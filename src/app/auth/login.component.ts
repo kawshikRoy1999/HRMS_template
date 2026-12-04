@@ -1,0 +1,112 @@
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal } from '@angular/core';
+import { brand } from '../shared/brand';
+import { ActivatedRoute, Router } from '@angular/router';
+import { BrandLogoComponent } from '../shared/brand-logo.component';
+import { IconComponent } from '../shared/icon.component';
+import { ButtonDirective, ControlDirective, IconButtonDirective } from '../shared/ui/ui-primitives';
+import { AuthService, SessionKind, accessMessages } from './auth.service';
+import { DEMO_CLIENT_EMAIL, DEMO_CLIENT_PASSWORD, DEMO_SUPER_ADMIN } from './demo-accounts';
+
+const copy = {
+  client: {
+    eyebrow: brand.name,
+    title: 'Sign in to your workspace',
+    lead: `Use the work email your organisation registered with ${brand.name}.`,
+    panelTitle: 'People, attendance and leave in one place',
+    panelPoints: ['Your organisation’s companies, employees and masters', 'Attendance, leave and self-service in your plan', 'Every change recorded in the audit log'],
+    home: '/overview',
+  },
+  superadmin: {
+    eyebrow: `${brand.name} platform`,
+    title: 'Super admin sign-in',
+    lead: `Restricted to ${brand.name} platform staff. Every sign-in is logged.`,
+    panelTitle: 'Super admin console',
+    panelPoints: ['Client organisations and subscriptions', 'Plans, modules and licensed seats', 'Support access to client workspaces, fully logged'],
+    home: '/superadmin',
+  },
+} as const;
+
+@Component({
+  selector: 'app-login',
+  imports: [BrandLogoComponent, IconComponent, ButtonDirective, ControlDirective, IconButtonDirective],
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[attr.data-mode]': 'mode' },
+})
+export class LoginComponent {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
+  protected readonly brand = brand;
+  protected readonly mode: SessionKind = this.route.snapshot.data['mode'] === 'superadmin' ? 'superadmin' : 'client';
+  protected readonly text = copy[this.mode];
+  protected readonly email = signal('');
+  protected readonly password = signal('');
+  protected readonly reveal = signal(false);
+  protected readonly busy = signal(false);
+  protected readonly error = signal('');
+  protected readonly errorField = signal<'email' | 'password' | null>(null);
+  protected readonly info = signal(this.reasonMessage());
+  protected readonly infoTone = signal(this.route.snapshot.queryParamMap.get('reason') === 'signed-out' ? 'success' : 'warning');
+  protected readonly year = new Date().getFullYear();
+  protected readonly canSubmit = computed(() => !this.busy());
+
+  constructor() {
+    const session = this.mode === 'superadmin' ? this.auth.adminSession() : this.auth.clientSession();
+    if (session) void this.router.navigateByUrl(this.text.home, { replaceUrl: true });
+  }
+
+  protected useDemo(): void {
+    this.email.set(this.mode === 'superadmin' ? DEMO_SUPER_ADMIN.email : DEMO_CLIENT_EMAIL);
+    this.password.set(this.mode === 'superadmin' ? DEMO_SUPER_ADMIN.password : DEMO_CLIENT_PASSWORD);
+    this.error.set('');
+    this.errorField.set(null);
+  }
+
+  protected forgot(): void {
+    this.error.set('');
+    this.infoTone.set('warning');
+    this.info.set(this.mode === 'superadmin'
+      ? 'Super admin passwords are reset by another platform administrator.'
+      : 'Ask your organisation’s client owner to send a password reset link. Reset emails are sent by the sign-in service.');
+  }
+
+  protected submit(event: Event): void {
+    event.preventDefault();
+    const email = this.email().trim();
+    this.info.set('');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return this.show('Enter your work email address, for example name@company.com.', 'email');
+    if (!this.password()) return this.show('Enter your password.', 'password');
+    this.busy.set(true);
+    const result = this.mode === 'superadmin' ? this.auth.signInSuperAdmin(email, this.password()) : this.auth.signInClient(email, this.password());
+    this.busy.set(false);
+    if (!result.ok) {
+      this.password.set('');
+      return this.show(result.message, result.field ?? null);
+    }
+    void this.router.navigateByUrl(this.returnUrl(), { replaceUrl: true });
+  }
+
+  private show(message: string, field: 'email' | 'password' | null): void {
+    this.error.set(message);
+    this.errorField.set(field);
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(`#login-${field ?? 'email'}`)?.focus(), { injector: this.injector });
+  }
+
+  /** Only same-app paths for this sign-in's area are accepted, so a crafted link can't redirect elsewhere. */
+  private returnUrl(): string {
+    const target = this.route.snapshot.queryParamMap.get('returnUrl') ?? '';
+    const safe = target.startsWith('/') && !target.startsWith('//') && !target.includes('\\');
+    const inArea = this.mode === 'superadmin' ? target.startsWith('/superadmin') : !target.startsWith('/superadmin') && !target.startsWith('/login');
+    return safe && inArea ? target : this.text.home;
+  }
+
+  private reasonMessage(): string {
+    const reason = this.route.snapshot.queryParamMap.get('reason') as keyof typeof accessMessages | null;
+    return reason && reason in accessMessages ? accessMessages[reason] : '';
+  }
+}

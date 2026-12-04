@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { brand } from '../shared/brand';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EmployeeStore } from '../employees/employee.store';
@@ -53,6 +54,7 @@ export class PlatformComponent {
     { id: 'activity', label: 'Platform activity', icon: 'activity' },
   ];
 
+  protected readonly brand = brand;
   protected readonly statuses = clientStatuses;
   protected readonly plans = platformPlans;
   protected readonly search = signal('');
@@ -103,7 +105,7 @@ export class PlatformComponent {
   }
 
   protected selectSection(id: string): void {
-    void this.router.navigate(id === 'clients' ? ['/platform'] : ['/platform', id]);
+    void this.router.navigate(id === 'clients' ? ['/superadmin'] : ['/superadmin', id]);
   }
 
   protected clearFilters(): void {
@@ -120,7 +122,7 @@ export class PlatformComponent {
   protected exportClients(): void {
     downloadCsv('platform-clients', [
       ['Client', 'Code', 'Workspace', 'Status', 'Plan', 'Billing cycle', 'Licensed seats', 'Seats used', 'Companies', 'Trial ends / renews', 'MRR (INR)', 'Billing contact', 'Billing email'],
-      ...this.filtered().map(row => [row.client.name, row.client.code, `${row.client.subdomain}.hrxpert.app`, row.client.status, row.plan, row.client.billingCycle,
+      ...this.filtered().map(row => [row.client.name, row.client.code, `${row.client.subdomain}.${brand.domain}`, row.client.status, row.plan, row.client.billingCycle,
         row.client.seats, row.used, row.client.companies.length, row.due.date, row.mrr, row.client.billingContact, row.client.billingEmail]),
     ]);
   }

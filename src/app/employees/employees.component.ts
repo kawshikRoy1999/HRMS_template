@@ -1,4 +1,5 @@
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
+import { brand } from '../shared/brand';
 import { DatePipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
@@ -47,6 +48,7 @@ export class EmployeesComponent {
   private readonly workspace = inject(WorkspaceService);
   private readonly startingCompanyId = this.workspace.company().id;
 
+  readonly brandName = brand.name;
   readonly company = this.workspace.company;
   /** Licensed seats are counted across all of the client's companies. */
   readonly seats = computed(() => {

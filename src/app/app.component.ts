@@ -1,15 +1,17 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { brand } from './shared/brand';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { IconComponent } from './shared/icon.component';
 import { BrandLogoComponent } from './shared/brand-logo.component';
 import { Company, WorkspaceService } from './shared/workspace.service';
-import { mastersDestination, navigation, platformDestination, searchDestinations, settingsDestination } from './navigation';
+import { mastersDestination, navigation, platformNavigation, platformSearchDestinations, searchDestinations, settingsDestination } from './navigation';
 import { moduleForRoute, planById } from './platform/platform-catalog';
-import { daysUntil } from './platform/tenant.store';
+import { TenantStore, daysUntil, initialsOf } from './platform/tenant.store';
+import { AuthService, SessionKind } from './auth/auth.service';
 import { formatDate } from './employees/master/employee-fields';
-import { ControlDirective, DialogDirective, IconButtonDirective } from './shared/ui/ui-primitives';
+import { ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective } from './shared/ui/ui-primitives';
 import { SearchFieldComponent } from './shared/ui/ui-fields';
 
 type Popover = 'company' | 'notifications' | 'profile';
@@ -22,7 +24,7 @@ const acmeNotifications = [
 
 @Component({
   selector: 'app-root',
-  imports: [BrandLogoComponent, IconComponent, RouterLink, RouterLinkActive, RouterOutlet, ControlDirective, DialogDirective, IconButtonDirective, SearchFieldComponent],
+  imports: [BrandLogoComponent, IconComponent, RouterLink, RouterLinkActive, RouterOutlet, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, SearchFieldComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,37 +32,50 @@ const acmeNotifications = [
 export class AppComponent {
   private readonly router = inject(Router);
   private readonly workspace = inject(WorkspaceService);
+  private readonly tenants = inject(TenantStore);
+  private readonly auth = inject(AuthService);
   private readonly injector = inject(Injector);
   private readonly navigationEnd = this.router.events.pipe(filter((event) => event instanceof NavigationEnd));
-  private readonly currentPath = toSignal(this.navigationEnd.pipe(map((event) => event.urlAfterRedirects.split(/[?#]/)[0])), { initialValue: this.router.url });
-  private readonly searchDialog = viewChild.required<ElementRef<HTMLDialogElement>>('searchDialog');
-  private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
-  private readonly helpDialog = viewChild.required<ElementRef<HTMLDialogElement>>('helpDialog');
-  private readonly mobileTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('mobileTrigger');
-  private readonly sidebarClose = viewChild.required<ElementRef<HTMLButtonElement>>('sidebarClose');
-  private readonly mainContent = viewChild.required<ElementRef<HTMLElement>>('mainContent');
+  private readonly currentPath = toSignal(this.navigationEnd.pipe(map((event) => event.urlAfterRedirects.split(/[?#]/)[0])), { initialValue: '' });
+  private readonly searchDialog = viewChild<ElementRef<HTMLDialogElement>>('searchDialog');
+  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  private readonly helpDialog = viewChild<ElementRef<HTMLDialogElement>>('helpDialog');
+  private readonly mobileTrigger = viewChild<ElementRef<HTMLButtonElement>>('mobileTrigger');
+  private readonly sidebarClose = viewChild<ElementRef<HTMLButtonElement>>('sidebarClose');
+  private readonly mainContent = viewChild<ElementRef<HTMLElement>>('mainContent');
   private readonly readNotifications = signal(new Set<string>());
 
+  protected readonly brand = brand;
   protected readonly settings = settingsDestination;
   protected readonly masters = mastersDestination;
-  protected readonly platform = platformDestination;
   protected readonly companies = this.workspace.companies;
   protected readonly company = this.workspace.company;
   protected readonly client = this.workspace.client;
   protected readonly planName = computed(() => planById(this.client().planId)?.name ?? '');
-  /** Only the modules in the client's subscription appear in the menu and search. */
-  protected readonly navigation = computed(() => navigation
+  /** The super admin console (/superadmin) has its own menu and never shows a client's company menu. */
+  protected readonly consoleMode = computed(() => this.currentPath() === '/superadmin' || this.currentPath().startsWith('/superadmin/'));
+  /** Sign-in pages render on their own, without the sidebar and top bar. */
+  protected readonly bareLayout = computed(() => ['', '/login', '/superadmin/login'].includes(this.currentPath()));
+  /** The signed-in person shown in the top bar: the super admin in the console or during support access. */
+  protected readonly user = computed(() => {
+    const session = this.consoleMode() || this.workspace.supportAccess() ? this.auth.adminSession() : this.auth.clientSession();
+    const name = session?.name ?? 'Signed out';
+    const role = this.workspace.supportAccess() && !this.consoleMode() ? 'Super admin · support access' : session?.role ?? '';
+    return { name, role, email: session?.email ?? '', initials: initialsOf(name) };
+  });
+  protected readonly supportAccess = this.workspace.supportAccess;
+  /** Client workspace menu: only the modules in the client's subscription. */
+  protected readonly navigation = computed(() => this.consoleMode() ? platformNavigation : navigation
     .map(group => ({ ...group, items: group.items.filter(item => this.workspace.entitled(moduleForRoute(item.path)?.key)) }))
     .filter(group => group.items.length));
-  protected readonly platformActive = computed(() => this.currentPath().startsWith('/platform'));
-  /** Subscription notice for the open client (hidden on the platform screens themselves). */
+  /** Subscription notice shown inside the client's workspace. */
   protected readonly clientNotice = computed(() => {
-    if (this.platformActive()) return null;
+    if (this.consoleMode()) return null;
     const client = this.client();
-    if (client.status === 'Suspended') return { tone: 'warning', icon: 'lock', text: `${client.name} is suspended (${client.statusReason || 'no reason recorded'}). Its users can’t sign in; you’re viewing it with platform support access.` };
-    if (client.status === 'Cancelled') return { tone: 'danger', icon: 'lock', text: `${client.name}’s subscription is cancelled. Data is kept for 90 days for export; you’re viewing it with platform support access.` };
+    if (client.status === 'Suspended') return { tone: 'warning', icon: 'lock', text: `${client.name}’s subscription is suspended. Its users can’t sign in until it is reactivated.` };
+    if (client.status === 'Cancelled') return { tone: 'danger', icon: 'lock', text: `${client.name}’s subscription is cancelled. Data is kept for 90 days for export.` };
     const days = daysUntil(client.trialEndsOn);
-    if (client.status === 'Trial' && days <= 14) return { tone: 'warning', icon: 'calendar', text: days < 0 ? `${client.name}’s trial ended on ${formatDate(client.trialEndsOn)}.` : `${client.name}’s trial ends ${days === 0 ? 'today' : `in ${days} ${days === 1 ? 'day' : 'days'}`} (${formatDate(client.trialEndsOn)}).` };
+    if (client.status === 'Trial' && days <= 14) return { tone: 'warning', icon: 'calendar', text: `${days < 0 ? `Your trial ended on ${formatDate(client.trialEndsOn)}` : `Your trial ends ${days === 0 ? 'today' : `in ${days} ${days === 1 ? 'day' : 'days'}`} (${formatDate(client.trialEndsOn)})`}. Contact your ${brand.name} account manager to subscribe.` };
     return null;
   });
   protected readonly popover = signal<Popover | null>(null);
@@ -70,12 +85,14 @@ export class AppComponent {
 
   protected readonly notifications = computed(() => this.company().id === 'acme' ? acmeNotifications : []);
   protected readonly unreadCount = computed(() => this.notifications().filter((notification) => !this.readNotifications().has(notification.id)).length);
-  protected readonly pageDestination = computed(() => searchDestinations.find((page) => page.path === this.currentPath())
-    ?? searchDestinations.find((page) => this.currentPath().startsWith(`${page.path}/`)));
+  protected readonly pageDestination = computed(() => {
+    const pages = this.consoleMode() ? platformSearchDestinations : searchDestinations;
+    return pages.find((page) => page.path === this.currentPath()) ?? pages.find((page) => this.currentPath().startsWith(`${page.path}/`));
+  });
   protected readonly settingsActive = computed(() => ['/settings', '/integrations', '/audit'].includes(this.currentPath()));
   protected readonly searchResults = computed(() => {
     const words = this.searchQuery().toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const available = searchDestinations.filter((item) => this.workspace.entitled(moduleForRoute(item.path)?.key));
+    const available = this.consoleMode() ? platformSearchDestinations : searchDestinations.filter((item) => this.workspace.entitled(moduleForRoute(item.path)?.key));
     if (!words.length) return available.slice(0, 6);
     return available.filter((item) => {
       const text = `${item.label} ${item.keywords ?? ''}`.toLowerCase();
@@ -90,6 +107,26 @@ export class AppComponent {
       this.searchDialog()?.nativeElement.close();
       this.helpDialog()?.nativeElement.close();
     });
+  }
+
+  /** Console menu: "Clients" also covers a client's record pages. */
+  protected consoleActive(path: string): boolean {
+    const current = this.currentPath();
+    return current === path || (path === '/superadmin' && current.startsWith('/superadmin/clients'));
+  }
+
+  protected signOut(kind: SessionKind): void {
+    this.popover.set(null);
+    this.auth.signOut(kind);
+    void this.router.navigate([kind === 'superadmin' ? '/superadmin/login' : '/login'], { queryParams: { reason: 'signed-out' }, replaceUrl: true });
+  }
+
+  /** Ends super admin support access and returns to that client's record in the console. */
+  protected endSupport(): void {
+    const clientId = this.workspace.endSupport();
+    if (!clientId) return;
+    this.tenants.log(clientId, 'Support access ended.');
+    void this.router.navigate(['/superadmin/clients', clientId]);
   }
 
   protected togglePopover(target: Popover): void {
@@ -123,47 +160,47 @@ export class AppComponent {
   protected openSearch(): void {
     this.popover.set(null);
     this.searchQuery.set('');
-    const dialog = this.searchDialog().nativeElement;
-    if (!dialog.open) dialog.showModal();
-    this.searchInput().nativeElement.focus();
+    const dialog = this.searchDialog()?.nativeElement;
+    if (dialog && !dialog.open) dialog.showModal();
+    this.searchInput()?.nativeElement.focus();
   }
 
   protected openHelp(): void {
     this.popover.set(null);
     this.sidebarOpen.set(false);
-    this.helpDialog().nativeElement.showModal();
+    this.helpDialog()?.nativeElement.showModal();
   }
 
   protected goToFirstResult(event: SubmitEvent): void {
     event.preventDefault();
     const first = this.searchResults()[0];
     if (!first) return;
-    this.searchDialog().nativeElement.close();
+    this.searchDialog()?.nativeElement.close();
     void this.router.navigateByUrl(first.path);
   }
 
   protected closeSidebar(): void {
     this.sidebarOpen.set(false);
     this.popover.set(null);
-    afterNextRender(() => this.mobileTrigger().nativeElement.focus(), { injector: this.injector });
+    afterNextRender(() => this.mobileTrigger()?.nativeElement.focus(), { injector: this.injector });
   }
 
   protected openSidebar(): void {
     this.sidebarOpen.set(true);
     afterNextRender(() => {
-      if (this.sidebarOpen()) this.sidebarClose().nativeElement.focus();
+      if (this.sidebarOpen()) this.sidebarClose()?.nativeElement.focus();
     }, { injector: this.injector });
   }
 
   protected closeSidebarForNavigation(): void {
     if (!this.sidebarOpen()) return;
     this.sidebarOpen.set(false);
-    afterNextRender(() => this.mainContent().nativeElement.focus({ preventScroll: true }), { injector: this.injector });
+    afterNextRender(() => this.mainContent()?.nativeElement.focus({ preventScroll: true }), { injector: this.injector });
   }
 
   protected skipToMain(event: MouseEvent): void {
     event.preventDefault();
-    this.mainContent().nativeElement.focus();
+    this.mainContent()?.nativeElement.focus();
   }
 
   @HostListener('window:resize')
@@ -173,11 +210,12 @@ export class AppComponent {
 
   @HostListener('document:keydown', ['$event'])
   protected handleShortcut(event: KeyboardEvent): void {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !this.helpDialog().nativeElement.open) {
+    if (this.bareLayout()) return;
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !this.helpDialog()?.nativeElement.open) {
       event.preventDefault();
       this.openSearch();
     }
-    if (event.key === 'Escape' && !this.searchDialog().nativeElement.open && !this.helpDialog().nativeElement.open) {
+    if (event.key === 'Escape' && !this.searchDialog()?.nativeElement.open && !this.helpDialog()?.nativeElement.open) {
       if (this.popover()) {
         const trigger = document.querySelector<HTMLButtonElement>(`[data-shell-popover="${this.popover()}"] button`);
         this.popover.set(null);

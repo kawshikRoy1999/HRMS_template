@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { brand } from './app/shared/brand';
 import { Title, bootstrapApplication } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy, provideRouter, withInMemoryScrolling } from '@angular/router';
 import { AppComponent } from './app/app.component';
@@ -11,7 +12,7 @@ class WorkspaceTitleStrategy extends TitleStrategy {
 
   override updateTitle(snapshot: RouterStateSnapshot): void {
     const title = this.buildTitle(snapshot);
-    this.browserTitle.setTitle(title ? `${title} | HR Xpert` : 'HR Xpert');
+    this.browserTitle.setTitle(title ? `${title} | ${brand.name}` : brand.name);
   }
 }
 

@@ -1,0 +1,51 @@
+<main class="login-page">
+  <section class="login-panel" aria-hidden="true">
+    <div class="panel-brand"><app-brand-logo [size]="34" /><strong>{{ brand.lead }}<span>{{ brand.accent }}</span></strong></div>
+    <div class="panel-copy">
+      @if (mode === 'superadmin') { <span class="panel-chip"><app-icon name="shield" /> Platform staff only</span> }
+      <h2>{{ text.panelTitle }}</h2>
+      <ul>
+        @for (point of text.panelPoints; track point) { <li><app-icon name="check-circle" /> {{ point }}</li> }
+      </ul>
+    </div>
+    <p class="panel-foot">© {{ year }} {{ brand.name }}</p>
+  </section>
+
+  <section class="login-form-area">
+    <form class="login-card" novalidate (submit)="submit($event)" aria-labelledby="login-title">
+      <div class="mobile-brand"><app-brand-logo [size]="28" /><strong>{{ brand.lead }}<span>{{ brand.accent }}</span></strong></div>
+      <p class="eyebrow">@if (mode === 'superadmin') { <app-icon name="shield" /> } {{ text.eyebrow }}</p>
+      <h1 id="login-title">{{ text.title }}</h1>
+      <p class="lead">{{ text.lead }}</p>
+
+      @if (info()) { <p class="ui-banner" [attr.data-tone]="infoTone()" role="status"><app-icon [name]="infoTone() === 'success' ? 'check-circle' : 'circle-help'" /> {{ info() }}</p> }
+      @if (error()) { <p class="ui-banner" data-tone="danger" role="alert" id="login-error"><app-icon name="triangle-alert" /> {{ error() }}</p> }
+
+      <div class="ui-field">
+        <label for="login-email">Work email</label>
+        <input appControl id="login-email" type="email" autocomplete="username" inputmode="email" maxlength="120" required
+          [attr.aria-invalid]="errorField() === 'email' ? 'true' : null" [attr.aria-describedby]="errorField() === 'email' ? 'login-error' : null"
+          [value]="email()" (input)="email.set($any($event.target).value)">
+      </div>
+      <div class="ui-field">
+        <div class="label-row">
+          <label for="login-password">Password</label>
+          <button type="button" appButton="quiet" class="forgot" (click)="forgot()">Forgot password?</button>
+        </div>
+        <div class="password-field">
+          <input appControl id="login-password" [type]="reveal() ? 'text' : 'password'" autocomplete="current-password" maxlength="128" required
+            [attr.aria-invalid]="errorField() === 'password' ? 'true' : null" [attr.aria-describedby]="errorField() === 'password' ? 'login-error' : null"
+            [value]="password()" (input)="password.set($any($event.target).value)">
+          <button type="button" appIconButton="quiet" [attr.aria-label]="reveal() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="reveal()" (click)="reveal.set(!reveal())"><app-icon name="eye" /></button>
+        </div>
+      </div>
+
+      <button type="submit" appButton="primary" class="submit" [disabled]="!canSubmit()"><app-icon name="log-in" /> Sign in</button>
+
+      <div class="demo">
+        <span>Demo build</span>
+        <button type="button" appButton="quiet" (click)="useDemo()">Use demo account</button>
+      </div>
+    </form>
+  </section>
+</main>

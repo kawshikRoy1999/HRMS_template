@@ -1,4 +1,5 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, linkedSignal, signal, viewChild } from '@angular/core';
+import { brand } from '../shared/brand';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -84,6 +85,7 @@ export class ClientComponent {
   });
 
   // ---- Reference lists ----
+  protected readonly brand = brand;
   protected readonly plans = platformPlans;
   protected readonly cycles = billingCycles;
   protected readonly industries = industries;
@@ -297,7 +299,7 @@ export class ClientComponent {
     }
     const message = this.isNew() ? `${saved.name} created. Its workspace is ready with ${saved.companies.length === 1 ? 'one company' : `${saved.companies.length} companies`}.` : 'Changes saved.';
     if (this.isNew()) {
-      void this.router.navigate(['/platform/clients', saved.id], { state: { clientFeedback: message } });
+      void this.router.navigate(['/superadmin/clients', saved.id], { state: { clientFeedback: message } });
     } else {
       this.feedback.set(message);
       this.note.set('');
@@ -306,7 +308,7 @@ export class ClientComponent {
 
   protected discard(): void {
     if (this.isNew()) {
-      void this.router.navigate(['/platform']);
+      void this.router.navigate(['/superadmin']);
       return;
     }
     this.draft.set(structuredClone(this.baseline()));
@@ -455,15 +457,15 @@ export class ClientComponent {
   // ---- Toolbar handlers ----
   protected moveTo(index: number): void {
     const client = this.clients()[index];
-    if (client) void this.router.navigate(['/platform/clients', client.id], { queryParams: { tab: this.tab() === 'profile' ? null : this.tab() } });
+    if (client) void this.router.navigate(['/superadmin/clients', client.id], { queryParams: { tab: this.tab() === 'profile' ? null : this.tab() } });
   }
 
   protected openClient(id: string): void {
-    void this.router.navigate(['/platform/clients', id]);
+    void this.router.navigate(['/superadmin/clients', id]);
   }
 
   protected addClient(): void {
-    void this.router.navigate(['/platform/clients/new']);
+    void this.router.navigate(['/superadmin/clients/new']);
   }
 
   protected exportExcel(): void {
@@ -494,7 +496,7 @@ export class ClientComponent {
   private summary(client: Client): { title: string; rows: [string, string | number | boolean][] }[] {
     const plan = planById(client.planId);
     return [
-      { title: 'Profile', rows: [['Client name', client.name], ['Legal name', client.legalName], ['Client code', client.code], ['Workspace', `${client.subdomain}.hrxpert.app`], ['Industry', client.industry], ['Size', client.size], ['GSTIN', client.gstin], ['Billing contact', client.billingContact], ['Billing email', client.billingEmail], ['Billing phone', client.billingPhone]] },
+      { title: 'Profile', rows: [['Client name', client.name], ['Legal name', client.legalName], ['Client code', client.code], ['Workspace', `${client.subdomain}.${brand.domain}`], ['Industry', client.industry], ['Size', client.size], ['GSTIN', client.gstin], ['Billing contact', client.billingContact], ['Billing email', client.billingEmail], ['Billing phone', client.billingPhone]] },
       { title: 'Subscription', rows: [['Status', client.status], ['Plan', plan?.name ?? client.planId], ['Billing cycle', client.billingCycle], ['Licensed seats', client.seats], ['Seats used', this.people.seatsUsed(client.companies.map(company => company.id))], ['Start date', formatDate(client.startDate)], ['Trial ends', formatDate(client.trialEndsOn)], ['Renewal date', formatDate(client.renewalDate)], ['Auto-renew', client.autoRenew], ['Invoice amount', rupees.format(invoiceAmount(client.planId, client.seats, client.billingCycle))]] },
       { title: 'Security & data', rows: [['Data isolation', client.security.isolation], ['Data region', client.security.region], ['Backups', `${client.security.backupFrequency}, kept ${client.security.retentionDays} days`], ['MFA required', client.security.mfaRequired], ['Single sign-on', client.security.sso], ['Session timeout', `${client.security.sessionTimeout} minutes`], ['Mobile app', client.security.mobileApp], ['API access', client.security.apiAccess]] },
     ];

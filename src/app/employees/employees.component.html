@@ -9,7 +9,7 @@
     </header>
     @if (seats().full) {
       <p class="ui-banner seat-banner" data-tone="warning" role="alert"><app-icon name="lock" />
-        {{ seats().clientName }} is using all {{ seats().licensed }} licensed seats ({{ seats().used }} employee records). Ask a platform administrator to add seats before adding employees.</p>
+        {{ seats().clientName }} is using all {{ seats().licensed }} licensed seats ({{ seats().used }} employee records). Your client owner can contact the {{ brandName }} account manager to add seats.</p>
     }
 
     <form class="employee-form" [formGroup]="employeeForm" (ngSubmit)="saveEmployee()" novalidate>

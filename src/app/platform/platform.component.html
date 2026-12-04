@@ -1,9 +1,9 @@
 <header class="workspace-page-header page-heading">
   <div>
     <h1>Client administration</h1>
-    <p>Client organisations, subscriptions and modules across the HR Xpert platform.</p>
+    <p>Client organisations, subscriptions and modules across the {{ brand.name }} platform.</p>
   </div>
-  <a appButton="primary" routerLink="/platform/clients/new"><app-icon name="plus" /> Add client</a>
+  <a appButton="primary" routerLink="/superadmin/clients/new"><app-icon name="plus" /> Add client</a>
 </header>
 
 @if (feedback) { <p class="ui-banner" data-tone="success" role="status"><app-icon name="check-circle" /> {{ feedback }}</p> }
@@ -56,7 +56,7 @@
               <tbody>
                 @for (row of filtered(); track row.client.id) {
                   <tr>
-                    <td><a class="row-link" [routerLink]="['/platform/clients', row.client.id]">{{ row.client.name }}</a><small class="sub">{{ row.client.code }} · {{ row.client.subdomain }}.hrxpert.app</small></td>
+                    <td><a class="row-link" [routerLink]="['/superadmin/clients', row.client.id]">{{ row.client.name }}</a><small class="sub">{{ row.client.code }} · {{ row.client.subdomain }}.{{ brand.domain }}</small></td>
                     <td>{{ row.plan }}<small class="sub">{{ row.client.billingCycle }}</small></td>
                     <td><app-status [tone]="statusTone(row.client.status)">{{ row.client.status }}</app-status></td>
                     <td class="numeric">{{ row.client.companies.length }}</td>
@@ -123,7 +123,7 @@
             <thead><tr><th scope="col">When</th><th scope="col">Client</th><th scope="col">Event</th><th scope="col">By</th></tr></thead>
             <tbody>
               @for (entry of activity(); track entry.client.id + entry.id) {
-                <tr><td class="nowrap">{{ when(entry.at) }}</td><td><a class="row-link" [routerLink]="['/platform/clients', entry.client.id]">{{ entry.client.name }}</a></td><td>{{ entry.text }}</td><td>{{ entry.actor }}</td></tr>
+                <tr><td class="nowrap">{{ when(entry.at) }}</td><td><a class="row-link" [routerLink]="['/superadmin/clients', entry.client.id]">{{ entry.client.name }}</a></td><td>{{ entry.text }}</td><td>{{ entry.actor }}</td></tr>
               }
             </tbody>
           </table>

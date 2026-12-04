@@ -1,3 +1,6 @@
+@if (bareLayout()) {
+  <router-outlet />
+} @else {
 <a class="skip-link" href="#main-content" [attr.inert]="sidebarOpen() ? '' : null" (click)="skipToMain($event)">Skip to main content</a>
 
 @if (sidebarOpen()) {
@@ -6,13 +9,16 @@
 
 <aside class="sidebar" id="workspace-navigation" [class.sidebar-open]="sidebarOpen()" [attr.role]="sidebarOpen() ? 'dialog' : null" [attr.aria-modal]="sidebarOpen() ? 'true' : null" aria-label="Workspace sidebar">
   <div class="brand-row">
-    <a class="brand" routerLink="/overview" aria-label="HR Xpert overview" (click)="closeSidebarForNavigation()">
+    <a class="brand" [routerLink]="consoleMode() ? '/superadmin' : '/overview'" [attr.aria-label]="brand.name + (consoleMode() ? ' super admin console' : ' overview')" (click)="closeSidebarForNavigation()">
       <app-brand-logo [size]="28" />
-      <strong>HR<span>Xpert</span></strong>
+      <strong>{{ brand.lead }}<span>{{ brand.accent }}</span></strong>
     </a>
     <button #sidebarClose appIconButton="quiet" class="mobile-close" type="button" aria-label="Close navigation" (click)="closeSidebar()"><app-icon name="x" /></button>
   </div>
 
+  @if (consoleMode()) {
+    <div class="console-badge"><span class="console-icon"><app-icon name="shield" /></span><span><strong>Super admin console</strong><small>All clients · {{ brand.name }} platform</small></span></div>
+  } @else {
   <div class="company-control" data-shell-popover="company">
     <button class="company-button" type="button" aria-label="Switch company" [attr.aria-description]="'Current company: ' + company().name" [attr.aria-controls]="popover() === 'company' ? 'company-options' : null" [attr.aria-expanded]="popover() === 'company'" (click)="togglePopover('company')">
       <span class="company-icon" [attr.data-accent]="company().accent">{{ company().initials }}</span>
@@ -32,20 +38,28 @@
       </div>
     }
   </div>
+  }
 
   <nav class="sidebar-nav" aria-label="Main navigation">
     @for (group of navigation(); track group.label) {
       <div class="nav-group">
         <h2>{{ group.label }}</h2>
         @for (item of group.items; track item.path) {
-          <a class="nav-link" [routerLink]="item.path" routerLinkActive="nav-active" ariaCurrentWhenActive="page" (click)="closeSidebarForNavigation()">
-            <app-icon [name]="item.icon" /> <span>{{ item.label }}</span>
-          </a>
+          @if (consoleMode()) {
+            <a class="nav-link" [routerLink]="item.path" [class.nav-active]="consoleActive(item.path)" [attr.aria-current]="consoleActive(item.path) ? 'page' : null" (click)="closeSidebarForNavigation()">
+              <app-icon [name]="item.icon" /> <span>{{ item.label }}</span>
+            </a>
+          } @else {
+            <a class="nav-link" [routerLink]="item.path" routerLinkActive="nav-active" ariaCurrentWhenActive="page" (click)="closeSidebarForNavigation()">
+              <app-icon [name]="item.icon" /> <span>{{ item.label }}</span>
+            </a>
+          }
         }
       </div>
     }
   </nav>
 
+  @if (!consoleMode()) {
   <div class="sidebar-footer">
     <a class="nav-link" [routerLink]="masters.path" routerLinkActive="nav-active" ariaCurrentWhenActive="page" (click)="closeSidebarForNavigation()">
       <app-icon [name]="masters.icon" /> <span>{{ masters.label }}</span>
@@ -53,11 +67,9 @@
     <a class="nav-link" [routerLink]="settings.path" [class.nav-active]="settingsActive()" [attr.aria-current]="settingsActive() ? 'page' : null" (click)="closeSidebarForNavigation()">
       <app-icon [name]="settings.icon" /> <span>{{ settings.label }}</span>
     </a>
-    <a class="nav-link" [routerLink]="platform.path" [class.nav-active]="platformActive()" [attr.aria-current]="platformActive() ? 'page' : null" (click)="closeSidebarForNavigation()">
-      <app-icon [name]="platform.icon" /> <span>{{ platform.label }}</span>
-    </a>
     <button class="nav-link help-link" type="button" (click)="openHelp()"><app-icon name="circle-help" /> <span>Workspace help</span></button>
   </div>
+  }
 </aside>
 
 <div class="main-shell" [attr.inert]="sidebarOpen() ? '' : null">
@@ -66,7 +78,11 @@
       <div class="topbar-start">
         <button #mobileTrigger appIconButton="quiet" class="mobile-trigger" type="button" aria-label="Open navigation" aria-controls="workspace-navigation" [attr.aria-expanded]="sidebarOpen()" (click)="openSidebar()"><app-icon name="menu" /></button>
         <nav class="breadcrumbs" aria-label="Breadcrumb">
-          <a class="root-crumb" routerLink="/overview" aria-label="Workspace overview"><app-icon name="home" /><span>Workspace</span></a>
+          @if (consoleMode()) {
+            <a class="root-crumb" routerLink="/superadmin" aria-label="Super admin console"><app-icon name="shield" /><span>Super admin</span></a>
+          } @else {
+            <a class="root-crumb" routerLink="/overview" aria-label="Workspace overview"><app-icon name="home" /><span>Workspace</span></a>
+          }
           <app-icon class="crumb-separator" name="chevron-right" />
           <span class="current-crumb" aria-current="page">{{ pageDestination()?.label ?? 'Page not found' }}</span>
         </nav>
@@ -77,6 +93,7 @@
           <app-icon name="search" /><span>Search workspace</span><kbd>Ctrl K</kbd>
         </button>
 
+        @if (!consoleMode()) {
         <div class="topbar-popover" data-shell-popover="notifications">
           <button appIconButton="quiet" class="notification-button" type="button" [attr.aria-label]="unreadCount() ? 'Notifications, ' + unreadCount() + ' unread' : 'Notifications'" [attr.aria-controls]="popover() === 'notifications' ? 'notification-panel' : null" [attr.aria-expanded]="popover() === 'notifications'" (click)="togglePopover('notifications')">
             <app-icon name="bell" />
@@ -98,18 +115,26 @@
           }
         </div>
 
+        }
+
         <div class="topbar-popover profile-control" data-shell-popover="profile">
-          <button class="profile-button" type="button" aria-label="Ananya Sharma, account menu" [attr.aria-controls]="popover() === 'profile' ? 'account-panel' : null" [attr.aria-expanded]="popover() === 'profile'" (click)="togglePopover('profile')">
-            <span class="profile-avatar" aria-hidden="true">AS</span>
-            <span class="profile-copy"><strong>Ananya Sharma</strong><small>HR Administrator</small></span>
+          <button class="profile-button" type="button" [attr.aria-label]="user().name + ', account menu'" [attr.aria-controls]="popover() === 'profile' ? 'account-panel' : null" [attr.aria-expanded]="popover() === 'profile'" (click)="togglePopover('profile')">
+            <span class="profile-avatar" aria-hidden="true">{{ user().initials }}</span>
+            <span class="profile-copy"><strong>{{ user().name }}</strong><small>{{ user().role }}</small></span>
             <app-icon name="chevron-down" />
           </button>
           @if (popover() === 'profile') {
             <div class="popover profile-popover" id="account-panel">
-              <div class="profile-menu-heading"><strong>Ananya Sharma</strong><small>HR Administrator · {{ company().shortName }}</small></div>
-              <a routerLink="/self-service" (click)="popover.set(null)"><app-icon name="user" /> Employee self-service</a>
-              <a routerLink="/settings" (click)="popover.set(null)"><app-icon name="settings" /> Workspace settings</a>
-              <a routerLink="/platform" (click)="popover.set(null)"><app-icon name="layers" /> Client administration</a>
+              <div class="profile-menu-heading"><strong>{{ user().name }}</strong><small>{{ user().email }}</small>@if (!consoleMode()) { <small>{{ client().name }} · {{ company().shortName }}</small> }</div>
+              @if (consoleMode()) {
+                <button type="button" (click)="signOut('superadmin')"><app-icon name="log-in" /> Sign out</button>
+              } @else if (supportAccess()) {
+                <button type="button" (click)="endSupport()"><app-icon name="arrow-left" /> Back to super admin</button>
+              } @else {
+                <a routerLink="/self-service" (click)="popover.set(null)"><app-icon name="user" /> Employee self-service</a>
+                <a routerLink="/settings" (click)="popover.set(null)"><app-icon name="settings" /> Workspace settings</a>
+                <button type="button" (click)="signOut('client')"><app-icon name="log-in" /> Sign out</button>
+              }
             </div>
           }
         </div>
@@ -118,9 +143,14 @@
   </header>
 
   <main #mainContent id="main-content" class="page-content" tabindex="-1">
+    @if (supportAccess() && !consoleMode()) {
+      <div class="ui-banner support-banner" role="status"><app-icon name="shield" />
+        <span><strong>Support access.</strong> You’re viewing {{ client().name }}’s workspace as the super admin. Changes are logged on the client.</span>
+        <button type="button" appButton="secondary" (click)="endSupport()"><app-icon name="arrow-left" /> Back to super admin</button>
+      </div>
+    }
     @if (clientNotice(); as notice) {
-      <p class="ui-banner client-notice" [attr.data-tone]="notice.tone" role="status"><app-icon [name]="notice.icon" /> <span>{{ notice.text }}</span>
-        <a [routerLink]="['/platform/clients', client().id]">Manage subscription</a></p>
+      <p class="ui-banner client-notice" [attr.data-tone]="notice.tone" role="status"><app-icon [name]="notice.icon" /> <span>{{ notice.text }}</span></p>
     }
     <router-outlet />
   </main>
@@ -161,3 +191,5 @@
     <p>Press <kbd>Ctrl K</kbd> or <kbd>⌘ K</kbd> to find pages and actions.</p>
   </div>
 </dialog>
+
+}

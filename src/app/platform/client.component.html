@@ -8,7 +8,7 @@
         @if (saved(); as current) {
           <p>
             <app-status [tone]="statusTone(current.status)">{{ current.status }}</app-status>
-            {{ current.code }} · {{ current.subdomain }}.hrxpert.app
+            {{ current.code }} · {{ current.subdomain }}.{{ brand.domain }}
             @if (due().detail) { · <span [class.urgent]="due().urgent">{{ due().detail }}</span> }
           </p>
         } @else {
@@ -17,7 +17,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <a appButton="secondary" routerLink="/platform"><app-icon name="arrow-left" /> Clients</a>
+      <a appButton="secondary" routerLink="/superadmin"><app-icon name="arrow-left" /> Clients</a>
       @if (saved(); as current) {
         @if (current.status !== 'Cancelled') {
           <button type="button" appButton="secondary" (click)="openWorkspace()" [title]="isCurrentWorkspace() ? 'This workspace is already open' : 'Switch this app to the client’s workspace'"><app-icon name="log-in" /> Open workspace</button>
@@ -68,7 +68,7 @@
                 <input appControl id="client-code" required maxlength="16" class="upper" aria-describedby="client-code-hint" [ngModel]="client.code" (ngModelChange)="patch({ code: $event })">
                 <small class="ui-field-hint" id="client-code-hint">2–16 capital letters, digits or hyphens. Used on invoices.</small></div>
               <div class="ui-field"><label for="client-subdomain">Workspace address <span class="ui-required" aria-hidden="true">*</span></label>
-                <div class="suffix-field"><input appControl id="client-subdomain" required maxlength="30" aria-describedby="client-subdomain-hint" [ngModel]="client.subdomain" (ngModelChange)="patch({ subdomain: $event })"><span>.hrxpert.app</span></div>
+                <div class="suffix-field"><input appControl id="client-subdomain" required maxlength="30" aria-describedby="client-subdomain-hint" [ngModel]="client.subdomain" (ngModelChange)="patch({ subdomain: $event })"><span>.{{ brand.domain }}</span></div>
                 <small class="ui-field-hint" id="client-subdomain-hint">Users sign in at this address. Lowercase letters, digits and hyphens.</small></div>
               <div class="ui-field"><label for="client-industry">Industry</label>
                 <app-select-field><select appControl id="client-industry" [ngModel]="client.industry" (ngModelChange)="patch({ industry: $event })"><option value="">Select</option>@for (item of industries; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></div>
@@ -343,5 +343,5 @@
   </dialog>
 } @else {
   <header class="workspace-page-header page-heading"><div><h1>Client not found</h1><p>This client doesn’t exist or was removed.</p></div></header>
-  <a appButton="secondary" routerLink="/platform"><app-icon name="arrow-left" /> Back to clients</a>
+  <a appButton="secondary" routerLink="/superadmin"><app-icon name="arrow-left" /> Back to clients</a>
 }
