@@ -34,3 +34,9 @@ th.day.off { color: var(--muted); }
 .cell[data-mark=''] { background: transparent; border: 1px dashed var(--border); }
 .cell.corrected { text-decoration: underline; text-underline-offset: 2px; }
 .cell:not(:disabled):hover { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* One ruled strip instead of separate floating cards */
+.stat-row { gap: 0; border: 1px solid var(--panel-border); border-radius: var(--radius-panel); background: var(--surface); overflow: hidden; }
+.stat-row > .stat { border: 0; border-radius: 0; }
+.stat-row > .stat + .stat { border-inline-start: 1px solid var(--border); }
+.stat strong { font-weight: 600; }

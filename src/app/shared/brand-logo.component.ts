@@ -5,32 +5,25 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
  * and browserTheme() builds the favicon from the same shape.
  */
 export const BRAND_MARK_PATHS = {
-  spark: 'M22 9.5c1.2 7.1 5.4 11.3 12.5 12.5C27.4 23.2 23.2 27.4 22 34.5 20.8 27.4 16.6 23.2 9.5 22 16.6 20.8 20.8 16.6 22 9.5Z',
-  star: 'm29.5 8 .9 2.8 2.8.9-2.8.9-.9 2.8-.9-2.8-2.8-.9 2.8-.9Z',
+  /** A plain "W" monogram, drawn as a stroke. */
+  monogram: 'M10 12.5 15.5 30 22 17.5 28.5 30 34 12.5',
+  /** Short underline in the success accent. */
+  rule: 'M10 34.5h9v2.5h-9Z',
 } as const;
-
-let nextId = 0;
 
 @Component({
   selector: 'app-brand-logo',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <svg viewBox="0 0 44 44" [attr.width]="size()" [attr.height]="size()" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient [attr.id]="gradientId" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" style="stop-color: var(--brand-gradient-start)" />
-          <stop offset="1" style="stop-color: var(--brand-gradient-end)" />
-        </linearGradient>
-      </defs>
-      <rect width="44" height="44" [attr.fill]="'url(#' + gradientId + ')'" />
-      <path [attr.d]="paths.spark" style="fill: var(--on-accent)" />
-      <path [attr.d]="paths.star" style="fill: var(--brand-50)" />
+      <rect width="44" height="44" style="fill: var(--brand-700)" />
+      <path [attr.d]="paths.monogram" style="fill: none; stroke: var(--on-accent); stroke-width: 4; stroke-linejoin: miter; stroke-linecap: square" />
+      <path [attr.d]="paths.rule" style="fill: var(--highlight)" />
     </svg>
   `,
-  styles: `:host { display: inline-grid; flex: none; } svg { display: block; border-radius: var(--radius); }`,
+  styles: `:host { display: inline-grid; flex: none; } svg { display: block; border-radius: var(--radius-sm); }`,
 })
 export class BrandLogoComponent {
   readonly size = input(28);
   protected readonly paths = BRAND_MARK_PATHS;
-  protected readonly gradientId = `brand-gradient-${nextId++}`;
 }

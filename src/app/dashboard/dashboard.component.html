@@ -16,15 +16,6 @@
   }
 </header>
 
-<section appPanel class="checklist" aria-labelledby="checklist-title">
-  <span class="checklist-icon"><app-icon name="clipboard-check" /></span>
-  <div class="checklist-copy">
-    <h2 id="checklist-title">Month-end checklist</h2>
-    <p>Check employee records for December payroll.</p>
-  </div>
-  <a routerLink="/employees" appButton="secondary" class="checklist-link">View employee directory <app-icon name="arrow-right" /></a>
-</section>
-
 <section class="metric-grid" aria-label="Workforce summary">
   @for (metric of metrics(); track metric.label) {
     <a appPanel class="metric-card" [routerLink]="metric.route" [queryParams]="metric.query ?? null">
@@ -35,160 +26,123 @@
   }
 </section>
 
-<div class="operations-grid">
-  <section appPanel class="content-card attendance-card" aria-labelledby="attendance-title">
-    <div class="card-heading">
-      <div>
-        <h2 id="attendance-title">Attendance trend</h2>
-        <p>{{ hasAttendanceHistory() ? 'Sample attendance across scheduled workdays.' : 'Attendance across scheduled workdays.' }}</p>
+<div class="overview-layout">
+  <div class="main-col">
+    <section appPanel class="content-card" aria-labelledby="waiting-title">
+      <div class="card-heading">
+        <div><h2 id="waiting-title">Needs your decision</h2><p>{{ waiting().length ? 'Approve or decline here without opening each request.' : 'Nothing is waiting for you.' }}</p></div>
+        <a routerLink="/approvals" [queryParams]="{ status: 'Pending' }" class="heading-link">Approval inbox <app-icon name="arrow-right" /></a>
+      </div>
+      @if (queues().length) {
+        <ul class="queue-strip" aria-label="Open queues">
+          @for (queue of queues(); track queue.label) {
+            <li><a [routerLink]="queue.route" [queryParams]="queue.query" [attr.data-theme]="queue.theme"><strong>{{ queue.count }}</strong> {{ queue.label }}</a></li>
+          }
+        </ul>
+      }
+      @if (decisionNote()) { <p class="decision-note" role="status">{{ decisionNote() }}</p> }
+      @if (waiting().length) {
+        <ul class="people-list decision-list">
+          @for (item of waiting(); track item.id) {
+            <li>
+              <span class="activity-avatar" aria-hidden="true">{{ initials(item.name) }}</span>
+              <span class="person-copy"><strong>{{ item.name }}</strong><small>{{ item.fields['type'] }}@if (item.fields['days']) { · {{ item.fields['days'] }} }@if (item.fields['amount']) { · {{ item.fields['amount'] }} }</small></span>
+              <span class="row-buttons">
+                <button type="button" appButton="secondary" (click)="decide(item.id, item.name, 'Declined')" [attr.aria-label]="'Decline ' + item.name">Decline</button>
+                <button type="button" appButton="primary" (click)="decide(item.id, item.name, 'Approved')" [attr.aria-label]="'Approve ' + item.name">Approve</button>
+              </span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="dashboard-empty"><strong>All caught up</strong><p>New leave, attendance and expense requests will appear here.</p></div>
+      }
+    </section>
+
+    <section appPanel class="content-card attendance-card" aria-labelledby="attendance-title">
+      <div class="card-heading">
+        <div>
+          <h2 id="attendance-title">Attendance trend</h2>
+          <p>{{ hasAttendanceHistory() ? 'Sample attendance across scheduled workdays.' : 'Attendance across scheduled workdays.' }}</p>
+        </div>
+        @if (hasAttendanceHistory()) {
+          <app-select-field class="metric-select">
+            <select appControl aria-label="Attendance metric" [value]="attendanceMetric()" (change)="changeAttendanceMetric($event)">
+              <option value="Present">Present</option>
+              <option value="On leave">On leave</option>
+            </select>
+          </app-select-field>
+        }
       </div>
       @if (hasAttendanceHistory()) {
-        <app-select-field class="metric-select">
-          <select appControl aria-label="Attendance metric" [value]="attendanceMetric()" (change)="changeAttendanceMetric($event)">
-            <option value="Present">Present</option>
-            <option value="On leave">On leave</option>
-          </select>
-        </app-select-field>
+        <div class="chart-scroll" tabindex="0" role="region" aria-label="Attendance chart">
+          <svg class="chart" viewBox="0 0 638 166" preserveAspectRatio="none" role="img" [attr.aria-label]="chart().label" (pointerleave)="highlightedDay.set(null)">
+            @for (tick of chart().grid; track tick.value) {
+              <line class="chart-gridline" x1="46" [attr.y1]="tick.y" x2="618" [attr.y2]="tick.y" />
+              <text class="chart-axis-label" x="30" [attr.y]="tick.y + 4" text-anchor="end">{{ tick.value }}</text>
+            }
+            <path class="chart-area" [attr.d]="chart().fill" />
+            <path class="chart-line" [attr.d]="chart().line" />
+            <line class="chart-marker-line" [attr.x1]="callout().x" [attr.y1]="callout().y" [attr.x2]="callout().x" [attr.y2]="plot.bottom" />
+            @for (point of chart().points; track point.date; let index = $index) {
+              <text class="chart-axis-label" [attr.x]="point.x" y="158" text-anchor="middle">{{ point.date }}</text>
+              <rect class="chart-hit-zone" [attr.x]="point.x - 25" y="0" width="50" height="146" (pointerenter)="highlightedDay.set(index)" />
+            }
+            <g class="chart-indicator" aria-hidden="true">
+              <circle class="chart-point" [attr.cx]="callout().x" [attr.cy]="callout().y" r="4.3" />
+              <rect class="chart-tooltip-background" [attr.x]="callout().left" [attr.y]="callout().top" width="62" height="22" />
+              <text class="chart-tooltip-text" [attr.x]="callout().left + 31" [attr.y]="callout().top + 16" text-anchor="middle">{{ callout().value }} people</text>
+            </g>
+          </svg>
+        </div>
+        <div class="chart-key"><span></span>{{ chart().legend }}</div>
+      } @else {
+        <div class="dashboard-empty">
+                  <strong>No attendance history</strong>
+          <p>Daily records will appear here as attendance is recorded.</p>
+        </div>
       }
-    </div>
-    @if (hasAttendanceHistory()) {
-      <div class="chart-scroll" tabindex="0" role="region" aria-label="Attendance chart">
-        <svg class="chart" viewBox="0 0 638 166" preserveAspectRatio="none" role="img" [attr.aria-label]="chart().label" (pointerleave)="highlightedDay.set(null)">
-          <defs>
-            <linearGradient id="attendance-fill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
-              <stop offset="0%" style="stop-color: var(--chart-fill)" stop-opacity=".20" />
-              <stop offset="100%" style="stop-color: var(--chart-fill)" stop-opacity=".025" />
-            </linearGradient>
-          </defs>
-          @for (tick of chart().grid; track tick.value) {
-            <line class="chart-gridline" x1="46" [attr.y1]="tick.y" x2="618" [attr.y2]="tick.y" />
-            <text class="chart-axis-label" x="30" [attr.y]="tick.y + 4" text-anchor="end">{{ tick.value }}</text>
-          }
-          <path [attr.d]="chart().fill" fill="url(#attendance-fill)" />
-          <path class="chart-line" [attr.d]="chart().line" />
-          <line class="chart-marker-line" [attr.x1]="callout().x" [attr.y1]="callout().y" [attr.x2]="callout().x" [attr.y2]="plot.bottom" />
-          @for (point of chart().points; track point.date; let index = $index) {
-            <text class="chart-axis-label" [attr.x]="point.x" y="158" text-anchor="middle">{{ point.date }}</text>
-            <rect class="chart-hit-zone" [attr.x]="point.x - 25" y="0" width="50" height="146" (pointerenter)="highlightedDay.set(index)" />
-          }
-          <g class="chart-indicator" aria-hidden="true">
-            <circle class="chart-halo" [attr.cx]="callout().x" [attr.cy]="callout().y" r="8" />
-            <circle class="chart-point" [attr.cx]="callout().x" [attr.cy]="callout().y" r="4.3" />
-            <rect class="chart-tooltip-background" [attr.x]="callout().left" [attr.y]="callout().top" width="62" height="22" />
-            <text class="chart-tooltip-text" [attr.x]="callout().left + 31" [attr.y]="callout().top + 16" text-anchor="middle">{{ callout().value }} people</text>
-          </g>
-        </svg>
-      </div>
-      <div class="chart-key"><span></span>{{ chart().legend }}</div>
-    } @else {
-      <div class="dashboard-empty">
-        <span class="feature-icon" data-theme="brand"><app-icon name="clock" /></span>
-        <strong>No attendance history</strong>
-        <p>Daily records will appear here as attendance is recorded.</p>
-      </div>
-    }
-  </section>
-
-  <section appPanel class="content-card action-card" aria-labelledby="queues-title">
-    <div class="card-heading">
-      <div>
-        <h2 id="queues-title">Action required</h2>
-        <p>Items awaiting your review.</p>
-      </div>
-    </div>
-    @if (queues().length) {
-      <ul class="queue-list">
-        @for (queue of queues(); track queue.label) {
-          <li>
-            <a [routerLink]="queue.route" [queryParams]="queue.query" class="queue-row">
-              <span class="feature-icon" [attr.data-theme]="queue.theme"><app-icon [name]="queue.icon" /></span>
-              <span class="queue-description"><strong>{{ queue.label }}</strong><small>{{ queue.detail }}</small></span>
-              <span class="queue-count" [attr.data-theme]="queue.theme">{{ queue.count }}</span>
-              <app-icon class="queue-arrow" name="arrow-right" />
-            </a>
-          </li>
-        }
-      </ul>
-      <a routerLink="/approvals" [queryParams]="{ status: 'Pending' }" class="card-footer-link">View approval inbox <app-icon name="arrow-right" /></a>
-    } @else {
-      <div class="dashboard-empty">
-        <span class="feature-icon" data-theme="success"><app-icon name="check" /></span>
-        <strong>No items to review</strong>
-        <p>This workspace has no open items in these queues.</p>
-      </div>
-    }
-  </section>
-</div>
-
-<div class="people-grid">
-  <section appPanel class="content-card" aria-labelledby="waiting-title">
-    <div class="card-heading"><div><h2 id="waiting-title">Waiting for your approval</h2><p>Decide here without opening each request.</p></div>
-      <a routerLink="/approvals" [queryParams]="{ status: 'Pending' }" class="card-footer-link">All <app-icon name="arrow-right" /></a></div>
-    @if (decisionNote()) { <p class="decision-note" role="status">{{ decisionNote() }}</p> }
-    @if (waiting().length) {
-      <ul class="people-list">
-        @for (item of waiting(); track item.id) {
-          <li>
-            <span class="activity-avatar" aria-hidden="true">{{ initials(item.name) }}</span>
-            <span class="person-copy"><strong>{{ item.name }}</strong><small>{{ item.fields['type'] }}@if (item.fields['days']) { · {{ item.fields['days'] }} }@if (item.fields['amount']) { · {{ item.fields['amount'] }} }</small></span>
-            <span class="row-buttons">
-              <button type="button" appButton="secondary" (click)="decide(item.id, item.name, 'Declined')">Decline</button>
-              <button type="button" appButton="primary" (click)="decide(item.id, item.name, 'Approved')">Approve</button>
-            </span>
-          </li>
-        }
-      </ul>
-    } @else {
-      <div class="dashboard-empty"><span class="feature-icon" data-theme="success"><app-icon name="check" /></span><strong>All caught up</strong><p>No requests are waiting for you.</p></div>
-    }
-  </section>
-
-  <section appPanel class="content-card" aria-labelledby="out-title">
-    <div class="card-heading"><div><h2 id="out-title">Out today</h2></div><a routerLink="/leave" class="card-footer-link">View all <app-icon name="arrow-right" /></a></div>
-    @if (outToday().length) {
-      <ul class="people-list">
-        @for (item of outToday(); track item.name) {
-          <li><span class="activity-avatar" aria-hidden="true">{{ initials(item.name) }}</span><span class="person-copy"><strong>{{ item.name }}</strong><small>{{ item.team }}</small></span><span class="leave-chip" [attr.data-type]="item.type">{{ item.type }}</span></li>
-        }
-      </ul>
-    } @else { <div class="dashboard-empty"><strong>Everyone is in</strong><p>No approved leave today.</p></div> }
-  </section>
-
-  <section appPanel class="content-card" aria-labelledby="coming-title">
-    <div class="card-heading"><div><h2 id="coming-title">Coming up</h2></div></div>
-    <ul class="people-list">
-      @for (item of comingUp(); track item.title) {
-        <li><span class="feature-icon" [attr.data-theme]="item.theme"><app-icon [name]="item.icon" /></span><span class="person-copy"><strong>{{ item.title }}</strong><small>{{ item.detail }}</small></span></li>
-      }
-    </ul>
-  </section>
-</div>
-
-<section appPanel class="content-card activity-card" aria-labelledby="activity-title">
-  <div class="card-heading">
-    <div>
-      <h2 id="activity-title">Recent activity</h2>
-    </div>
+    </section>
   </div>
-  <app-table-region label="Recent activity records" minWidth="480px">
-    <table>
-      <thead><tr><th scope="col">Activity</th><th scope="col">Module</th><th scope="col">When</th></tr></thead>
-      <tbody>
-        @for (item of activity(); track item.person) {
-          <tr>
-            <td>
-              <a [routerLink]="item.route" [queryParams]="item.record ? { record: item.record } : null" class="activity-record">
-                <span class="activity-avatar" aria-hidden="true">{{ item.initials }}</span>
-                <span><strong>{{ item.person }}</strong> {{ item.detail }}</span>
-              </a>
-            </td>
-            <td>{{ item.module }}</td>
-            <td>{{ item.time }}</td>
-          </tr>
-        } @empty {
-          <tr><td colspan="3" class="empty-activity">No activity in {{ companyName() }} yet.</td></tr>
+
+  <aside class="side-col" aria-label="Today">
+    <section appPanel class="content-card checklist" aria-labelledby="checklist-title">
+      <div class="card-heading"><div><h2 id="checklist-title">Month-end checklist</h2><p>Check employee records for December payroll.</p></div></div>
+      <a routerLink="/employees" class="heading-link side-link">Open employee directory <app-icon name="arrow-right" /></a>
+    </section>
+
+    <section appPanel class="content-card" aria-labelledby="out-title">
+      <div class="card-heading"><div><h2 id="out-title">Out today <span class="count">{{ outToday().length }}</span></h2></div><a routerLink="/leave" class="heading-link">Leave <app-icon name="arrow-right" /></a></div>
+      @if (outToday().length) {
+        <ul class="people-list">
+          @for (item of outToday(); track item.name) {
+            <li><span class="activity-avatar" aria-hidden="true">{{ initials(item.name) }}</span><span class="person-copy"><strong>{{ item.name }}</strong><small>{{ item.team }}</small></span><span class="leave-chip" [attr.data-type]="item.type">{{ item.type }}</span></li>
+          }
+        </ul>
+      } @else { <div class="dashboard-empty"><strong>Everyone is in</strong><p>No approved leave today.</p></div> }
+    </section>
+
+    <section appPanel class="content-card" aria-labelledby="coming-title">
+      <div class="card-heading"><div><h2 id="coming-title">Coming up</h2></div></div>
+      <ul class="people-list plain">
+        @for (item of comingUp(); track item.title) {
+          <li><span class="person-copy"><strong>{{ item.title }}</strong><small>{{ item.detail }}</small></span></li>
         }
-      </tbody>
-    </table>
-  </app-table-region>
-</section>
+      </ul>
+    </section>
+
+    <section appPanel class="content-card" aria-labelledby="activity-title">
+      <div class="card-heading"><div><h2 id="activity-title">Recent activity</h2></div></div>
+      <ul class="activity-list">
+        @for (item of activity(); track item.person) {
+          <li>
+            <a [routerLink]="item.route" [queryParams]="item.record ? { record: item.record } : null"><strong>{{ item.person }}</strong> {{ item.detail }}</a>
+            <small>{{ item.module }} · {{ item.time }}</small>
+          </li>
+        } @empty {
+          <li class="empty-activity">No activity in {{ companyName() }} yet.</li>
+        }
+      </ul>
+    </section>
+  </aside>
+</div>

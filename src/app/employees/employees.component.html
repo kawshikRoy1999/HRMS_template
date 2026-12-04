@@ -243,7 +243,6 @@
       </div>
     } @else {
       <section appPanel class="empty-state">
-        <span class="section-icon brand"><app-icon name="users" /></span>
         <h1>Employee not found</h1>
         <p>This employee code is unavailable in {{ company().name }}.</p>
         <a appButton="primary" routerLink="/employees">View employee directory</a>
@@ -267,15 +266,12 @@
 
     <div appPanel class="summary-grid" role="group" aria-label="Employee totals">
       <div class="summary-card">
-        <span class="section-icon brand"><app-icon name="users" /></span>
         <div><p>Total employees</p><strong>{{ employees().length }}</strong></div>
       </div>
       <div class="summary-card">
-        <span class="section-icon success"><app-icon name="circle-check" /></span>
         <div><p>Active employees</p><strong>{{ activeCount() }}</strong></div>
       </div>
       <div class="summary-card">
-        <span class="section-icon warning"><app-icon name="clock" /></span>
         <div><p>Onboarding</p><strong>{{ onboardingCount() }}</strong></div>
       </div>
     </div>
@@ -363,7 +359,6 @@
         </div>
       } @else {
         <div class="empty-state">
-          <span class="section-icon brand"><app-icon name="users" /></span>
           <h3>No employees yet</h3>
           <p>Add the first employee for {{ company().name }}.</p>
           <a appButton="primary" routerLink="/employees/new"><app-icon name="plus" /> Add employee</a>

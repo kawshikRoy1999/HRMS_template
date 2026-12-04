@@ -5,10 +5,10 @@
 
 @let m = metrics();
 <div class="kpis">
-  <article appPanel class="kpi"><span class="ui-tone kpi-icon" data-tone="brand"><app-icon name="wallet" /></span><div><h2>Monthly recurring revenue</h2><strong>{{ rupees.format(m.mrr) }}</strong><p>Active subscriptions, excl. GST</p></div></article>
-  <article appPanel class="kpi"><span class="ui-tone kpi-icon" data-tone="success"><app-icon name="building" /></span><div><h2>Paying clients</h2><strong>{{ m.paying }}</strong><p>+ {{ m.trials }} on free trial · {{ m.companies }} companies</p></div></article>
-  <article appPanel class="kpi"><span class="ui-tone kpi-icon" data-tone="info"><app-icon name="users" /></span><div><h2>Employees on platform</h2><strong>{{ m.employees }}</strong><p>Across all companies</p></div></article>
-  <article appPanel class="kpi"><span class="ui-tone kpi-icon" data-tone="warning"><app-icon name="calendar" /></span><div><h2>Renewals in 30 days</h2><strong>{{ m.renewals }}</strong><p>{{ rupees.format(m.renewalValue) }} up for renewal</p></div></article>
+  <article appPanel class="kpi"><div><h2>Monthly recurring revenue</h2><strong>{{ rupees.format(m.mrr) }}</strong><p>Active subscriptions, excl. GST</p></div></article>
+  <article appPanel class="kpi"><div><h2>Paying clients</h2><strong>{{ m.paying }}</strong><p>+ {{ m.trials }} on free trial · {{ m.companies }} companies</p></div></article>
+  <article appPanel class="kpi"><div><h2>Employees on platform</h2><strong>{{ m.employees }}</strong><p>Across all companies</p></div></article>
+  <article appPanel class="kpi"><div><h2>Renewals in 30 days</h2><strong>{{ m.renewals }}</strong><p>{{ rupees.format(m.renewalValue) }} up for renewal</p></div></article>
 </div>
 
 <div class="overview-grid">

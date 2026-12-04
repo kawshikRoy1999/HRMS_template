@@ -13,13 +13,9 @@ export function applyBrowserTheme(doc: Document = document): void {
   themeColor.content = token('--canvas');
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">`
-    + `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">`
-    + `<stop offset="0" stop-color="${token('--brand-gradient-start')}"/>`
-    + `<stop offset="1" stop-color="${token('--brand-gradient-end')}"/>`
-    + `</linearGradient></defs>`
-    + `<rect width="44" height="44" fill="url(#g)"/>`
-    + `<path d="${BRAND_MARK_PATHS.spark}" fill="${token('--on-accent')}"/>`
-    + `<path d="${BRAND_MARK_PATHS.star}" fill="${token('--brand-50')}"/>`
+    + `<rect width="44" height="44" rx="4" fill="${token('--brand-700')}"/>`
+    + `<path d="${BRAND_MARK_PATHS.monogram}" fill="none" stroke="${token('--on-accent')}" stroke-width="4" stroke-linecap="square"/>`
+    + `<path d="${BRAND_MARK_PATHS.rule}" fill="${token('--highlight')}"/>`
     + `</svg>`;
   const icon = doc.querySelector<HTMLLinkElement>('link[rel="icon"]') ?? doc.head.appendChild(Object.assign(doc.createElement('link'), { rel: 'icon' }));
   icon.type = 'image/svg+xml';
