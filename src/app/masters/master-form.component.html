@@ -1,6 +1,6 @@
 @for (section of sections(); track section.name) {
   <fieldset class="form-section">
-    <legend>{{ section.name }}</legend>
+    <legend [class.hidden-legend]="!showLegend()">{{ section.name }}</legend>
     <div class="fields">
       @for (field of section.fields; track field.key) {
         @if (field.type === 'boolean') {

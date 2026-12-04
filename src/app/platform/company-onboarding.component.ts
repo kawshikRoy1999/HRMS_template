@@ -15,6 +15,23 @@ import { ClientCompany, TenantStore, initialsOf, today } from './tenant.store';
 
 const CODE = /^[A-Z0-9][A-Z0-9-]{1,15}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export interface OnboardingStep { id: string; title: string; detail: string; icon: string; keys: string[] }
+
+const identityKeys = ['CompanyCode', 'LegalName', 'TradeName', 'Constitution', 'IncorporationDate', 'FinancialYearFrom', 'FinancialYearTo', 'CurrencyId', 'TimeZoneId'];
+const contactKeys = ['BranchCode', 'RegisteredAddress', 'CountryCode', 'StateProvinceId', 'City', 'PostalCode', 'Phone', 'Fax', 'PayrollEmail', 'Website', 'ContactPerson', 'ContactNo'];
+const sectionKeys = (...sections: string[]) => companyCatalog.fields.filter(field => sections.includes(field.section ?? '')).map(field => field.key);
+
+/** The Company Information screen split into short steps; the last two invite the administrator and review. */
+export const onboardingSteps: readonly OnboardingStep[] = [
+  { id: 'company', title: 'Company', detail: 'Name, code and financial year', icon: 'building', keys: identityKeys },
+  { id: 'contact', title: 'Address & contact', detail: 'Registered office and contacts', icon: 'map-pin', keys: contactKeys },
+  { id: 'statutory', title: 'Statutory', detail: 'PAN, TAN, PF, ESI and more', icon: 'file-text', keys: sectionKeys('Statutory registrations') },
+  { id: 'settings', title: 'Settings', detail: 'Payroll options and backups', icon: 'settings', keys: sectionKeys('Misc. details / settings', 'Backup reminder setting') },
+  { id: 'officer', title: 'Principal officer', detail: 'Signatory for returns', icon: 'user', keys: sectionKeys('Principal officer') },
+  { id: 'admin', title: 'Administrator', detail: 'Who manages this company', icon: 'users', keys: [] },
+  { id: 'review', title: 'Review', detail: 'Check and finish', icon: 'check-circle', keys: [] },
+];
+
 const accents: readonly ClientCompany['accent'][] = ['brand', 'info', 'warm'];
 
 /**
@@ -65,6 +82,29 @@ export class CompanyOnboardingComponent {
   });
   protected readonly invite = signal<{ name: string; email: string; role: AdminRole }>({ name: '', email: '', role: 'HR administrator' });
   protected readonly error = signal('');
+  protected readonly steps = onboardingSteps;
+  protected readonly stepIndex = linkedSignal<unknown, number>({ source: () => this.params().get('companyId'), computation: () => 0 });
+  /** Furthest step reached; a new company can only jump back to steps already seen. Existing companies are open. */
+  protected readonly reached = linkedSignal<unknown, number>({ source: () => this.params().get('companyId'), computation: () => this.isNew() ? 0 : onboardingSteps.length - 1 });
+  protected readonly step = computed(() => this.steps[this.stepIndex()]);
+  protected readonly stepState = computed(() => this.steps.map(step => {
+    const values = this.values();
+    const fields = this.catalog.fields.filter(field => step.keys.includes(field.key));
+    const required = fields.filter(field => field.required);
+    return {
+      missing: required.filter(field => !values[field.key]).length,
+      filled: fields.filter(field => values[field.key] !== '' && values[field.key] !== undefined && values[field.key] !== false).length,
+      total: fields.length,
+    };
+  }));
+  protected readonly summary = computed(() => {
+    const values = this.values();
+    return this.steps.filter(step => step.keys.length).map(step => ({
+      step,
+      rows: this.catalog.fields.filter(field => step.keys.includes(field.key) && values[field.key] !== '' && values[field.key] !== undefined && field.type !== 'image' && field.type !== 'password')
+        .map(field => [field.label, this.display(field, values[field.key])]),
+    }));
+  });
   protected readonly feedback = signal<string>(this.router.currentNavigation()?.extras.state?.['companyFeedback'] ?? '');
 
   /** State and currency come from the platform catalogs shared by every client. */
@@ -75,6 +115,55 @@ export class CompanyOnboardingComponent {
     const primary = catalog.fields.find(item => item.key === catalog.primary)!;
     return this.masters.records(anchor, catalog).map(record => ({ id: record.id, label: String(record.values[primary.key] ?? record.id) }));
   };
+
+  protected display(field: MasterField, value: string | boolean | undefined): string {
+    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    if (field.reference) return this.optionsFor(field).find(option => option.id === value)?.label ?? String(value);
+    if (field.type === 'date' && value) return formatDate(value);
+    return String(value ?? '');
+  }
+
+  protected goTo(index: number): void {
+    if (index < 0 || index >= this.steps.length || index > this.reached()) return;
+    this.stepIndex.set(index);
+    this.error.set('');
+    this.focusStep();
+  }
+
+  /** Checks the current step's fields (required and format) before moving on. */
+  protected next(): void {
+    const panel = this.host.nativeElement.querySelector<HTMLElement>('.step-body');
+    const invalid = panel ? Array.from(panel.querySelectorAll<HTMLInputElement>('input, select, textarea')).find(control => !control.checkValidity()) : undefined;
+    const missing = this.catalog.fields.find(field => this.step().keys.includes(field.key) && field.required && !String(this.values()[field.key] ?? '').trim());
+    if (missing) return this.fail(`Enter ${missing.label.toLowerCase()} to continue.`, `#field-${missing.key}`);
+    if (invalid) {
+      invalid.reportValidity();
+      return this.fail('Check the highlighted field to continue.', `#${invalid.id}`);
+    }
+    if (this.step().id === 'company') {
+      const code = String(this.values()['CompanyCode'] ?? '').trim().toUpperCase();
+      const others = this.client()?.companies.filter(item => item.id !== this.company()?.id) ?? [];
+      if (!CODE.test(code)) return this.fail('Enter a company short code of 2–16 capital letters, digits or hyphens.', '#field-CompanyCode');
+      if (others.some(item => item.code === code)) return this.fail('This client already uses that company code.', '#field-CompanyCode');
+      if (String(this.values()['FinancialYearFrom']) > String(this.values()['FinancialYearTo'])) return this.fail('Financial year to must be after financial year from.', '#field-FinancialYearTo');
+    }
+    const index = this.stepIndex() + 1;
+    this.reached.update(current => Math.max(current, index));
+    this.goTo(index);
+  }
+
+  private fail(message: string, selector: string): void {
+    this.error.set(message);
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus(), { injector: this.injector });
+  }
+
+  private focusStep(): void {
+    afterNextRender(() => {
+      const heading = this.host.nativeElement.querySelector<HTMLElement>('#step-title');
+      heading?.focus();
+      heading?.scrollIntoView({ block: 'nearest' });
+    }, { injector: this.injector });
+  }
 
   protected patchInvite(changes: Partial<{ name: string; email: string; role: AdminRole }>): void {
     this.invite.update(current => ({ ...current, ...changes }));
@@ -110,6 +199,9 @@ export class CompanyOnboardingComponent {
       : null;
     if (problem) {
       this.error.set(problem[0]);
+      const key = problem[1].replace('#field-', '');
+      const owner = problem[1].startsWith('#invite') ? this.steps.findIndex(step => step.id === 'admin') : this.steps.findIndex(step => step.keys.includes(key));
+      if (owner >= 0) this.stepIndex.set(owner);
       if (problem[1]) afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(problem[1])?.focus(), { injector: this.injector });
       return;
     }

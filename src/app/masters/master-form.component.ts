@@ -27,15 +27,21 @@ export class MasterFormComponent {
   readonly options = input<(field: MasterField) => MasterOption[]>(() => []);
   /** Only these sections are shown (all when empty). */
   readonly only = input<string[]>([]);
+  /** Only these fields are shown (all when empty), for forms split into steps. */
+  readonly keys = input<string[]>([]);
+  /** Hide the section heading when only one section is shown (the step already names it). */
+  readonly compact = input(false);
   readonly problem = output<string>();
   protected readonly sectionExtra = contentChild<TemplateRef<unknown>>('sectionExtra');
   protected readonly revealed = signal<Record<string, boolean>>({});
 
   protected readonly sections = computed(() => {
-    const fields = this.catalog().fields;
+    const keys = this.keys();
+    const fields = this.catalog().fields.filter(field => !keys.length || keys.includes(field.key));
     const names = Array.from(new Set(fields.map(field => field.section ?? 'Record details'))).filter(name => !this.only().length || this.only().includes(name));
     return names.map(name => ({ name, fields: fields.filter(field => (field.section ?? 'Record details') === name) }));
   });
+  protected readonly showLegend = computed(() => !this.compact() || this.sections().length > 1);
 
   protected change(field: MasterField, value: string | boolean | number | null): void {
     this.values.update(values => ({ ...values, [field.key]: typeof value === 'boolean' ? value : String(value ?? '') }));
