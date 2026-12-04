@@ -1,0 +1,80 @@
+@if (catalog(); as selected) {
+  @if (recordId() && (recordId() === 'new' || record())) {
+    <header class="workspace-page-header page-heading">
+      <div><h1>{{ record() ? 'Edit record' : 'New record' }}</h1><p>{{ selected.title }} · {{ selected.shared ? 'Shared catalog' : company().name }}</p></div>
+      <a appButton="secondary" [routerLink]="['/masters', selected.slug]"><app-icon name="arrow-left" /> {{ selected.title }}</a>
+    </header>
+    <form appPanel class="editor" #editForm ngNoForm (submit)="save($event, editForm, selected)">
+      <div class="section-heading"><h2>Record details</h2><p>Fields marked with an asterisk are required.</p></div>
+      <div class="fields">
+        @for (field of selected.fields; track field.key) {
+          @if (field.type === 'boolean') {
+            <label class="checkbox"><input appControl type="checkbox" [id]="'field-' + field.key" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)"> {{ field.label }}</label>
+          } @else {
+            <div class="field" [class.wide]="field.type === 'textarea'">
+              <label [for]="'field-' + field.key">{{ field.label }} @if (field.required) { <span aria-hidden="true">*</span> }</label>
+              @if (field.reference) {
+                <app-select-field>
+                  <select appControl [id]="'field-' + field.key" [required]="field.required" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)">
+                    <option value="">{{ field.required ? 'Select a record' : 'None' }}</option>
+                    @for (option of options(field); track option.id) { <option [value]="option.id">{{ option.label }}</option> }
+                  </select>
+                </app-select-field>
+                @if (field.required && !options(field).length) { <small>Add the related {{ field.label.toLowerCase() }} record before saving.</small> }
+              } @else if (field.type === 'textarea') {
+                <textarea appControl [id]="'field-' + field.key" rows="3" [required]="field.required" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)"></textarea>
+              } @else {
+                <input appControl [id]="'field-' + field.key" [type]="field.type" [required]="field.required" [attr.maxlength]="field.maxLength ?? null" [attr.step]="step(field)" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)">
+              }
+            </div>
+          }
+        }
+      </div>
+      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      <div class="form-actions"><a appButton="secondary" [routerLink]="['/masters', selected.slug]">Cancel</a><button type="submit" appButton="primary">{{ record() ? 'Save changes' : 'Create record' }}</button></div>
+    </form>
+  } @else {
+    <header class="workspace-page-header page-heading">
+      <div><h1>{{ selected.title }}</h1><p>{{ selected.shared ? 'Shared catalog across demo companies' : company().name }}</p></div>
+      <div class="page-actions">
+        <a appButton="secondary" routerLink="/masters"><app-icon name="arrow-left" /> Master data</a>
+        <a appButton="primary" [routerLink]="['/masters', selected.slug, 'new']"><app-icon name="plus" /> Add record</a>
+      </div>
+    </header>
+    @if (recordId()) { <p class="error" role="alert">This record is unavailable in the current workspace.</p> }
+    @if (feedback) { <p class="feedback" role="status">{{ feedback }}</p> }
+    <section appPanel aria-labelledby="collection-title">
+      <div class="section-heading collection-toolbar"><h2 id="collection-title">Records <span class="count">{{ matchingRecords().length }}</span></h2>
+        <app-search-field class="catalog-search"><input appControl type="search" aria-label="Search master records" placeholder="Search records" [ngModel]="search()" (ngModelChange)="search.set($event)"></app-search-field>
+      </div>
+      @if (matchingRecords().length) {
+        <app-table-region [label]="selected.title + ' records'" minWidth="530px">
+          <table><thead><tr><th scope="col">Record</th>@for (field of columns(); track field.key) { <th scope="col" [class.numeric]="field.type === 'number'">{{ field.label }}</th> }</tr></thead>
+          <tbody>@for (item of matchingRecords(); track item.id) {
+            <tr><td><a [routerLink]="['/masters', selected.slug, item.id]">{{ recordLabel(selected, item) }}</a></td>@for (field of columns(); track field.key) { <td [class.numeric]="field.type === 'number'">{{ display(field, item.values[field.key]) }}</td> }</tr>
+          }</tbody></table>
+        </app-table-region>
+      } @else {
+        <div class="empty"><strong>{{ search() ? 'No matching records' : 'No records yet' }}</strong>
+          @if (search()) { <button appButton="secondary" type="button" (click)="search.set('')">Clear search</button> }
+          @else { <p>Use Add record to create the first entry in this catalog.</p> }
+        </div>
+      }
+    </section>
+  }
+} @else {
+  <header class="workspace-page-header page-heading">
+    <div><h1>Master data</h1><p>Manage company settings and shared catalogs.</p></div>
+    <app-search-field class="catalog-search"><input appControl type="search" aria-label="Find a catalog" placeholder="Find a catalog" [ngModel]="search()" (ngModelChange)="search.set($event)"></app-search-field>
+  </header>
+  @if (catalogSlug()) { <p class="error" role="alert">That catalog is unavailable. Choose a catalog below.</p> }
+  <div class="groups">
+    @for (group of catalogGroups(); track group.name) {
+      <section appPanel class="group" [attr.aria-label]="group.name"><h2>{{ group.name }}</h2>
+        @for (item of group.catalogs; track item.slug) {
+          <a [routerLink]="['/masters', item.slug]"><span>{{ item.title }}</span><app-icon name="chevron-right" /></a>
+        }
+      </section>
+    } @empty { <div appPanel class="empty catalog-empty"><strong>No matching catalogs</strong><button type="button" appButton="secondary" (click)="search.set('')">Clear search</button></div> }
+  </div>
+}

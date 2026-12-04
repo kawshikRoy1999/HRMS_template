@@ -1,0 +1,43 @@
+export interface Destination {
+  readonly label: string;
+  readonly path: string;
+  readonly icon: string;
+  readonly keywords?: string;
+}
+
+export const navigation: ReadonlyArray<{ label: string; items: readonly Destination[] }> = [
+  {
+    label: 'Workspace',
+    items: [
+      { label: 'Overview', path: '/overview', icon: 'grid', keywords: 'home dashboard metrics' },
+      { label: 'Employees', path: '/employees', icon: 'users', keywords: 'employee directory onboarding organization' },
+      { label: 'Attendance', path: '/attendance', icon: 'clock', keywords: 'time shifts exception punch roster' },
+      { label: 'Leave', path: '/leave', icon: 'calendar', keywords: 'absence vacation balance' },
+      { label: 'Payroll', path: '/payroll', icon: 'wallet', keywords: 'salary payouts pay run settlement payslips' },
+      { label: 'Approvals', path: '/approvals', icon: 'clipboard-check', keywords: 'reviews requests pending workflow' },
+    ],
+  },
+  {
+    label: 'Manage',
+    items: [
+      { label: 'Compliance', path: '/compliance', icon: 'shield', keywords: 'PF ESI TDS tax statutory filing' },
+      { label: 'Loans & expenses', path: '/finance', icon: 'briefcase', keywords: 'finance reimbursements advances claims' },
+      { label: 'Assets', path: '/assets', icon: 'box', keywords: 'inventory issue return scrap' },
+      { label: 'HR development', path: '/people', icon: 'activity', keywords: 'performance reviews letters HRD' },
+      { label: 'Self-service', path: '/self-service', icon: 'user', keywords: 'ESS employee portal manager' },
+      { label: 'Reports', path: '/reports', icon: 'chart', keywords: 'salary register analytics downloads' },
+    ],
+  },
+];
+
+export const settingsDestination: Destination = { label: 'Settings', path: '/settings', icon: 'settings', keywords: 'master data company roles access security administration' };
+export const mastersDestination: Destination = { label: 'Master data', path: '/masters', icon: 'building', keywords: 'catalog setup company branch division department designation grade category bank currency leave shift salary statutory' };
+
+export const searchDestinations: readonly Destination[] = [
+  ...navigation.flatMap((group) => group.items),
+  { label: 'Add employee', path: '/employees/new', icon: 'user-plus', keywords: 'create hire onboarding' },
+  mastersDestination,
+  settingsDestination,
+  { label: 'Integrations', path: '/integrations', icon: 'building', keywords: 'import biometric sync endpoint' },
+  { label: 'Audit log', path: '/audit', icon: 'file-text', keywords: 'audit security activity events' },
+];

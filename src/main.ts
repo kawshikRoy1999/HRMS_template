@@ -1,0 +1,22 @@
+import { Injectable, inject } from '@angular/core';
+import { Title, bootstrapApplication } from '@angular/platform-browser';
+import { RouterStateSnapshot, TitleStrategy, provideRouter, withInMemoryScrolling } from '@angular/router';
+import { AppComponent } from './app/app.component';
+import { routes } from './app/app.routes';
+
+@Injectable()
+class WorkspaceTitleStrategy extends TitleStrategy {
+  private readonly browserTitle = inject(Title);
+
+  override updateTitle(snapshot: RouterStateSnapshot): void {
+    const title = this.buildTitle(snapshot);
+    this.browserTitle.setTitle(title ? `${title} | HR Xpert` : 'HR Xpert');
+  }
+}
+
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' })),
+    { provide: TitleStrategy, useClass: WorkspaceTitleStrategy },
+  ],
+}).catch((error: unknown) => console.error(error));

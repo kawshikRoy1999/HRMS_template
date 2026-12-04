@@ -1,0 +1,183 @@
+<section class="operation-page" aria-labelledby="operation-title">
+  <header class="workspace-page-header operation-header">
+    <div>
+      <h1 id="operation-title">{{ module.title }}</h1>
+      <p>{{ module.description }}</p>
+    </div>
+    <div class="header-actions">
+      @for (link of module.related; track link.route) {
+        <a appButton="secondary" [routerLink]="link.route"><app-icon [name]="link.icon" /> {{ link.label }}</a>
+      }
+      <button type="button" appButton="secondary" (click)="exportRecords()" [disabled]="!filteredRecords().length">
+        <app-icon name="download" /> Export CSV
+      </button>
+    </div>
+  </header>
+
+  <div appPanel class="operation-metrics" aria-label="Summary">
+    @for (metric of module.metrics; track metric.label) {
+      <article class="operation-metric">
+        <span class="metric-icon" [attr.data-tone]="metric.tone"><app-icon [name]="metric.icon" /></span>
+        <div>
+          <h2>{{ metric.label }}</h2>
+          <strong>{{ metricValue(metric.statuses) }}</strong>
+          <p>{{ metric.hint }}</p>
+        </div>
+      </article>
+    }
+  </div>
+
+  @if (feedback() && !selected()) {
+    <div class="operation-feedback" role="status"><app-icon name="check-circle" /> {{ feedback() }}</div>
+  }
+
+  <section appPanel class="collection" aria-labelledby="collection-title">
+    <header class="collection-header">
+      <div class="collection-title">
+        <h2 id="collection-title" #collectionTitle tabindex="-1">{{ module.collection }}</h2>
+        <span class="count" aria-live="polite" aria-atomic="true">{{ filteredRecords().length }} {{ filteredRecords().length === 1 ? 'record' : 'records' }}</span>
+      </div>
+      <p>{{ workspace.company().name }}</p>
+    </header>
+
+    <div class="collection-filters" aria-label="Collection filters">
+      <div class="filter-input search-filter">
+        <label for="operation-search">Search</label>
+        <app-search-field>
+          <input appControl type="search" id="operation-search" [value]="search()" [placeholder]="module.search" (input)="filter('search', $any($event.target).value)" />
+        </app-search-field>
+      </div>
+      <div class="filter-input">
+        <label for="operation-status">Status</label>
+        <app-select-field>
+          <select appControl id="operation-status" [value]="status()" (change)="filter('status', $any($event.target).value)">
+            <option value="">All statuses</option>
+            @for (item of statuses(); track item) { <option [value]="item" [selected]="status() === item">{{ item }}</option> }
+          </select>
+        </app-select-field>
+      </div>
+      <div class="filter-input">
+        <label for="operation-period">Period</label>
+        <app-select-field>
+          <select appControl id="operation-period" [value]="period()" (change)="filter('period', $any($event.target).value)">
+            <option value="">All periods</option>
+            @for (item of periods(); track item) { <option [value]="item" [selected]="period() === item">{{ formatMonth(item) }}</option> }
+          </select>
+        </app-select-field>
+      </div>
+      @if (hasFilters()) {
+        <button type="button" appButton="quiet" (click)="clearFilters()">Clear filters</button>
+      }
+    </div>
+
+    @if (visibleRecords().length) {
+      <app-table-region [label]="module.collection + ' table'">
+        <table class="record-table">
+          <thead>
+            <tr>
+              <th scope="col" [attr.aria-sort]="sortState('name')">
+                <button appSortButton [direction]="sortState('name')" (click)="sortBy('name')">
+                  {{ module.identityLabel }}
+                </button>
+              </th>
+              @for (column of module.columns; track column.key) {
+                <th scope="col" [class.numeric]="column.numeric" [attr.aria-sort]="sortState(column.key)">
+                  <button appSortButton [direction]="sortState(column.key)" (click)="sortBy(column.key)">
+                    {{ column.label }}
+                  </button>
+                </th>
+              }
+              <th scope="col" [attr.aria-sort]="sortState('date')">
+                <button appSortButton [direction]="sortState('date')" (click)="sortBy('date')">
+                  {{ module.dateLabel }}
+                </button>
+              </th>
+              <th scope="col" [attr.aria-sort]="sortState('status')">
+                <button appSortButton [direction]="sortState('status')" (click)="sortBy('status')">
+                  Status
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (record of visibleRecords(); track record.id) {
+              <tr>
+                <th scope="row">
+                  <a class="record-link" [routerLink]="[]" [queryParams]="{ record: record.id }" queryParamsHandling="merge" [attr.aria-label]="'View ' + record.name + ' ' + record.id">{{ record.name }}</a>
+                  <span class="record-context">{{ record.context }}</span>
+                </th>
+                @for (column of module.columns; track column.key) {
+                  <td [class.numeric]="column.numeric">{{ record.fields[column.key] || '—' }}</td>
+                }
+                <td class="record-date"><time [attr.datetime]="record.date">{{ formatDate(record.date) }}</time></td>
+                <td><app-status [tone]="statusTone(record.status)">{{ record.status }}</app-status></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </app-table-region>
+    } @else {
+      <div class="empty-state">
+        <span class="metric-icon" data-tone="violet"><app-icon [name]="hasFilters() ? 'search' : module.icon" /></span>
+        <h3>{{ hasFilters() && records().length ? 'No matching records' : 'No records yet' }}</h3>
+        @if (hasFilters() && records().length) {
+          <p>Try another search or clear your filters.</p>
+          <button type="button" appButton="secondary" (click)="clearFilters()">Clear filters</button>
+        } @else {
+          <p>{{ workspace.company().name }} has no demo records in this module.</p>
+        }
+      </div>
+    }
+
+    @if (visibleRecords().length) {
+      <footer appTableFooter>
+        <p>Showing {{ firstVisible() }}–{{ lastVisible() }} of {{ filteredRecords().length }}</p>
+        @if (pageCount() > 1) {
+          <app-pagination label="Table pages" [page]="page()" [pageCount]="pageCount()" (pageChange)="changePage($event)" />
+        }
+      </footer>
+    }
+  </section>
+</section>
+
+<dialog #detailDialog appDialog="520px" aria-labelledby="detail-title" (cancel)="dismissWithKeyboard($event)" (close)="onDetailClose()">
+  @if (selected(); as record) {
+    <header class="detail-header">
+      <div>
+        <p class="section-label">{{ record.id }}</p>
+        <h2 id="detail-title">{{ record.name }}</h2>
+        <p>{{ record.context }}</p>
+      </div>
+      <button type="button" appIconButton="outline" aria-label="Close details" autofocus (click)="dismissDetail()"><app-icon name="x" /></button>
+    </header>
+    <div class="detail-body">
+      <dl class="detail-fields">
+        <div><dt>Status</dt><dd><app-status [tone]="statusTone(record.status)">{{ record.status }}</app-status></dd></div>
+        <div><dt>{{ module.dateLabel }}</dt><dd>{{ formatDate(record.date) }}</dd></div>
+        @for (field of details(record); track field.label) { <div><dt>{{ field.label }}</dt><dd>{{ field.value }}</dd></div> }
+      </dl>
+      @if (record.note) { <p class="record-note">{{ record.note }}</p> }
+      @if (feedback().startsWith(record.id + ' ')) {
+        <div class="operation-feedback" role="status" tabindex="-1" data-action-feedback><app-icon name="check-circle" /> {{ feedback() }}</div>
+      }
+      @if (confirming(); as action) {
+        <div class="confirmation">
+          <h3 tabindex="-1" data-confirm-title>{{ action.label }} for {{ record.id }}?</h3>
+          <p>{{ action.description }}</p>
+          <div class="detail-actions">
+            <button type="button" appButton="secondary" (click)="cancelAction()">Cancel</button>
+            <button type="button" appButton="primary" (click)="applyAction(record, action)">{{ action.label }}</button>
+          </div>
+        </div>
+      }
+    </div>
+    @if (!confirming()) {
+      <footer class="detail-footer">
+        <button type="button" appButton="secondary" (click)="dismissDetail()">Close</button>
+        @for (action of detailActions(); track action.label) {
+          <button type="button" [appButton]="action.tone === 'secondary' ? 'secondary' : 'primary'" [attr.data-action]="action.label" (click)="stageAction(action)">{{ action.label }}</button>
+        }
+      </footer>
+    }
+  }
+</dialog>

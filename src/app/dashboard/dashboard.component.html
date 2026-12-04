@@ -1,0 +1,150 @@
+<header class="workspace-page-header page-heading">
+  <div>
+    <h1>Overview</h1>
+    <p>Workforce snapshot for November 30, 2026.</p>
+  </div>
+  @if (hasAttendanceHistory()) {
+    <app-select-field class="date-range" leadingIcon="calendar">
+      <select appControl aria-label="Attendance date range" [value]="periodIndex()" (change)="changePeriod($event)">
+        @for (period of periods; track period.label; let index = $index) {
+          <option [value]="index">{{ period.label }}</option>
+        }
+      </select>
+    </app-select-field>
+  } @else {
+    <time class="snapshot-date" datetime="2026-11-30"><app-icon name="calendar" /> Nov 30, 2026</time>
+  }
+</header>
+
+<section appPanel class="checklist" aria-labelledby="checklist-title">
+  <span class="feature-icon" data-theme="violet"><app-icon name="clipboard-check" /></span>
+  <div class="checklist-copy">
+    <h2 id="checklist-title">Month-end checklist</h2>
+    <p>Review employee records before December payroll.</p>
+  </div>
+  <a routerLink="/employees" appButton="secondary" class="checklist-link">View employee directory <app-icon name="arrow-right" /></a>
+</section>
+
+<section class="metric-grid" aria-label="Workforce summary">
+  @for (metric of metrics(); track metric.label) {
+    <a appPanel class="metric-card" [routerLink]="metric.route" [queryParams]="metric.query ?? null">
+      <span class="feature-icon" [attr.data-theme]="metric.theme"><app-icon [name]="metric.icon" /></span>
+      <span class="metric-label">{{ metric.label }}</span>
+      <app-icon class="metric-arrow" name="arrow-up-right" />
+      <strong class="metric-value">{{ metric.value }}</strong>
+      <span class="metric-detail">{{ metric.detail }}</span>
+    </a>
+  }
+</section>
+
+<div class="operations-grid">
+  <section appPanel class="content-card attendance-card" aria-labelledby="attendance-title">
+    <div class="card-heading">
+      <div>
+        <h2 id="attendance-title">Attendance trend</h2>
+        <p>{{ hasAttendanceHistory() ? 'Sample attendance across scheduled workdays.' : 'Attendance across scheduled workdays.' }}</p>
+      </div>
+      @if (hasAttendanceHistory()) {
+        <app-select-field class="metric-select">
+          <select appControl aria-label="Attendance metric" [value]="attendanceMetric()" (change)="changeAttendanceMetric($event)">
+            <option value="Present">Present</option>
+            <option value="On leave">On leave</option>
+          </select>
+        </app-select-field>
+      }
+    </div>
+    @if (hasAttendanceHistory()) {
+      <div class="chart-scroll" tabindex="0" role="region" aria-label="Attendance chart">
+        <svg class="chart" viewBox="0 0 638 166" preserveAspectRatio="none" role="img" [attr.aria-label]="chart().label" (pointerleave)="highlightedDay.set(null)">
+          <defs>
+            <linearGradient id="attendance-fill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
+              <stop offset="0%" stop-color="#6547cf" stop-opacity=".16" />
+              <stop offset="100%" stop-color="#6547cf" stop-opacity=".025" />
+            </linearGradient>
+          </defs>
+          @for (tick of chart().grid; track tick.value) {
+            <line class="chart-gridline" x1="46" [attr.y1]="tick.y" x2="618" [attr.y2]="tick.y" />
+            <text class="chart-axis-label" x="30" [attr.y]="tick.y + 4" text-anchor="end">{{ tick.value }}</text>
+          }
+          <path [attr.d]="chart().fill" fill="url(#attendance-fill)" />
+          <path class="chart-line" [attr.d]="chart().line" />
+          <line class="chart-marker-line" [attr.x1]="callout().x" [attr.y1]="callout().y" [attr.x2]="callout().x" [attr.y2]="plot.bottom" />
+          @for (point of chart().points; track point.date; let index = $index) {
+            <text class="chart-axis-label" [attr.x]="point.x" y="158" text-anchor="middle">{{ point.date }}</text>
+            <rect class="chart-hit-zone" [attr.x]="point.x - 25" y="0" width="50" height="146" (pointerenter)="highlightedDay.set(index)" />
+          }
+          <g class="chart-indicator" aria-hidden="true">
+            <circle class="chart-halo" [attr.cx]="callout().x" [attr.cy]="callout().y" r="8" />
+            <circle class="chart-point" [attr.cx]="callout().x" [attr.cy]="callout().y" r="4.3" />
+            <rect class="chart-tooltip-background" [attr.x]="callout().left" [attr.y]="callout().top" width="62" height="22" />
+            <text class="chart-tooltip-text" [attr.x]="callout().left + 31" [attr.y]="callout().top + 16" text-anchor="middle">{{ callout().value }} people</text>
+          </g>
+        </svg>
+      </div>
+      <div class="chart-key"><span></span>{{ chart().legend }}</div>
+    } @else {
+      <div class="dashboard-empty">
+        <span class="feature-icon" data-theme="violet"><app-icon name="clock" /></span>
+        <strong>No attendance history</strong>
+        <p>Daily records will appear here as attendance is recorded.</p>
+      </div>
+    }
+  </section>
+
+  <section appPanel class="content-card action-card" aria-labelledby="queues-title">
+    <div class="card-heading">
+      <div>
+        <h2 id="queues-title">Action required</h2>
+        <p>Items awaiting your review.</p>
+      </div>
+    </div>
+    @if (queues().length) {
+      <ul class="queue-list">
+        @for (queue of queues(); track queue.label) {
+          <li>
+            <a [routerLink]="queue.route" [queryParams]="queue.query" class="queue-row">
+              <span class="feature-icon" [attr.data-theme]="queue.theme"><app-icon [name]="queue.icon" /></span>
+              <span class="queue-description"><strong>{{ queue.label }}</strong><small>{{ queue.detail }}</small></span>
+              <span class="queue-count" [attr.data-theme]="queue.theme">{{ queue.count }}</span>
+              <app-icon class="queue-arrow" name="arrow-right" />
+            </a>
+          </li>
+        }
+      </ul>
+      <a routerLink="/approvals" [queryParams]="{ status: 'Pending' }" class="card-footer-link">View approval inbox <app-icon name="arrow-right" /></a>
+    } @else {
+      <div class="dashboard-empty">
+        <span class="feature-icon" data-theme="green"><app-icon name="check" /></span>
+        <strong>No items to review</strong>
+        <p>This workspace has no open items in these queues.</p>
+      </div>
+    }
+  </section>
+</div>
+
+<section appPanel class="content-card activity-card" aria-labelledby="activity-title">
+  <div class="card-heading">
+    <div>
+      <h2 id="activity-title">Recent activity</h2>
+    </div>
+  </div>
+  <app-table-region label="Recent activity records" minWidth="480px">
+    <table>
+      <thead><tr><th scope="col">Activity</th><th scope="col">Module</th><th scope="col">When</th></tr></thead>
+      <tbody>
+        @for (item of activity(); track item.person) {
+          <tr>
+            <td>
+              <a [routerLink]="item.route" [queryParams]="item.record ? { record: item.record } : null" class="activity-record">
+                <span class="activity-avatar" aria-hidden="true">{{ item.initials }}</span>
+                <span><strong>{{ item.person }}</strong> {{ item.detail }}</span>
+              </a>
+            </td>
+            <td>{{ item.module }}</td>
+            <td>{{ item.time }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-table-region>
+</section>

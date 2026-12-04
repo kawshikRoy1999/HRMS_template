@@ -1,0 +1,154 @@
+<a class="skip-link" href="#main-content" [attr.inert]="sidebarOpen() ? '' : null" (click)="skipToMain($event)">Skip to main content</a>
+
+@if (sidebarOpen()) {
+  <button class="mobile-overlay" type="button" tabindex="-1" aria-hidden="true" (click)="closeSidebar()"></button>
+}
+
+<aside class="sidebar" id="workspace-navigation" [class.sidebar-open]="sidebarOpen()" [attr.role]="sidebarOpen() ? 'dialog' : null" [attr.aria-modal]="sidebarOpen() ? 'true' : null" aria-label="Workspace sidebar">
+  <div class="brand-row">
+    <a class="brand" routerLink="/overview" aria-label="HR Xpert overview" (click)="closeSidebarForNavigation()">
+      <img src="favicon.svg" width="28" height="28" alt="">
+      <strong>HR<span>Xpert</span></strong>
+    </a>
+    <button #sidebarClose appIconButton="quiet" class="mobile-close" type="button" aria-label="Close navigation" (click)="closeSidebar()"><app-icon name="x" /></button>
+  </div>
+
+  <div class="company-control" data-shell-popover="company">
+    <button class="company-button" type="button" aria-label="Switch company" [attr.aria-description]="'Current company: ' + company().name" [attr.aria-controls]="popover() === 'company' ? 'company-options' : null" [attr.aria-expanded]="popover() === 'company'" (click)="togglePopover('company')">
+      <span class="company-icon" [class.company-northstar]="company().id === 'northstar'">{{ company().initials }}</span>
+      <span class="company-name"><strong>{{ company().name }}</strong><small>Company workspace</small></span>
+      <app-icon name="chevrons-up-down" />
+    </button>
+    @if (popover() === 'company') {
+      <div class="popover company-popover" id="company-options" role="group" aria-label="Company workspaces">
+        @for (option of companies; track option.id) {
+          <button type="button" [class.selected]="option.id === company().id" [attr.aria-pressed]="option.id === company().id" (click)="switchCompany(option)">
+            <span class="company-icon" [class.company-northstar]="option.id === 'northstar'">{{ option.initials }}</span>
+            {{ option.name }}
+            @if (option.id === company().id) { <app-icon name="check" /> }
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <nav class="sidebar-nav" aria-label="Main navigation">
+    @for (group of navigation; track group.label) {
+      <div class="nav-group">
+        <h2>{{ group.label }}</h2>
+        @for (item of group.items; track item.path) {
+          <a class="nav-link" [routerLink]="item.path" routerLinkActive="nav-active" ariaCurrentWhenActive="page" (click)="closeSidebarForNavigation()">
+            <app-icon [name]="item.icon" /> <span>{{ item.label }}</span>
+          </a>
+        }
+      </div>
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    <a class="nav-link" [routerLink]="masters.path" routerLinkActive="nav-active" ariaCurrentWhenActive="page" (click)="closeSidebarForNavigation()">
+      <app-icon [name]="masters.icon" /> <span>{{ masters.label }}</span>
+    </a>
+    <a class="nav-link" [routerLink]="settings.path" [class.nav-active]="settingsActive()" [attr.aria-current]="settingsActive() ? 'page' : null" (click)="closeSidebarForNavigation()">
+      <app-icon [name]="settings.icon" /> <span>{{ settings.label }}</span>
+    </a>
+    <button class="nav-link help-link" type="button" (click)="openHelp()"><app-icon name="circle-help" /> <span>Workspace help</span></button>
+  </div>
+</aside>
+
+<div class="main-shell" [attr.inert]="sidebarOpen() ? '' : null">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-start">
+        <button #mobileTrigger appIconButton="quiet" class="mobile-trigger" type="button" aria-label="Open navigation" aria-controls="workspace-navigation" [attr.aria-expanded]="sidebarOpen()" (click)="openSidebar()"><app-icon name="menu" /></button>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a class="root-crumb" routerLink="/overview" aria-label="Workspace overview"><app-icon name="home" /><span>Workspace</span></a>
+          <app-icon class="crumb-separator" name="chevron-right" />
+          <span class="current-crumb" aria-current="page">{{ pageDestination()?.label ?? 'Page not found' }}</span>
+        </nav>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="search-trigger" type="button" (click)="openSearch()" aria-label="Search workspace" aria-keyshortcuts="Control+K Meta+K">
+          <app-icon name="search" /><span>Search workspace</span><kbd>Ctrl K</kbd>
+        </button>
+
+        <div class="topbar-popover" data-shell-popover="notifications">
+          <button appIconButton="quiet" class="notification-button" type="button" [attr.aria-label]="unreadCount() ? 'Notifications, ' + unreadCount() + ' unread' : 'Notifications'" [attr.aria-controls]="popover() === 'notifications' ? 'notification-panel' : null" [attr.aria-expanded]="popover() === 'notifications'" (click)="togglePopover('notifications')">
+            <app-icon name="bell" />
+            @if (unreadCount()) { <span class="notification-dot"></span> }
+          </button>
+          @if (popover() === 'notifications') {
+            <section class="popover notifications-popover" id="notification-panel" aria-label="Notifications">
+              <div class="popover-heading"><h2>Notifications</h2>@if (unreadCount()) { <button type="button" (click)="markAllRead()">Mark all read</button> }</div>
+              @for (notification of notifications(); track notification.id) {
+                <a [routerLink]="notification.path" [queryParams]="notification.query" class="notification" (click)="markRead(notification.id)">
+                  <span class="notification-icon" [attr.data-tone]="notification.tone"><app-icon [name]="notification.icon" /></span>
+                  <span><strong>{{ notification.title }}</strong><small>{{ notification.detail }}</small></span>
+                  @if (!isRead(notification.id)) { <span class="unread-indicator" aria-label="Unread"></span> }
+                </a>
+              } @empty {
+                <p class="popover-empty">No notifications for {{ company().name }}.</p>
+              }
+            </section>
+          }
+        </div>
+
+        <div class="topbar-popover profile-control" data-shell-popover="profile">
+          <button class="profile-button" type="button" aria-label="Ananya Sharma, account menu" [attr.aria-controls]="popover() === 'profile' ? 'account-panel' : null" [attr.aria-expanded]="popover() === 'profile'" (click)="togglePopover('profile')">
+            <span class="profile-avatar" aria-hidden="true">AS</span>
+            <span class="profile-copy"><strong>Ananya Sharma</strong><small>HR Administrator</small></span>
+            <app-icon name="chevron-down" />
+          </button>
+          @if (popover() === 'profile') {
+            <div class="popover profile-popover" id="account-panel">
+              <div class="profile-menu-heading"><strong>Ananya Sharma</strong><small>HR Administrator · {{ company().shortName }}</small></div>
+              <a routerLink="/self-service" (click)="popover.set(null)"><app-icon name="user" /> Employee self-service</a>
+              <a routerLink="/settings" (click)="popover.set(null)"><app-icon name="settings" /> Workspace settings</a>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main #mainContent id="main-content" class="page-content" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>
+
+<p class="visually-hidden" aria-live="polite">{{ scopeAnnouncement() }}</p>
+
+<dialog #searchDialog appDialog="460px" class="shell-dialog search-dialog" aria-labelledby="search-title">
+  <div class="dialog-heading">
+    <h2 id="search-title">Search workspace</h2>
+    <button appIconButton="quiet" type="button" aria-label="Close search" (click)="searchDialog.close()"><app-icon name="x" /></button>
+  </div>
+  <form class="dialog-search-box" (submit)="goToFirstResult($event)">
+    <app-search-field>
+      <input appControl #searchInput type="search" aria-label="Search pages and actions" placeholder="Find a page or action…" [value]="searchQuery()" (input)="searchQuery.set(searchInput.value)">
+    </app-search-field>
+  </form>
+  <div class="search-results" aria-label="Search results">
+    <p class="visually-hidden" aria-live="polite">{{ searchResults().length }} results</p>
+    @for (result of searchResults(); track result.path) {
+      <a [routerLink]="result.path" (click)="searchDialog.close()"><app-icon [name]="result.icon" /> <span>{{ result.label }}</span> <app-icon name="chevron-right" /></a>
+    } @empty {
+      <p class="popover-empty">No matching pages or actions. Try “attendance” or “reports”.</p>
+    }
+  </div>
+</dialog>
+
+<dialog #helpDialog appDialog="460px" class="shell-dialog help-dialog" aria-labelledby="help-title">
+  <div class="dialog-heading">
+    <h2 id="help-title">Workspace help</h2>
+    <button appIconButton="quiet" type="button" aria-label="Close help" (click)="helpDialog.close()"><app-icon name="x" /></button>
+  </div>
+  <div class="help-content">
+    <p>Use the company selector to switch between Acme Technologies and Northstar Services.</p>
+    <div><app-icon name="users" /><a routerLink="/employees" (click)="helpDialog.close()">Find or add an employee</a></div>
+    <div><app-icon name="clipboard-check" /><a routerLink="/approvals" (click)="helpDialog.close()">Review pending approvals</a></div>
+    <div><app-icon name="wallet" /><a routerLink="/payroll" (click)="helpDialog.close()">Review a payroll run</a></div>
+    <p>Press <kbd>Ctrl K</kbd> or <kbd>⌘ K</kbd> to find pages and actions.</p>
+  </div>
+</dialog>

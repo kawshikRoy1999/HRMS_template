@@ -1,0 +1,72 @@
+@import '@fontsource-variable/inter';
+@import './app/shared/ui/ui.css';
+
+:root {
+  color-scheme: light;
+  font-family: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  --canvas: #f5f6f8;
+  --surface: #fff;
+  --ink: #1e2433;
+  --text: var(--ink);
+  --muted: #566174;
+  --text-muted: var(--muted);
+  --border: #dce1e8;
+  --input-border: #8894a6;
+  --table-heading: #f1f3f6;
+  --primary: var(--accent);
+  --accent: #5435c6;
+  --accent-hover: #41279f;
+  --accent-soft: #eeeafa;
+  --success: #117554;
+  --warning: #97530c;
+  --error: #b52d49;
+  --radius: 0;
+  --focus-ring: #6244d7;
+  --control-height: 34px;
+  --row-height: 40px;
+  --panel-padding: 14px;
+  --section-gap: 14px;
+  --heading-size: 28px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { min-width: 320px; margin: 0; font-size: 14px; line-height: 1.45; }
+button, input, select, textarea { font: inherit; border-radius: var(--radius); }
+button, select { cursor: pointer; }
+button { color: inherit; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+a { color: inherit; }
+button, a, input, select, textarea, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+::selection { color: #21164a; background: #e9dcff; }
+
+.workspace-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px var(--section-gap);
+}
+.workspace-page-header h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--heading-size);
+  font-weight: 730;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+.workspace-page-header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+
+.visually-hidden, .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+@media (max-width: 680px) {
+  :root { --control-height: 36px; --heading-size: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
