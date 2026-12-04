@@ -15,15 +15,16 @@
 
   <div class="company-control" data-shell-popover="company">
     <button class="company-button" type="button" aria-label="Switch company" [attr.aria-description]="'Current company: ' + company().name" [attr.aria-controls]="popover() === 'company' ? 'company-options' : null" [attr.aria-expanded]="popover() === 'company'" (click)="togglePopover('company')">
-      <span class="company-icon" [class.company-northstar]="company().id === 'northstar'">{{ company().initials }}</span>
-      <span class="company-name"><strong>{{ company().name }}</strong><small>Company workspace</small></span>
+      <span class="company-icon" [attr.data-accent]="company().accent">{{ company().initials }}</span>
+      <span class="company-name"><strong>{{ company().name }}</strong><small>{{ client().name }}@if (companies().length > 1) { · {{ companies().length }} companies }</small></span>
       <app-icon name="chevrons-up-down" />
     </button>
     @if (popover() === 'company') {
-      <div class="popover company-popover" id="company-options" role="group" aria-label="Company workspaces">
-        @for (option of companies; track option.id) {
+      <div class="popover company-popover" id="company-options" role="group" [attr.aria-label]="client().name + ' companies'">
+        <p class="popover-caption">{{ client().name }} · {{ planName() }} plan</p>
+        @for (option of companies(); track option.id) {
           <button type="button" [class.selected]="option.id === company().id" [attr.aria-pressed]="option.id === company().id" (click)="switchCompany(option)">
-            <span class="company-icon" [class.company-northstar]="option.id === 'northstar'">{{ option.initials }}</span>
+            <span class="company-icon" [attr.data-accent]="option.accent">{{ option.initials }}</span>
             {{ option.name }}
             @if (option.id === company().id) { <app-icon name="check" /> }
           </button>
@@ -33,7 +34,7 @@
   </div>
 
   <nav class="sidebar-nav" aria-label="Main navigation">
-    @for (group of navigation; track group.label) {
+    @for (group of navigation(); track group.label) {
       <div class="nav-group">
         <h2>{{ group.label }}</h2>
         @for (item of group.items; track item.path) {
@@ -51,6 +52,9 @@
     </a>
     <a class="nav-link" [routerLink]="settings.path" [class.nav-active]="settingsActive()" [attr.aria-current]="settingsActive() ? 'page' : null" (click)="closeSidebarForNavigation()">
       <app-icon [name]="settings.icon" /> <span>{{ settings.label }}</span>
+    </a>
+    <a class="nav-link" [routerLink]="platform.path" [class.nav-active]="platformActive()" [attr.aria-current]="platformActive() ? 'page' : null" (click)="closeSidebarForNavigation()">
+      <app-icon [name]="platform.icon" /> <span>{{ platform.label }}</span>
     </a>
     <button class="nav-link help-link" type="button" (click)="openHelp()"><app-icon name="circle-help" /> <span>Workspace help</span></button>
   </div>
@@ -105,6 +109,7 @@
               <div class="profile-menu-heading"><strong>Ananya Sharma</strong><small>HR Administrator · {{ company().shortName }}</small></div>
               <a routerLink="/self-service" (click)="popover.set(null)"><app-icon name="user" /> Employee self-service</a>
               <a routerLink="/settings" (click)="popover.set(null)"><app-icon name="settings" /> Workspace settings</a>
+              <a routerLink="/platform" (click)="popover.set(null)"><app-icon name="layers" /> Client administration</a>
             </div>
           }
         </div>
@@ -113,6 +118,10 @@
   </header>
 
   <main #mainContent id="main-content" class="page-content" tabindex="-1">
+    @if (clientNotice(); as notice) {
+      <p class="ui-banner client-notice" [attr.data-tone]="notice.tone" role="status"><app-icon [name]="notice.icon" /> <span>{{ notice.text }}</span>
+        <a [routerLink]="['/platform/clients', client().id]">Manage subscription</a></p>
+    }
     <router-outlet />
   </main>
 </div>
@@ -145,7 +154,7 @@
     <button appIconButton="quiet" type="button" aria-label="Close help" (click)="helpDialog.close()"><app-icon name="x" /></button>
   </div>
   <div class="help-content">
-    <p>Use the company selector to switch between Acme Technologies and Northstar Services.</p>
+    <p>Use the company selector to switch between {{ client().name }}’s companies. Only this client’s companies and data are shown.</p>
     <div><app-icon name="users" /><a routerLink="/employees" (click)="helpDialog.close()">Find or add an employee</a></div>
     <div><app-icon name="clipboard-check" /><a routerLink="/approvals" (click)="helpDialog.close()">Review pending approvals</a></div>
     <div><app-icon name="wallet" /><a routerLink="/payroll" (click)="helpDialog.close()">Review a payroll run</a></div>

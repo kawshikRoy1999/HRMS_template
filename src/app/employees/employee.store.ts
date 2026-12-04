@@ -160,8 +160,18 @@ export class EmployeeStore {
     computation: () => initialFilters,
   });
 
-  readonly employees = computed(() => this.records()[this.workspace.company().id] ?? []);
+  readonly employees = computed(() => this.list(this.workspace.company().id));
   readonly filters = this.directoryState.asReadonly();
+
+  /** Employees of any company (used for seat counts). Companies added later start empty. */
+  list(companyId: string): Employee[] {
+    return this.records()[companyId] ?? this.readEmployees(companyId, []);
+  }
+
+  /** Employee records that use a licensed seat across the given companies. */
+  seatsUsed(companyIds: readonly string[]): number {
+    return companyIds.reduce((total, id) => total + this.list(id).length, 0);
+  }
 
   updateFilters(patch: Partial<DirectoryFilters>): void {
     this.directoryState.update(filters => ({ ...filters, page: 1, ...patch }));

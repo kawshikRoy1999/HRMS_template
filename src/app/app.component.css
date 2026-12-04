@@ -20,7 +20,12 @@
 .company-button { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 42px; padding: 5px 6px; border: 1px solid var(--border); background: var(--canvas); text-align: left; }
 .company-button:hover, .company-button[aria-expanded='true'] { border-color: var(--accent); background: var(--accent-soft); }
 .company-icon { display: grid; place-items: center; flex: 0 0 26px; width: 26px; height: 26px; background: var(--gradient-brand); color: var(--on-accent); font-size: 12px; font-weight: 740; }
-.company-northstar { background: var(--info-bg); color: var(--info); }
+.company-icon[data-accent='info'] { background: var(--info-bg); color: var(--info); }
+.company-icon[data-accent='warm'] { background: var(--warning-bg); color: var(--warning); }
+.popover-caption { margin: 0; padding: 4px 8px 6px; color: var(--muted); font-size: 11px; font-weight: 650; }
+.client-notice { margin-bottom: var(--section-gap); }
+.client-notice span { flex: 1; }
+.client-notice a { color: inherit; font-weight: 650; white-space: nowrap; }
 .company-name, .profile-copy { display: flex; flex-direction: column; min-width: 0; }
 .company-name { flex: 1; gap: 1px; }
 .company-name > strong { color: var(--ink); font-size: 12px; font-weight: 680; line-height: 1.25; }

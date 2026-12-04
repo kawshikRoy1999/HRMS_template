@@ -143,6 +143,8 @@
             <td>{{ item.module }}</td>
             <td>{{ item.time }}</td>
           </tr>
+        } @empty {
+          <tr><td colspan="3" class="empty-activity">No activity in {{ companyName() }} yet.</td></tr>
         }
       </tbody>
     </table>

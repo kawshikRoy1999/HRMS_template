@@ -48,6 +48,12 @@ export class EmployeesComponent {
   private readonly startingCompanyId = this.workspace.company().id;
 
   readonly company = this.workspace.company;
+  /** Licensed seats are counted across all of the client's companies. */
+  readonly seats = computed(() => {
+    const client = this.workspace.client();
+    const used = this.directory.seatsUsed(client.companies.map(company => company.id));
+    return { used, licensed: client.seats, full: used >= client.seats, clientName: client.name };
+  });
   readonly employees = this.directory.employees;
   readonly filters = this.directory.filters;
   readonly departments = departments;
@@ -391,7 +397,7 @@ export class EmployeesComponent {
   }
 
   saveEmployee(): void {
-    if (this.company().id !== this.startingCompanyId) return;
+    if (this.company().id !== this.startingCompanyId || this.seats().full) return;
 
     this.employeeForm.markAllAsTouched();
     const input = this.employeeForm.getRawValue();

@@ -4,8 +4,11 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 import { IconComponent } from './shared/icon.component';
 import { BrandLogoComponent } from './shared/brand-logo.component';
-import { Company, WorkspaceService, companies } from './shared/workspace.service';
-import { mastersDestination, navigation, searchDestinations, settingsDestination } from './navigation';
+import { Company, WorkspaceService } from './shared/workspace.service';
+import { mastersDestination, navigation, platformDestination, searchDestinations, settingsDestination } from './navigation';
+import { moduleForRoute, planById } from './platform/platform-catalog';
+import { daysUntil } from './platform/tenant.store';
+import { formatDate } from './employees/master/employee-fields';
 import { ControlDirective, DialogDirective, IconButtonDirective } from './shared/ui/ui-primitives';
 import { SearchFieldComponent } from './shared/ui/ui-fields';
 
@@ -38,11 +41,28 @@ export class AppComponent {
   private readonly mainContent = viewChild.required<ElementRef<HTMLElement>>('mainContent');
   private readonly readNotifications = signal(new Set<string>());
 
-  protected readonly navigation = navigation;
   protected readonly settings = settingsDestination;
   protected readonly masters = mastersDestination;
-  protected readonly companies = companies;
+  protected readonly platform = platformDestination;
+  protected readonly companies = this.workspace.companies;
   protected readonly company = this.workspace.company;
+  protected readonly client = this.workspace.client;
+  protected readonly planName = computed(() => planById(this.client().planId)?.name ?? '');
+  /** Only the modules in the client's subscription appear in the menu and search. */
+  protected readonly navigation = computed(() => navigation
+    .map(group => ({ ...group, items: group.items.filter(item => this.workspace.entitled(moduleForRoute(item.path)?.key)) }))
+    .filter(group => group.items.length));
+  protected readonly platformActive = computed(() => this.currentPath().startsWith('/platform'));
+  /** Subscription notice for the open client (hidden on the platform screens themselves). */
+  protected readonly clientNotice = computed(() => {
+    if (this.platformActive()) return null;
+    const client = this.client();
+    if (client.status === 'Suspended') return { tone: 'warning', icon: 'lock', text: `${client.name} is suspended (${client.statusReason || 'no reason recorded'}). Its users can’t sign in; you’re viewing it with platform support access.` };
+    if (client.status === 'Cancelled') return { tone: 'danger', icon: 'lock', text: `${client.name}’s subscription is cancelled. Data is kept for 90 days for export; you’re viewing it with platform support access.` };
+    const days = daysUntil(client.trialEndsOn);
+    if (client.status === 'Trial' && days <= 14) return { tone: 'warning', icon: 'calendar', text: days < 0 ? `${client.name}’s trial ended on ${formatDate(client.trialEndsOn)}.` : `${client.name}’s trial ends ${days === 0 ? 'today' : `in ${days} ${days === 1 ? 'day' : 'days'}`} (${formatDate(client.trialEndsOn)}).` };
+    return null;
+  });
   protected readonly popover = signal<Popover | null>(null);
   protected readonly sidebarOpen = signal(false);
   protected readonly searchQuery = signal('');
@@ -55,8 +75,9 @@ export class AppComponent {
   protected readonly settingsActive = computed(() => ['/settings', '/integrations', '/audit'].includes(this.currentPath()));
   protected readonly searchResults = computed(() => {
     const words = this.searchQuery().toLowerCase().trim().split(/\s+/).filter(Boolean);
-    if (!words.length) return searchDestinations.slice(0, 6);
-    return searchDestinations.filter((item) => {
+    const available = searchDestinations.filter((item) => this.workspace.entitled(moduleForRoute(item.path)?.key));
+    if (!words.length) return available.slice(0, 6);
+    return available.filter((item) => {
       const text = `${item.label} ${item.keywords ?? ''}`.toLowerCase();
       return words.every((word) => text.includes(word));
     });

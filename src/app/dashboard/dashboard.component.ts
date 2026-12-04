@@ -1,3 +1,4 @@
+import { moduleForRoute } from '../platform/platform-catalog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EmployeeStore } from '../employees/employee.store';
@@ -70,6 +71,7 @@ export class DashboardComponent {
   private readonly operations = inject(OperationStatusService);
   private readonly employeeStore = inject(EmployeeStore);
   private readonly companyId = computed(() => this.workspace.company().id);
+  protected readonly companyName = computed(() => this.workspace.company().name);
   private readonly novemberPayroll = computed(() => this.operations.records(this.companyId(), 'payroll')
     .find(record => record.id === 'PR-2026-11'));
   private readonly snapshotAttendance = computed(() => {
@@ -87,7 +89,7 @@ export class DashboardComponent {
   protected readonly attendanceMetric = signal<AttendanceMetric>('Present');
   protected readonly highlightedDay = signal<number | null>(null);
   protected readonly hasAttendanceHistory = computed(() => this.companyId() === 'acme');
-  protected readonly activity = computed(() => activities[this.companyId()]);
+  protected readonly activity = computed(() => activities[this.companyId() as keyof typeof activities] ?? []);
   protected readonly dailyAttendance = computed<AttendanceDay[]>(() => {
     const period = periods[this.periodIndex()];
     const snapshot = this.snapshotAttendance();
@@ -108,7 +110,7 @@ export class DashboardComponent {
       { label: 'Present Nov 30', value: attendance.size ? attendance.present : '—', detail: attendance.size ? 'Completed attendance records' : 'No attendance recorded', icon: 'clock', theme: 'success', route: '/attendance', query: { status: 'Present', period: '2026-11' } },
       { label: 'Pending approvals', value: approvals, detail: 'Awaiting a decision', icon: 'clipboard-check', theme: 'warning', route: '/approvals', query: { status: 'Pending' } },
       { label: 'November payroll', value: payroll ? '₹18.64L' : '—', detail: payroll ? `${payroll.status} · Net pay` : 'No payroll run', icon: 'wallet', theme: 'info', route: '/payroll', query: payroll ? { record: payroll.id } : undefined },
-    ];
+    ].filter(metric => this.workspace.entitled(moduleForRoute(metric.route)?.key));
   });
 
   protected readonly queues = computed(() => {
@@ -120,7 +122,7 @@ export class DashboardComponent {
       { label: 'Leave requests', detail: 'Awaiting approval', count: pendingLeave, icon: 'calendar', theme: 'brand', route: '/leave', query: { status: 'Pending' } },
       { label: 'Attendance corrections', detail: 'Missing punches to review', count: missingPunch, icon: 'clock', theme: 'warning', route: '/attendance', query: { status: 'Missing punch' } },
       { label: 'Payroll review', detail: 'November 2026 pay run', count: payroll && ['Draft', 'In review'].includes(payroll.status) ? 1 : 0, icon: 'wallet', theme: 'info', route: '/payroll', query: { record: payroll?.id } },
-    ].filter(queue => queue.count > 0);
+    ].filter(queue => queue.count > 0 && this.workspace.entitled(moduleForRoute(queue.route)?.key));
   });
 
   protected readonly chart = computed(() => {

@@ -1,12 +1,17 @@
-import { Injectable, signal } from '@angular/core';
-import { Company, companies } from '../shared/workspace.service';
+import { Injectable, inject, signal } from '@angular/core';
+import { Company } from '../shared/workspace.service';
+import { TenantStore } from '../platform/tenant.store';
 import { MasterCatalog } from './master-schema';
 
 export type MasterValues = Record<string, string | boolean>;
 export interface MasterRecord { id: string; values: MasterValues }
 
+/** Company information starts with one record per company the client was provisioned with. */
+function companySeed(companies: readonly Company[]): MasterValues[] {
+  return companies.map(company => ({ CompanyCode: company.code, LegalName: company.name, BranchCode: 'HO', RegisteredAddress: 'Registered office address', City: 'Bengaluru', StateProvinceId: 'sample-1', CountryCode: 'IN', CurrencyId: 'sample-1', TimeZoneId: 'Asia/Kolkata', FinancialYearFrom: '2026-04-01', FinancialYearTo: '2027-03-31', Constitution: 'Private limited' }));
+}
+
 const seeds: Record<string, MasterValues[]> = {
-  Company: companies.map(company => ({ CompanyCode: company.id.toUpperCase(), LegalName: company.name, BranchCode: 'HO', RegisteredAddress: 'Registered office address', City: 'Bengaluru', StateProvinceId: 'sample-1', CountryCode: 'IN', CurrencyId: 'sample-1', TimeZoneId: 'Asia/Kolkata', FinancialYearFrom: '2026-04-01', FinancialYearTo: '2027-03-31', Constitution: 'Private limited' })),
   StateProvince: [{ CountryCode: 'IN', StateCode: 'KA', StateName: 'Karnataka' }, { CountryCode: 'IN', StateCode: 'MH', StateName: 'Maharashtra' }],
   Currency: [{ CurrencyCode: 'INR', CurrencyName: 'Indian rupee', Symbol: '₹', DecimalPlaces: '2' }],
   FinancialYear: [{ YearCode: '2026–27', StartDate: '2026-04-01', EndDate: '2027-03-31' }],
@@ -41,6 +46,7 @@ const seeds: Record<string, MasterValues[]> = {
 
 @Injectable({ providedIn: 'root' })
 export class MasterStore {
+  private readonly tenants = inject(TenantStore);
   private readonly revision = signal(0);
 
   records(company: Company, catalog: MasterCatalog): MasterRecord[] {
@@ -52,8 +58,12 @@ export class MasterStore {
     } catch {
       // Use the demo records if storage is unavailable.
     }
-    if (!catalog.shared && company.id !== 'acme') return [];
     const defaults = this.defaults(catalog);
+    if (catalog.tenant) {
+      const companies = this.tenants.clientForCompany(company.id)?.companies ?? [company];
+      return companySeed(companies).map((values, index) => ({ id: `sample-${index + 1}`, values: { ...defaults, ...values } }));
+    }
+    if (!catalog.shared && company.id !== 'acme') return [];
     return (seeds[catalog.table] ?? []).map((values, index) => ({ id: `sample-${index + 1}`, values: { ...defaults, ...values } }));
   }
 
@@ -90,8 +100,12 @@ export class MasterStore {
     return catalogs.flatMap(other => {
       const fields = other.fields.filter(field => field.reference === catalog.table);
       if (!fields.length) return [];
-      // A shared record (state, bank, currency…) may be used by any company's records.
-      const scopes = catalog.shared && !other.shared ? companies : [company];
+      // A platform record (state, bank, currency…) may be used by any client's companies; a client-level
+      // record only by that client's companies.
+      const scopes = other.shared ? [company]
+        : catalog.shared ? this.tenants.companies().map(item => item.company)
+        : catalog.tenant && !other.tenant ? this.tenants.clientForCompany(company.id)?.companies ?? [company]
+        : [company];
       const count = scopes.flatMap(scope => this.records(scope, other))
         .filter(record => !(other === catalog && record.id === id) && fields.some(field => record.values[field.key] === id)).length;
       return count ? [{ title: other.title, count }] : [];
@@ -99,6 +113,7 @@ export class MasterStore {
   }
 
   private key(company: Company, catalog: MasterCatalog): string {
-    return `hr-xpert.masters.v1.${catalog.shared ? 'shared' : company.id}.${catalog.table}`;
+    const scope = catalog.shared ? 'shared' : catalog.tenant ? `client-${this.tenants.clientForCompany(company.id)?.id ?? company.id}` : company.id;
+    return `hr-xpert.masters.v1.${scope}.${catalog.table}`;
   }
 }

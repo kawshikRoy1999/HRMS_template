@@ -1,0 +1,347 @@
+@if (isNew() || saved()) {
+  @let client = draft();
+  <header class="workspace-page-header page-heading client-header">
+    <div class="client-title">
+      <span class="client-mark ui-tone"><app-icon name="building" /></span>
+      <div>
+        <h1>{{ isNew() ? 'Add client' : saved()!.name }}</h1>
+        @if (saved(); as current) {
+          <p>
+            <app-status [tone]="statusTone(current.status)">{{ current.status }}</app-status>
+            {{ current.code }} · {{ current.subdomain }}.hrxpert.app
+            @if (due().detail) { · <span [class.urgent]="due().urgent">{{ due().detail }}</span> }
+          </p>
+        } @else {
+          <p>Set up the client’s profile, plan and first administrator. Its workspace is created when you save.</p>
+        }
+      </div>
+    </div>
+    <div class="header-actions">
+      <a appButton="secondary" routerLink="/platform"><app-icon name="arrow-left" /> Clients</a>
+      @if (saved(); as current) {
+        @if (current.status !== 'Cancelled') {
+          <button type="button" appButton="secondary" (click)="openWorkspace()" [title]="isCurrentWorkspace() ? 'This workspace is already open' : 'Switch this app to the client’s workspace'"><app-icon name="log-in" /> Open workspace</button>
+        }
+      }
+    </div>
+  </header>
+
+  <app-record-toolbar class="sticky-toolbar" [actions]="toolbarActions()" noun="client" plural="clients" [position]="position()" [total]="clients().length"
+    [findItems]="findItems()" [dirty]="dirty()" formId="client-form" helpTitle="Client administration" [help]="help"
+    (move)="moveTo($event)" (found)="openClient($event)" (add)="addClient()" (cancel)="discard()" (print)="print()" (excel)="exportExcel()" />
+
+  @if (feedback()) { <p class="ui-banner" data-tone="success" role="status"><app-icon name="check-circle" /> {{ feedback() }}</p> }
+  @if (saved(); as current) {
+    @if (current.status === 'Suspended' || current.status === 'Cancelled') {
+      <p class="ui-banner" [attr.data-tone]="current.status === 'Cancelled' ? 'danger' : 'warning'" role="status"><app-icon name="lock" />
+        {{ current.status === 'Cancelled' ? 'Cancelled' : 'Suspended' }}: {{ current.statusReason || 'no reason recorded' }}. The client’s users can’t sign in.</p>
+    }
+    <div appPanel class="status-bar" role="group" aria-label="Subscription status actions">
+      <span class="status-copy"><strong>Subscription status</strong>
+        @switch (current.status) {
+          @case ('Trial') { Trial until {{ formatDate(current.trialEndsOn) }} }
+          @case ('Active') { Active since {{ formatDate(current.startDate) }}, renews {{ formatDate(current.renewalDate) }} }
+          @default { {{ current.status }} }
+        }
+      </span>
+      <span class="status-actions">
+        @for (item of actions(); track item.action) {
+          <button type="button" appButton="secondary" [class.danger]="item.danger" (click)="openStatus(item.action)"><app-icon [name]="item.icon" /> {{ item.label }}</button>
+        }
+      </span>
+    </div>
+  }
+
+  <form id="client-form" novalidate ngNoForm (submit)="save($event)">
+    @if (error()) { <p class="ui-banner" data-tone="danger" role="alert"><app-icon name="triangle-alert" /> {{ error() }}</p> }
+    <app-tabs label="Client record" idPrefix="client" [tabs]="tabs()" [selected]="tab()" (selectedChange)="selectTab($event)">
+      @switch (tab()) {
+        @case ('profile') {
+          <section appPanel class="form-panel" aria-labelledby="profile-title">
+            <h2 id="profile-title" class="panel-title">Organisation</h2>
+            <div class="ui-form-grid">
+              <div class="ui-field"><label for="client-name">Client name <span class="ui-required" aria-hidden="true">*</span></label>
+                <input appControl id="client-name" required maxlength="80" [ngModel]="client.name" (ngModelChange)="patch({ name: $event })"></div>
+              <div class="ui-field"><label for="client-legal-name">Registered legal name <span class="ui-required" aria-hidden="true">*</span></label>
+                <input appControl id="client-legal-name" required maxlength="120" [ngModel]="client.legalName" (ngModelChange)="patch({ legalName: $event })"></div>
+              <div class="ui-field"><label for="client-code">Client code <span class="ui-required" aria-hidden="true">*</span></label>
+                <input appControl id="client-code" required maxlength="16" class="upper" aria-describedby="client-code-hint" [ngModel]="client.code" (ngModelChange)="patch({ code: $event })">
+                <small class="ui-field-hint" id="client-code-hint">2–16 capital letters, digits or hyphens. Used on invoices.</small></div>
+              <div class="ui-field"><label for="client-subdomain">Workspace address <span class="ui-required" aria-hidden="true">*</span></label>
+                <div class="suffix-field"><input appControl id="client-subdomain" required maxlength="30" aria-describedby="client-subdomain-hint" [ngModel]="client.subdomain" (ngModelChange)="patch({ subdomain: $event })"><span>.hrxpert.app</span></div>
+                <small class="ui-field-hint" id="client-subdomain-hint">Users sign in at this address. Lowercase letters, digits and hyphens.</small></div>
+              <div class="ui-field"><label for="client-industry">Industry</label>
+                <app-select-field><select appControl id="client-industry" [ngModel]="client.industry" (ngModelChange)="patch({ industry: $event })"><option value="">Select</option>@for (item of industries; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></div>
+              <div class="ui-field"><label for="client-size">Employees (approx.)</label>
+                <app-select-field><select appControl id="client-size" [ngModel]="client.size" (ngModelChange)="patch({ size: $event })"><option value="">Select</option>@for (item of sizes; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></div>
+              <div class="ui-field"><label for="client-country">Country</label>
+                <app-select-field><select appControl id="client-country" [ngModel]="client.country" (ngModelChange)="patch({ country: $event })">@for (item of countries; track item.code) { <option [value]="item.code">{{ item.name }}</option> }</select></app-select-field></div>
+              <div class="ui-field"><label for="client-timezone">Time zone</label>
+                <app-select-field><select appControl id="client-timezone" [ngModel]="client.timeZone" (ngModelChange)="patch({ timeZone: $event })">@for (item of timeZones; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></div>
+              <div class="ui-field"><label for="client-gstin">GSTIN <span class="ui-optional">Optional</span></label>
+                <input appControl id="client-gstin" maxlength="15" class="upper" [ngModel]="client.gstin" (ngModelChange)="patch({ gstin: $event })"></div>
+              <div class="ui-field wide"><label for="client-address">Registered address</label>
+                <textarea appControl id="client-address" rows="2" maxlength="300" [ngModel]="client.address" (ngModelChange)="patch({ address: $event })"></textarea></div>
+            </div>
+          </section>
+          <section appPanel class="form-panel" aria-labelledby="billing-title">
+            <h2 id="billing-title" class="panel-title">Billing contact</h2>
+            <div class="ui-form-grid">
+              <div class="ui-field"><label for="client-billing-contact">Contact name <span class="ui-required" aria-hidden="true">*</span></label>
+                <input appControl id="client-billing-contact" required maxlength="80" autocomplete="off" [ngModel]="client.billingContact" (ngModelChange)="patch({ billingContact: $event })"></div>
+              <div class="ui-field"><label for="client-billing-email">Billing email <span class="ui-required" aria-hidden="true">*</span></label>
+                <input appControl id="client-billing-email" type="email" required maxlength="120" autocomplete="off" [ngModel]="client.billingEmail" (ngModelChange)="patch({ billingEmail: $event })"></div>
+              <div class="ui-field"><label for="client-billing-phone">Phone</label>
+                <input appControl id="client-billing-phone" type="tel" maxlength="20" autocomplete="off" [ngModel]="client.billingPhone" (ngModelChange)="patch({ billingPhone: $event })"></div>
+              <div class="ui-field"><label for="client-manager">Account manager</label>
+                <input appControl id="client-manager" maxlength="80" [ngModel]="client.accountManager" (ngModelChange)="patch({ accountManager: $event })"></div>
+              <div class="ui-field wide"><label for="client-notes">Internal notes</label>
+                <textarea appControl id="client-notes" rows="2" maxlength="500" [ngModel]="client.notes" (ngModelChange)="patch({ notes: $event })"></textarea>
+                <small class="ui-field-hint">Visible to platform administrators only.</small></div>
+            </div>
+          </section>
+        }
+
+        @case ('subscription') {
+          @if (note()) { <p class="ui-banner" data-tone="warning" role="status"><app-icon name="triangle-alert" /> {{ note() }}</p> }
+          <div class="split">
+            <section appPanel class="form-panel" aria-labelledby="plan-title">
+              <h2 id="plan-title" class="panel-title">Plan and term</h2>
+              <div class="ui-form-grid">
+                <div class="ui-field"><label for="client-plan">Plan <span class="ui-required" aria-hidden="true">*</span></label>
+                  <app-select-field><select appControl id="client-plan" [ngModel]="client.planId" (ngModelChange)="changePlan($event)">@for (item of plans; track item.id) { <option [value]="item.id">{{ item.name }} · {{ rupees.format(item.pricePerSeat) }} / employee / month</option> }</select></app-select-field></div>
+                <div class="ui-field"><label for="client-cycle">Billing cycle</label>
+                  <app-select-field><select appControl id="client-cycle" [ngModel]="client.billingCycle" (ngModelChange)="patch({ billingCycle: $event })">@for (item of cycles; track item.cycle) { <option [value]="item.cycle">{{ item.cycle }}@if (item.discount) { (save {{ item.discount * 100 }}%) }</option> }</select></app-select-field></div>
+                <div class="ui-field"><label for="client-seats">Licensed seats <span class="ui-required" aria-hidden="true">*</span></label>
+                  <input appControl id="client-seats" type="number" min="1" step="1" aria-describedby="client-seats-hint" [ngModel]="client.seats" (ngModelChange)="patch({ seats: number($event) })">
+                  <small class="ui-field-hint" id="client-seats-hint">Minimum {{ plan()?.minimumSeats }} on {{ plan()?.name }}. One seat per employee record.</small></div>
+                <div class="ui-field"><label for="client-payment">Payment method</label>
+                  <app-select-field><select appControl id="client-payment" [ngModel]="client.paymentMethod" (ngModelChange)="patch({ paymentMethod: $event })">@for (item of paymentMethods; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></div>
+                <div class="ui-field"><label for="client-start">Subscription start <span class="ui-required" aria-hidden="true">*</span></label>
+                  <input appControl id="client-start" type="date" [ngModel]="client.startDate" (ngModelChange)="patch({ startDate: $event })"></div>
+                @if (client.status === 'Trial') {
+                  <div class="ui-field"><label for="client-trial-end">Trial ends <span class="ui-required" aria-hidden="true">*</span></label>
+                    <input appControl id="client-trial-end" type="date" [attr.min]="client.startDate" [ngModel]="client.trialEndsOn" (ngModelChange)="patch({ trialEndsOn: $event })"></div>
+                }
+                <div class="ui-field"><label for="client-renewal">{{ client.status === 'Trial' ? 'First renewal' : 'Renewal date' }} <span class="ui-required" aria-hidden="true">*</span></label>
+                  <input appControl id="client-renewal" type="date" [attr.min]="client.startDate" [ngModel]="client.renewalDate" (ngModelChange)="patch({ renewalDate: $event })"></div>
+                <label class="ui-checkbox"><input appControl type="checkbox" [ngModel]="client.autoRenew" (ngModelChange)="patch({ autoRenew: $event })"> Renew automatically</label>
+              </div>
+            </section>
+            <aside appPanel class="summary-panel" aria-labelledby="charges-title">
+              <h2 id="charges-title" class="panel-title">Charges</h2>
+              <dl class="charges">
+                <div><dt>Price per seat</dt><dd>{{ rupees.format(plan()?.pricePerSeat ?? 0) }} / month</dd></div>
+                <div><dt>{{ client.seats }} seats × {{ cycleTerms().months }} {{ cycleTerms().months === 1 ? 'month' : 'months' }}</dt><dd>{{ rupees.format((plan()?.pricePerSeat ?? 0) * client.seats * cycleTerms().months) }}</dd></div>
+                @if (cycleTerms().discount) { <div><dt>{{ client.billingCycle }} discount</dt><dd>−{{ cycleTerms().discount * 100 }}%</dd></div> }
+                <div class="total"><dt>Per invoice (excl. GST)</dt><dd>{{ rupees.format(invoice()) }}</dd></div>
+                <div><dt>Monthly recurring revenue</dt><dd>{{ rupees.format(mrr()) }}</dd></div>
+              </dl>
+              <div class="seat-meter">
+                <div class="seat-label"><span>Seats used</span><strong [class.over]="seatsUsed() > client.seats">{{ seatsUsed() }} / {{ client.seats }}</strong></div>
+                <div class="meter" role="meter" aria-label="Seats used" [attr.aria-valuenow]="seatsUsed()" aria-valuemin="0" [attr.aria-valuemax]="client.seats"><span [style.width.%]="seatPercent()" [class.over]="seatsUsed() > client.seats"></span></div>
+                @if (seatsUsed() > client.seats) { <small class="over">More employee records than licensed seats. New employees can’t be added until seats are increased.</small> }
+              </div>
+            </aside>
+          </div>
+        }
+
+        @case ('modules') {
+          @if (note()) { <p class="ui-banner" data-tone="warning" role="status"><app-icon name="triangle-alert" /> {{ note() }}</p> }
+          <section appPanel aria-labelledby="modules-title">
+            <div class="collection-toolbar">
+              <div><h2 id="modules-title">Modules</h2><p class="note">Switched-off modules disappear from the client’s menu and can’t be opened by URL.</p></div>
+              <button type="button" appButton="secondary" (click)="resetModules()">Reset to {{ plan()?.name }} plan</button>
+            </div>
+            @for (group of releases; track group.release) {
+              <fieldset class="module-group">
+                <legend>{{ group.release }}</legend>
+                @for (module of group.modules; track module.key) {
+                  <label class="module-row" [class.off]="!module.available">
+                    <input appControl type="checkbox" [checked]="enabled(module.key) || !!module.locked" [disabled]="!!module.locked || !module.available" (change)="toggleModule(module.key, $any($event.target).checked)">
+                    <span class="module-copy"><strong>{{ module.label }}</strong><small>{{ module.description }}</small></span>
+                    <span class="module-tags">
+                      @if (module.locked) { <app-status tone="neutral">Always on</app-status> }
+                      @else if (!module.available) { <app-status tone="neutral">Planned</app-status> }
+                      @else if (enabled(module.key) && !inPlan(module.key)) { <app-status tone="warning">Add-on</app-status> }
+                      @else if (!enabled(module.key) && inPlan(module.key)) { <app-status tone="neutral">In plan, off</app-status> }
+                      @else if (enabled(module.key)) { <app-status tone="brand">In plan</app-status> }
+                    </span>
+                  </label>
+                }
+              </fieldset>
+            }
+          </section>
+        }
+
+        @case ('companies') {
+          <section appPanel aria-labelledby="companies-title">
+            <div class="collection-toolbar">
+              <div><h2 id="companies-title">Companies <span class="count">{{ client.companies.length }} / {{ plan()?.maximumCompanies }}</span></h2>
+                <p class="note">Each company is a legal entity with its own employees, branches and masters. Company information is shared within this client only.</p></div>
+            </div>
+            @if (client.companies.length) {
+              <app-table-region label="Companies" minWidth="720px">
+                <table>
+                  <thead><tr><th scope="col">Company name</th><th scope="col">Short name</th><th scope="col">Code</th><th scope="col" class="numeric">Employees</th><th scope="col">Created</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                  <tbody>
+                    @for (company of client.companies; track company.id) {
+                      @let employees = employeesIn(company.id);
+                      <tr>
+                        <td><input appControl [attr.aria-label]="'Company name for ' + company.code" maxlength="120" [ngModel]="company.name" (ngModelChange)="updateCompany(company.id, { name: $event })"></td>
+                        <td><input appControl class="short" [attr.aria-label]="'Short name for ' + company.code" maxlength="30" [ngModel]="company.shortName" (ngModelChange)="updateCompany(company.id, { shortName: $event })"></td>
+                        <td>{{ company.code }}</td>
+                        <td class="numeric">{{ employees }}</td>
+                        <td>{{ formatDate(company.createdOn) }}</td>
+                        <td class="row-actions">
+                          <button type="button" appIconButton="quiet" [attr.aria-label]="'Remove ' + company.name" [disabled]="employees > 0 || client.companies.length <= 1"
+                            [title]="employees ? 'Has employee records' : client.companies.length <= 1 ? 'A client needs at least one company' : 'Remove company'" (click)="removeCompany(company)"><app-icon name="trash" /></button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </app-table-region>
+            } @else {
+              <p class="empty-note">No companies yet. If you save without adding one, a company is created from the client name and code.</p>
+            }
+            <div class="add-row" role="group" aria-labelledby="add-company-title">
+              <h3 id="add-company-title">Add company</h3>
+              <div class="ui-form-grid">
+                <div class="ui-field"><label for="new-company-name">Company name</label><input appControl id="new-company-name" maxlength="120" [ngModel]="newCompany().name" (ngModelChange)="newCompany.set({ name: $event, shortName: newCompany().shortName, code: newCompany().code })" (keydown.enter)="$event.preventDefault(); addCompany()"></div>
+                <div class="ui-field"><label for="new-company-short">Short name <span class="ui-optional">Optional</span></label><input appControl id="new-company-short" maxlength="30" [ngModel]="newCompany().shortName" (ngModelChange)="newCompany.set({ name: newCompany().name, shortName: $event, code: newCompany().code })" (keydown.enter)="$event.preventDefault(); addCompany()"></div>
+                <div class="ui-field"><label for="new-company-code">Company code</label><input appControl id="new-company-code" maxlength="16" class="upper" [ngModel]="newCompany().code" (ngModelChange)="newCompany.set({ name: newCompany().name, shortName: newCompany().shortName, code: $event })" (keydown.enter)="$event.preventDefault(); addCompany()"></div>
+                <div class="add-action"><button type="button" appButton="secondary" (click)="addCompany()"><app-icon name="plus" /> Add company</button></div>
+              </div>
+              @if (companyError()) { <p class="ui-field-error" role="alert">{{ companyError() }}</p> }
+            </div>
+          </section>
+        }
+
+        @case ('admins') {
+          <section appPanel aria-labelledby="admins-title">
+            <div class="collection-toolbar">
+              <div><h2 id="admins-title">Client administrators <span class="count">{{ client.admins.length }}</span></h2>
+                <p class="note">They sign in to this client’s workspace and manage its users and roles. Invitations are emailed when you save.</p></div>
+            </div>
+            @if (client.admins.length) {
+              <app-table-region label="Client administrators" minWidth="820px">
+                <table>
+                  <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">MFA</th><th scope="col">Last sign-in</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                  <tbody>
+                    @for (admin of client.admins; track admin.id) {
+                      <tr>
+                        <td><strong>{{ admin.name }}</strong><small class="sub">{{ admin.email }}</small></td>
+                        <td><app-select-field><select appControl [attr.aria-label]="'Role for ' + admin.name" [ngModel]="admin.role" (ngModelChange)="updateAdmin(admin.id, { role: $event })">@for (item of adminRoles; track item.role) { <option [value]="item.role">{{ item.role }}</option> }</select></app-select-field></td>
+                        <td><app-select-field><select appControl [attr.aria-label]="'Status for ' + admin.name" [ngModel]="admin.status" (ngModelChange)="updateAdmin(admin.id, { status: $event })">@for (item of adminStatuses; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></td>
+                        <td>@if (admin.mfaEnrolled) { <app-status tone="success">Enrolled</app-status> } @else { <app-status [tone]="client.security.mfaRequired ? 'warning' : 'neutral'">Not enrolled</app-status> }</td>
+                        <td>{{ admin.lastSignIn ? formatDate(admin.lastSignIn) : 'Never' }}</td>
+                        <td class="row-actions"><button type="button" appIconButton="quiet" [attr.aria-label]="'Remove ' + admin.name" (click)="removeAdmin(admin.id)"><app-icon name="trash" /></button></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </app-table-region>
+            } @else {
+              <p class="empty-note">No administrators yet. Invite the client owner, the person who manages this client’s users and billing.</p>
+            }
+            <div class="add-row" role="group" aria-labelledby="add-admin-title">
+              <h3 id="add-admin-title">Invite administrator</h3>
+              <div class="ui-form-grid">
+                <div class="ui-field"><label for="new-admin-name">Full name</label><input appControl id="new-admin-name" maxlength="80" autocomplete="off" [ngModel]="newAdmin().name" (ngModelChange)="newAdmin.set({ name: $event, email: newAdmin().email, role: newAdmin().role })" (keydown.enter)="$event.preventDefault(); addAdmin()"></div>
+                <div class="ui-field"><label for="new-admin-email">Work email</label><input appControl id="new-admin-email" type="email" maxlength="120" autocomplete="off" [ngModel]="newAdmin().email" (ngModelChange)="newAdmin.set({ name: newAdmin().name, email: $event, role: newAdmin().role })" (keydown.enter)="$event.preventDefault(); addAdmin()"></div>
+                <div class="ui-field"><label for="new-admin-role">Role</label>
+                  <app-select-field><select appControl id="new-admin-role" [ngModel]="newAdmin().role" (ngModelChange)="newAdmin.set({ name: newAdmin().name, email: newAdmin().email, role: $event })">@for (item of adminRoles; track item.role) { <option [value]="item.role">{{ item.role }}</option> }</select></app-select-field></div>
+                <div class="add-action"><button type="button" appButton="secondary" (click)="addAdmin()"><app-icon name="mail" /> Invite</button></div>
+              </div>
+              @if (adminError()) { <p class="ui-field-error" role="alert">{{ adminError() }}</p> }
+              <dl class="role-notes">@for (item of adminRoles; track item.role) { <div><dt>{{ item.role }}</dt><dd>{{ item.detail }}</dd></div> }</dl>
+            </div>
+          </section>
+        }
+
+        @case ('security') {
+          @let security = client.security;
+          <section appPanel class="form-panel" aria-labelledby="data-title">
+            <h2 id="data-title" class="panel-title">Data isolation and backups</h2>
+            <div class="ui-form-grid">
+              <div class="ui-field"><label for="client-isolation">Data isolation</label>
+                <app-select-field><select appControl id="client-isolation" aria-describedby="client-isolation-hint" [ngModel]="security.isolation" (ngModelChange)="patchSecurity({ isolation: $event })">@for (item of isolationModels; track item.id) { <option [value]="item.id">{{ item.id }}</option> }</select></app-select-field>
+                <small class="ui-field-hint" id="client-isolation-hint">{{ isolationDetail() }}</small></div>
+              <div class="ui-field"><label for="client-region">Data region</label>
+                <app-select-field><select appControl id="client-region" [ngModel]="security.region" (ngModelChange)="patchSecurity({ region: $event })">@for (item of regions; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></div>
+              <div class="ui-field"><label for="client-backup">Automated backups</label>
+                <app-select-field><select appControl id="client-backup" [ngModel]="security.backupFrequency" (ngModelChange)="patchSecurity({ backupFrequency: $event })">@for (item of backupFrequencies; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></div>
+              <div class="ui-field"><label for="client-retention">Keep backups for (days)</label>
+                <input appControl id="client-retention" type="number" min="7" max="3650" step="1" [ngModel]="security.retentionDays" (ngModelChange)="patchSecurity({ retentionDays: number($event) })"></div>
+              <div class="ui-field"><span class="ui-field-label">Last backup</span><span class="read-value">{{ security.lastBackup || 'After the first scheduled run' }}</span></div>
+            </div>
+          </section>
+          <section appPanel class="form-panel" aria-labelledby="access-title">
+            <h2 id="access-title" class="panel-title">Sign-in and access</h2>
+            <div class="ui-form-grid">
+              <div class="ui-field"><label for="client-sso">Single sign-on</label>
+                <app-select-field><select appControl id="client-sso" [ngModel]="security.sso" (ngModelChange)="patchSecurity({ sso: $event })">@for (item of ssoProviders; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></div>
+              <div class="ui-field"><label for="client-session">Session timeout (minutes)</label>
+                <input appControl id="client-session" type="number" min="5" max="720" step="1" [ngModel]="security.sessionTimeout" (ngModelChange)="patchSecurity({ sessionTimeout: number($event) })"></div>
+              <label class="ui-checkbox"><input appControl type="checkbox" [ngModel]="security.mfaRequired" (ngModelChange)="patchSecurity({ mfaRequired: $event })"> Require multi-factor sign-in</label>
+              <label class="ui-checkbox"><input appControl type="checkbox" [ngModel]="security.mobileApp" (ngModelChange)="patchSecurity({ mobileApp: $event })"> Allow the mobile app</label>
+              <div class="ui-field wide"><label for="client-ip">Allowed IP addresses <span class="ui-optional">Optional</span></label>
+                <textarea appControl id="client-ip" rows="3" aria-describedby="client-ip-hint" [ngModel]="security.ipAllowlist" (ngModelChange)="patchSecurity({ ipAllowlist: $event })"></textarea>
+                <small class="ui-field-hint" id="client-ip-hint">One IPv4 address or CIDR range per line, for example 203.0.113.0/24. Leave empty to allow sign-in from anywhere.</small></div>
+            </div>
+          </section>
+          <section appPanel class="form-panel" aria-labelledby="api-title">
+            <h2 id="api-title" class="panel-title">API and integrations</h2>
+            <div class="ui-form-grid">
+              <label class="ui-checkbox"><input appControl type="checkbox" [ngModel]="security.apiAccess" (ngModelChange)="patchSecurity({ apiAccess: $event })"> Allow API access</label>
+              @if (security.apiAccess) {
+                <div class="ui-field"><label for="client-rate">Rate limit (requests a minute)</label>
+                  <input appControl id="client-rate" type="number" min="60" max="100000" step="1" [ngModel]="security.apiRateLimit" (ngModelChange)="patchSecurity({ apiRateLimit: number($event) })"></div>
+              }
+            </div>
+            <p class="note pad">API keys are issued by the client’s owner from their workspace settings. Platform administrators never see them.</p>
+          </section>
+        }
+
+        @case ('activity') {
+          <section appPanel aria-labelledby="client-activity-title">
+            <div class="collection-toolbar"><h2 id="client-activity-title">Activity <span class="count">{{ client.activity.length }}</span></h2></div>
+            <app-table-region label="Client activity" minWidth="600px">
+              <table>
+                <thead><tr><th scope="col">When</th><th scope="col">Event</th><th scope="col">By</th></tr></thead>
+                <tbody>@for (entry of client.activity; track entry.id) { <tr><td class="nowrap">{{ when(entry.at) }}</td><td>{{ entry.text }}</td><td>{{ entry.actor }}</td></tr> }</tbody>
+              </table>
+            </app-table-region>
+          </section>
+        }
+      }
+    </app-tabs>
+  </form>
+
+  <dialog #statusDialog appDialog="480px" aria-labelledby="status-title" (close)="pending.set(null)">
+    @if (pendingCopy(); as copy) {
+      <div class="ui-toolbar-confirm">
+        <span class="ui-toolbar-confirm-icon ui-tone" [attr.data-tone]="pending() === 'cancel' ? 'danger' : pending() === 'suspend' ? 'warning' : 'brand'"><app-icon [name]="pending() === 'cancel' ? 'x' : pending() === 'suspend' ? 'pause-circle' : 'check-circle'" /></span>
+        <div>
+          <h2 id="status-title">{{ copy.title }}</h2>
+          <p>{{ copy.body }}</p>
+          @if (copy.reason) {
+            <div class="ui-field reason">
+              <label for="status-reason">Reason <span class="ui-required" aria-hidden="true">*</span></label>
+              <textarea appControl id="status-reason" rows="2" maxlength="200" [attr.aria-invalid]="reasonError()" [attr.aria-describedby]="reasonError() ? 'status-reason-error' : null" [value]="reason()" (input)="reason.set($any($event.target).value); reasonError.set(false)"></textarea>
+              @if (reasonError()) { <p class="ui-field-error" id="status-reason-error">Enter the reason. It is shown to platform staff and recorded in activity.</p> }
+            </div>
+          }
+        </div>
+      </div>
+      <footer class="ui-toolbar-dialog-footer">
+        <button type="button" appButton="secondary" (click)="statusDialog.close()">Keep as is</button>
+        <button type="button" appButton="primary" [class.ui-button-danger]="pending() === 'cancel'" (click)="confirmStatus()">{{ copy.confirm }}</button>
+      </footer>
+    }
+  </dialog>
+} @else {
+  <header class="workspace-page-header page-heading"><div><h1>Client not found</h1><p>This client doesn’t exist or was removed.</p></div></header>
+  <a appButton="secondary" routerLink="/platform"><app-icon name="arrow-left" /> Back to clients</a>
+}

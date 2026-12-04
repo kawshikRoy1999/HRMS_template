@@ -7,6 +7,10 @@
         <p>Create an employee record for {{ company().name }} and start onboarding.</p>
       </div>
     </header>
+    @if (seats().full) {
+      <p class="ui-banner seat-banner" data-tone="warning" role="alert"><app-icon name="lock" />
+        {{ seats().clientName }} is using all {{ seats().licensed }} licensed seats ({{ seats().used }} employee records). Ask a platform administrator to add seats before adding employees.</p>
+    }
 
     <form class="employee-form" [formGroup]="employeeForm" (ngSubmit)="saveEmployee()" novalidate>
       <section appPanel class="form-section" aria-labelledby="identity-heading">
@@ -103,7 +107,7 @@
         <p>New records start in <strong>Onboarding</strong>.</p>
         <div class="page-actions">
           <a routerLink="/employees" appButton="secondary">Cancel</a>
-          <button type="submit" appButton="primary">Create employee</button>
+          <button type="submit" appButton="primary" [disabled]="seats().full">Create employee</button>
         </div>
       </div>
     </form>

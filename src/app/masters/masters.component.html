@@ -1,7 +1,7 @@
 @if (catalog(); as selected) {
   @if (recordId() && (recordId() === 'new' || record())) {
     <header class="workspace-page-header page-heading">
-      <div><h1>{{ record() ? 'Edit record' : 'New record' }}</h1><p>{{ selected.title }} · {{ selected.shared ? 'Shared catalog' : company().name }}</p></div>
+      <div><h1>{{ record() ? 'Edit record' : 'New record' }}</h1><p>{{ selected.title }} · {{ scopeLabel(selected) }}</p></div>
       <a appButton="secondary" [routerLink]="['/masters', selected.slug]"><app-icon name="arrow-left" /> {{ selected.title }}</a>
     </header>
     <app-record-toolbar class="sticky-toolbar" [actions]="toolbarActions()" [noun]="noun(selected)" [plural]="selected.title.toLowerCase()"
@@ -88,7 +88,7 @@
     </form>
   } @else {
     <header class="workspace-page-header page-heading">
-      <div><h1>{{ selected.title }}</h1><p>{{ selected.shared ? 'Shared catalog across demo companies' : company().name }}</p></div>
+      <div><h1>{{ selected.title }}</h1><p>{{ scopeLabel(selected) }}</p></div>
       <div class="page-actions">
         <a appButton="secondary" routerLink="/masters"><app-icon name="arrow-left" /> Master data</a>
       </div>

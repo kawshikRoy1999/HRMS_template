@@ -254,3 +254,4 @@
   .card-heading p { font-size: 11px; }
   .metric-card { grid-template-rows: minmax(30px, auto) auto auto; padding-inline: 9px; }
 }
+.empty-activity { color: var(--muted); }

@@ -35,7 +35,10 @@ export interface MasterCatalog {
   title: string;
   group: string;
   primary: string;
+  /** Platform-wide catalog (states, banks, currencies) used by every client. */
   shared: boolean;
+  /** Kept once per client (tenant) and used by all of that client's companies, never visible to other clients. */
+  tenant?: boolean;
   unique: readonly (readonly string[])[];
   /** Guide reference shown in Help, e.g. "Masters → Branch (figures 9–11)". */
   guide?: string;
@@ -61,7 +64,7 @@ export const reservedAttendanceCodes: Record<string, string> = {
 
 export const masterCatalogs: readonly MasterCatalog[] = [
   // ---------------- Organization ----------------
-  { table: 'Company', slug: 'company', title: 'Company information', group: 'Organization', primary: 'LegalName', shared: true, unique: [['CompanyCode']],
+  { table: 'Company', slug: 'company', title: 'Company information', group: 'Organization', primary: 'LegalName', shared: false, tenant: true, unique: [['CompanyCode']],
     guide: 'Masters → Company Information (figures 6, 7 and 8)', fields: [
     { key: 'CompanyCode', label: 'Company short code', type: 'text', required: true, maxLength: 16, section: 'Company details' },
     { key: 'LegalName', label: 'Name of the company', type: 'text', required: true, maxLength: 200, section: 'Company details' },

@@ -25,7 +25,8 @@ export class MastersComponent {
   private readonly router = inject(Router);
   private readonly store = inject(MasterStore);
   private readonly people = inject(EmployeeStore);
-  protected readonly company = inject(WorkspaceService).company;
+  private readonly workspace = inject(WorkspaceService);
+  protected readonly company = this.workspace.company;
   private readonly params = toSignal(this.route.paramMap, { initialValue: this.route.snapshot.paramMap });
   protected readonly catalogSlug = computed(() => this.params().get('catalog'));
   protected readonly catalog = computed(() => masterCatalogs.find(item => item.slug === this.catalogSlug()));
@@ -181,13 +182,17 @@ export class MastersComponent {
     const label = (key: string) => catalog.fields.find(field => field.key === key)?.label ?? key;
     return [
       ...(catalog.guide ? [`Guide reference: ${catalog.guide}.`] : []),
-      `${catalog.title} belong to the ${catalog.group} group${catalog.shared ? ' and are shared by every company' : ` and are kept per company (${this.company().name})`}.`,
+      `${catalog.title} belong to the ${catalog.group} group${catalog.shared ? ' and are shared by every client on the platform' : catalog.tenant ? ` and are shared by the companies of ${this.workspace.client().name} only` : ` and are kept per company (${this.company().name})`}.`,
       'Fields marked * are required. Save checks required values, linked records and date ranges.',
       ...catalog.unique.map(keys => `Each record needs a unique ${keys.map(label).join(' + ')}.`),
       'A record that other records point to can’t be deleted until those records change.',
       'Excel exports every column as a CSV file that opens in Excel. Print gives a clean copy without the app around it.',
     ];
   });
+
+  protected scopeLabel(catalog: MasterCatalog): string {
+    return catalog.shared ? 'Platform catalog shared by all clients' : catalog.tenant ? `${this.workspace.client().name} · all companies` : this.company().name;
+  }
 
   protected noun(catalog: MasterCatalog): string {
     const title = catalog.title.toLowerCase();
@@ -242,7 +247,7 @@ export class MastersComponent {
   protected printRecords(): void {
     const catalog = this.catalog();
     if (!catalog) return;
-    const subtitle = `${catalog.shared ? 'Shared catalog' : this.company().name} · ${catalog.group}`;
+    const subtitle = `${this.scopeLabel(catalog)} · ${catalog.group}`;
     const record = this.record();
     if (record) {
       printDocument(this.recordLabel(catalog, record), `${catalog.title} · ${subtitle}`, [

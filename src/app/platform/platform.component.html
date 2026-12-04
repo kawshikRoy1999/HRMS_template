@@ -1,0 +1,134 @@
+<header class="workspace-page-header page-heading">
+  <div>
+    <h1>Client administration</h1>
+    <p>Client organisations, subscriptions and modules across the HR Xpert platform.</p>
+  </div>
+  <a appButton="primary" routerLink="/platform/clients/new"><app-icon name="plus" /> Add client</a>
+</header>
+
+@if (feedback) { <p class="ui-banner" data-tone="success" role="status"><app-icon name="check-circle" /> {{ feedback }}</p> }
+@if (unknownSection()) { <p class="ui-banner" data-tone="danger" role="alert">That page is unavailable. Showing the client list.</p> }
+
+<div appPanel class="ui-metrics" aria-label="Platform summary">
+  @let m = metrics();
+  <article class="ui-metric">
+    <span class="ui-tone" data-tone="brand"><app-icon name="building" /></span>
+    <div><h2>Active clients</h2><strong>{{ m.active }}</strong><p>{{ m.trials }} on trial</p></div>
+  </article>
+  <article class="ui-metric">
+    <span class="ui-tone" data-tone="info"><app-icon name="users" /></span>
+    <div><h2>Seats in use</h2><strong>{{ m.seatsUsed }}<small> / {{ m.seatsLicensed }}</small></strong><p>Active and trial clients</p></div>
+  </article>
+  <article class="ui-metric">
+    <span class="ui-tone" data-tone="success"><app-icon name="wallet" /></span>
+    <div><h2>Monthly recurring revenue</h2><strong>{{ rupees.format(m.mrr) }}</strong><p>Active subscriptions, excl. GST</p></div>
+  </article>
+  <article class="ui-metric">
+    <span class="ui-tone" [attr.data-tone]="m.attention ? 'warning' : 'neutral'"><app-icon name="triangle-alert" /></span>
+    <div><h2>Needs attention</h2><strong>{{ m.attention }}</strong><p>Suspended, trial ending or over seats</p></div>
+  </article>
+</div>
+
+<app-tabs label="Client administration" idPrefix="platform" [tabs]="tabs" [selected]="section()" (selectedChange)="selectSection($event)">
+  @switch (section()) {
+    @case ('clients') {
+      <section appPanel aria-labelledby="clients-title">
+        <div class="collection-toolbar">
+          <h2 id="clients-title">Clients <span class="count">{{ filtered().length }}</span></h2>
+          <div class="filters">
+            <app-search-field class="client-search"><input appControl type="search" aria-label="Search clients" placeholder="Search name, code or contact" [value]="search()" (input)="search.set($any($event.target).value)"></app-search-field>
+            <app-select-field><select appControl aria-label="Filter by status" [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value)">
+              <option value="">All statuses</option>@for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }
+            </select></app-select-field>
+            <app-select-field><select appControl aria-label="Filter by plan" [value]="planFilter()" (change)="planFilter.set($any($event.target).value)">
+              <option value="">All plans</option>@for (plan of plans; track plan.id) { <option [value]="plan.id">{{ plan.name }}</option> }
+            </select></app-select-field>
+            <button type="button" appButton="secondary" [disabled]="!filtered().length" (click)="exportClients()"><app-icon name="download" /> Excel</button>
+          </div>
+        </div>
+        @if (filtered().length) {
+          <app-table-region label="Clients" minWidth="900px">
+            <table>
+              <thead><tr>
+                <th scope="col">Client</th><th scope="col">Plan</th><th scope="col">Status</th><th scope="col" class="numeric">Companies</th>
+                <th scope="col" class="numeric">Seats used</th><th scope="col">Trial ends / renews</th><th scope="col" class="numeric">MRR</th>
+              </tr></thead>
+              <tbody>
+                @for (row of filtered(); track row.client.id) {
+                  <tr>
+                    <td><a class="row-link" [routerLink]="['/platform/clients', row.client.id]">{{ row.client.name }}</a><small class="sub">{{ row.client.code }} · {{ row.client.subdomain }}.hrxpert.app</small></td>
+                    <td>{{ row.plan }}<small class="sub">{{ row.client.billingCycle }}</small></td>
+                    <td><app-status [tone]="statusTone(row.client.status)">{{ row.client.status }}</app-status></td>
+                    <td class="numeric">{{ row.client.companies.length }}</td>
+                    <td class="numeric">
+                      <span [class.over]="row.overSeats">{{ row.used }} / {{ row.client.seats }}</span>
+                      @if (row.overSeats) { <small class="sub over">Over licence</small> }
+                    </td>
+                    <td>{{ row.due.date }}@if (row.due.detail) { <small class="sub" [class.urgent]="row.due.urgent">{{ row.due.detail }}</small> }</td>
+                    <td class="numeric">{{ row.mrr ? rupees.format(row.mrr) : '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </app-table-region>
+        } @else {
+          <div class="empty"><strong>No matching clients</strong><button type="button" appButton="secondary" (click)="clearFilters()">Clear filters</button></div>
+        }
+      </section>
+    }
+    @case ('plans') {
+      <div class="plan-cards">
+        @for (plan of plans; track plan.id) {
+          <article appPanel class="plan-card" [attr.aria-labelledby]="'plan-' + plan.id">
+            <h2 [id]="'plan-' + plan.id">{{ plan.name }}</h2>
+            <p>{{ plan.summary }}</p>
+            <strong class="price">{{ rupees.format(plan.pricePerSeat) }}<small> per employee / month</small></strong>
+            <dl class="ui-detail-list">
+              <div><dt>Minimum seats</dt><dd>{{ plan.minimumSeats }}</dd></div>
+              <div><dt>Companies</dt><dd>Up to {{ plan.maximumCompanies }}</dd></div>
+              <div><dt>Storage</dt><dd>{{ plan.storageGb }} GB</dd></div>
+              <div><dt>Support</dt><dd>{{ plan.support }}</dd></div>
+              <div><dt>Clients on plan</dt><dd>{{ planClients().get(plan.id) }}</dd></div>
+            </dl>
+          </article>
+        }
+      </div>
+      <section appPanel aria-labelledby="matrix-title">
+        <div class="collection-toolbar"><h2 id="matrix-title">Module matrix</h2><p class="note">Quarterly billing saves 5% and annual billing saves 15%. Modules outside a plan can be added to a client as add-ons.</p></div>
+        <app-table-region label="Modules by plan" minWidth="760px">
+          <table class="matrix">
+            <thead><tr><th scope="col">Module</th>@for (plan of plans; track plan.id) { <th scope="col" class="center">{{ plan.name }}</th> }</tr></thead>
+            @for (group of releases; track group.release) {
+              <tbody>
+                <tr class="group-row"><th scope="rowgroup" [attr.colspan]="plans.length + 1">{{ group.release }}</th></tr>
+                @for (module of group.modules; track module.key) {
+                  <tr>
+                    <th scope="row"><span class="module-name">{{ module.label }}</span>@if (!module.available) { <app-status tone="neutral">Planned</app-status> }<small class="sub">{{ module.description }}</small></th>
+                    @for (plan of plans; track plan.id) {
+                      <td class="center">@if (includes(plan.id, module.key)) { <app-icon name="check" class="yes" /><span class="visually-hidden">Included</span> } @else { <span aria-label="Not included">—</span> }</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            }
+          </table>
+        </app-table-region>
+      </section>
+    }
+    @case ('activity') {
+      <section appPanel aria-labelledby="activity-title">
+        <div class="collection-toolbar"><h2 id="activity-title">Platform activity <span class="count">{{ activity().length }}</span></h2><p class="note">Subscription, status, module and support-access changes for every client.</p></div>
+        <app-table-region label="Platform activity" minWidth="700px">
+          <table>
+            <thead><tr><th scope="col">When</th><th scope="col">Client</th><th scope="col">Event</th><th scope="col">By</th></tr></thead>
+            <tbody>
+              @for (entry of activity(); track entry.client.id + entry.id) {
+                <tr><td class="nowrap">{{ when(entry.at) }}</td><td><a class="row-link" [routerLink]="['/platform/clients', entry.client.id]">{{ entry.client.name }}</a></td><td>{{ entry.text }}</td><td>{{ entry.actor }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </app-table-region>
+      </section>
+    }
+  }
+</app-tabs>

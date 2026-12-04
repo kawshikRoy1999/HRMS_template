@@ -1,0 +1,273 @@
+import { Injectable, computed, signal } from '@angular/core';
+import { AdminRole, AdminStatus, BillingCycle, ClientStatus, ModuleKey, planById, platformModules } from './platform-catalog';
+
+/** A company (legal entity) inside a client's workspace. Its id keys all of that company's HR data. */
+export interface ClientCompany {
+  id: string;
+  name: string;
+  shortName: string;
+  initials: string;
+  code: string;
+  accent: 'brand' | 'info' | 'warm';
+  createdOn: string;
+}
+
+export interface ClientAdmin {
+  id: string;
+  name: string;
+  email: string;
+  role: AdminRole;
+  status: AdminStatus;
+  mfaEnrolled: boolean;
+  lastSignIn: string;
+}
+
+export interface ClientActivity {
+  id: string;
+  at: string;
+  actor: string;
+  text: string;
+}
+
+export interface ClientSecurity {
+  isolation: string;
+  region: string;
+  backupFrequency: string;
+  retentionDays: number;
+  lastBackup: string;
+  mfaRequired: boolean;
+  sso: string;
+  sessionTimeout: number;
+  ipAllowlist: string;
+  mobileApp: boolean;
+  apiAccess: boolean;
+  apiRateLimit: number;
+}
+
+/** A client organisation (tenant) that subscribes to the product. */
+export interface Client {
+  id: string;
+  code: string;
+  name: string;
+  legalName: string;
+  industry: string;
+  size: string;
+  country: string;
+  timeZone: string;
+  subdomain: string;
+  gstin: string;
+  address: string;
+  billingContact: string;
+  billingEmail: string;
+  billingPhone: string;
+  accountManager: string;
+  notes: string;
+  status: ClientStatus;
+  statusReason: string;
+  planId: string;
+  billingCycle: BillingCycle;
+  seats: number;
+  startDate: string;
+  trialEndsOn: string;
+  renewalDate: string;
+  autoRenew: boolean;
+  paymentMethod: string;
+  modules: ModuleKey[];
+  companies: ClientCompany[];
+  admins: ClientAdmin[];
+  security: ClientSecurity;
+  activity: ClientActivity[];
+  createdOn: string;
+}
+
+export const PLATFORM_ACTOR = 'Platform administrator';
+const storageKey = 'hr-xpert.platform.v1.clients';
+
+export function today(): string {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+export function addDays(date: string, days: number): string {
+  const value = new Date(`${date}T00:00:00`);
+  value.setDate(value.getDate() + days);
+  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+}
+
+/** Renewal date for a term starting on `date`: the day before the same date `months` later. */
+export function addMonths(date: string, months: number): string {
+  const value = new Date(`${date}T00:00:00`);
+  value.setMonth(value.getMonth() + months);
+  value.setDate(value.getDate() - 1);
+  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+}
+
+export function daysUntil(date: string): number {
+  if (!date) return Number.NaN;
+  return Math.round((new Date(`${date}T00:00:00`).getTime() - new Date(`${today()}T00:00:00`).getTime()) / 86_400_000);
+}
+
+export function initialsOf(name: string): string {
+  return name.trim().split(/\s+/).slice(0, 2).map(word => word.charAt(0).toUpperCase()).join('') || '?';
+}
+
+export function slugOf(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+export function defaultSecurity(): ClientSecurity {
+  return {
+    isolation: 'Shared database', region: 'India (Mumbai)', backupFrequency: 'Daily', retentionDays: 30, lastBackup: '',
+    mfaRequired: true, sso: 'None (password + MFA)', sessionTimeout: 30, ipAllowlist: '', mobileApp: true, apiAccess: false, apiRateLimit: 600,
+  };
+}
+
+/** Modules switched on for a plan (roadmap modules stay off until they ship). */
+export function planModules(planId: string): ModuleKey[] {
+  const included = new Set(planById(planId)?.modules ?? ['core-hr']);
+  return platformModules.filter(module => module.locked || (module.available && included.has(module.key))).map(module => module.key);
+}
+
+export function blankClient(): Client {
+  const start = today();
+  return {
+    id: '', code: '', name: '', legalName: '', industry: '', size: '', country: 'IN', timeZone: 'Asia/Kolkata', subdomain: '', gstin: '', address: '',
+    billingContact: '', billingEmail: '', billingPhone: '', accountManager: '', notes: '',
+    status: 'Trial', statusReason: '', planId: 'starter', billingCycle: 'Monthly', seats: 25, startDate: start, trialEndsOn: addDays(start, 30),
+    renewalDate: addDays(start, 30), autoRenew: true, paymentMethod: 'Bank transfer (invoice)', modules: planModules('starter'),
+    companies: [], admins: [], security: defaultSecurity(), activity: [], createdOn: start,
+  };
+}
+
+const seedClients: Client[] = [
+  {
+    id: 'acme-group', code: 'ACME', name: 'Acme Group', legalName: 'Acme Group Holdings Private Limited', industry: 'Information technology', size: '201–500', country: 'IN', timeZone: 'Asia/Kolkata',
+    subdomain: 'acme', gstin: '29ABCDE1234F1Z5', address: '4th Floor, Prestige Tower, Residency Road, Bengaluru 560025',
+    billingContact: 'Ananya Sharma', billingEmail: 'billing@acme.example', billingPhone: '080 4123 4567', accountManager: 'Rahul Verma', notes: 'Group with two operating companies. Payroll go-live planned for Phase 2.',
+    status: 'Active', statusReason: '', planId: 'enterprise', billingCycle: 'Annual', seats: 250, startDate: '2026-04-01', trialEndsOn: '', renewalDate: '2027-03-31', autoRenew: true, paymentMethod: 'NACH auto-debit',
+    modules: planModules('enterprise'),
+    companies: [
+      { id: 'acme', name: 'Acme Technologies', shortName: 'Acme', initials: 'A', code: 'ACME', accent: 'brand', createdOn: '2026-04-01' },
+      { id: 'northstar', name: 'Northstar Services', shortName: 'Northstar', initials: 'N', code: 'NORTHSTAR', accent: 'info', createdOn: '2026-04-01' },
+    ],
+    admins: [
+      { id: 'adm-1', name: 'Ananya Sharma', email: 'ananya.sharma@acme.example', role: 'Client owner', status: 'Active', mfaEnrolled: true, lastSignIn: '2026-12-04' },
+      { id: 'adm-2', name: 'Meera Shah', email: 'meera.shah@acme.example', role: 'HR administrator', status: 'Active', mfaEnrolled: true, lastSignIn: '2026-12-03' },
+      { id: 'adm-3', name: 'Neha Kapoor', email: 'neha.kapoor@acme.example', role: 'Payroll administrator', status: 'Invited', mfaEnrolled: false, lastSignIn: '' },
+    ],
+    security: { ...defaultSecurity(), isolation: 'Dedicated schema', backupFrequency: 'Every 6 hours', retentionDays: 90, lastBackup: '2026-12-04 06:00', sso: 'Microsoft Entra ID', ipAllowlist: '203.0.113.0/24', apiAccess: true },
+    activity: [
+      { id: 'act-3', at: '2026-11-20T11:05:00', actor: PLATFORM_ACTOR, text: 'Licensed seats changed from 200 to 250.' },
+      { id: 'act-2', at: '2026-04-01T10:00:00', actor: PLATFORM_ACTOR, text: 'Trial converted to Active on the Enterprise plan (annual billing).' },
+      { id: 'act-1', at: '2026-03-02T09:30:00', actor: PLATFORM_ACTOR, text: 'Client created and workspace provisioned.' },
+    ],
+    createdOn: '2026-03-02',
+  },
+  {
+    id: 'meridian-retail', code: 'MERIDIAN', name: 'Meridian Retail', legalName: 'Meridian Retail Private Limited', industry: 'Retail', size: '51–200', country: 'IN', timeZone: 'Asia/Kolkata',
+    subdomain: 'meridian', gstin: '27AAKCM4321Q1Z2', address: 'Unit 12, Phoenix Market City, LBS Marg, Mumbai 400070',
+    billingContact: 'Farhan Qureshi', billingEmail: 'accounts@meridian.example', billingPhone: '022 6600 1200', accountManager: 'Rahul Verma', notes: 'Evaluating attendance with biometric devices across 6 stores.',
+    status: 'Trial', statusReason: '', planId: 'starter', billingCycle: 'Monthly', seats: 40, startDate: '2026-11-18', trialEndsOn: '2026-12-18', renewalDate: '2026-12-18', autoRenew: false, paymentMethod: 'Bank transfer (invoice)',
+    modules: planModules('starter'),
+    companies: [{ id: 'meridian', name: 'Meridian Retail', shortName: 'Meridian', initials: 'M', code: 'MERIDIAN', accent: 'warm', createdOn: '2026-11-18' }],
+    admins: [{ id: 'adm-1', name: 'Farhan Qureshi', email: 'farhan.qureshi@meridian.example', role: 'Client owner', status: 'Active', mfaEnrolled: true, lastSignIn: '2026-12-02' }],
+    security: { ...defaultSecurity(), lastBackup: '2026-12-04 02:00' },
+    activity: [{ id: 'act-1', at: '2026-11-18T15:20:00', actor: PLATFORM_ACTOR, text: '30-day trial started on the Starter plan.' }],
+    createdOn: '2026-11-18',
+  },
+  {
+    id: 'harbor-logistics', code: 'HARBOR', name: 'Harbor Logistics', legalName: 'Harbor Logistics LLP', industry: 'Logistics', size: '201–500', country: 'IN', timeZone: 'Asia/Kolkata',
+    subdomain: 'harbor', gstin: '33AAHFH7788K1Z9', address: 'Plot 7, SIPCOT Industrial Park, Chennai 602105',
+    billingContact: 'Lakshmi Iyer', billingEmail: 'finance@harbor.example', billingPhone: '044 2715 3300', accountManager: 'Divya Menon', notes: '',
+    status: 'Suspended', statusReason: 'Invoice INV-2026-0912 is 45 days overdue.', planId: 'professional', billingCycle: 'Quarterly', seats: 120, startDate: '2026-06-01', trialEndsOn: '', renewalDate: '2026-12-31', autoRenew: true, paymentMethod: 'Bank transfer (invoice)',
+    modules: planModules('professional'),
+    companies: [{ id: 'harbor', name: 'Harbor Logistics', shortName: 'Harbor', initials: 'H', code: 'HARBOR', accent: 'info', createdOn: '2026-06-01' }],
+    admins: [{ id: 'adm-1', name: 'Lakshmi Iyer', email: 'lakshmi.iyer@harbor.example', role: 'Client owner', status: 'Active', mfaEnrolled: false, lastSignIn: '2026-10-14' }],
+    security: { ...defaultSecurity(), lastBackup: '2026-12-04 02:00' },
+    activity: [
+      { id: 'act-2', at: '2026-11-25T09:00:00', actor: PLATFORM_ACTOR, text: 'Suspended: Invoice INV-2026-0912 is 45 days overdue.' },
+      { id: 'act-1', at: '2026-06-01T12:00:00', actor: PLATFORM_ACTOR, text: 'Client created on the Professional plan (quarterly billing).' },
+    ],
+    createdOn: '2026-06-01',
+  },
+];
+
+function readClients(): Client[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+    if (Array.isArray(parsed) && parsed.length) return parsed as Client[];
+  } catch {
+    // Fall back to the demo clients.
+  }
+  return seedClients;
+}
+
+/**
+ * Client (tenant) registry for SaaS administration. Every company belongs to exactly one client, and the
+ * workspace only ever shows the companies of the client the user signed in to: that is the tenant boundary.
+ */
+@Injectable({ providedIn: 'root' })
+export class TenantStore {
+  private readonly state = signal<Client[]>(readClients());
+  readonly clients = this.state.asReadonly();
+  readonly companies = computed(() => this.state().flatMap(client => client.companies.map(company => ({ company, client }))));
+
+  client(id: string | null | undefined): Client | undefined {
+    return this.state().find(client => client.id === id);
+  }
+
+  clientForCompany(companyId: string): Client | undefined {
+    return this.state().find(client => client.companies.some(company => company.id === companyId));
+  }
+
+  /** Saves a client. A new client (no id) gets an id and a "created" entry; `changes` are added to its activity. */
+  save(client: Client, changes: readonly string[]): Client | undefined {
+    const isNew = !client.id;
+    const id = isNew ? this.uniqueClientId(client.code || client.name) : client.id;
+    const entries = (isNew ? ['Client created and workspace provisioned.', ...changes] : changes).map(text => this.entry(text));
+    const saved: Client = { ...client, id, activity: [...entries.reverse(), ...client.activity] };
+    const next = isNew ? [...this.state(), saved] : this.state().map(item => item.id === id ? saved : item);
+    return this.persist(next) ? saved : undefined;
+  }
+
+  setStatus(id: string, status: ClientStatus, reason: string, message: string): boolean {
+    return this.persist(this.state().map(client => client.id === id
+      ? { ...client, status, statusReason: reason, activity: [this.entry(message), ...client.activity] }
+      : client));
+  }
+
+  log(id: string, text: string): void {
+    this.persist(this.state().map(client => client.id === id ? { ...client, activity: [this.entry(text), ...client.activity] } : client));
+  }
+
+  /** Company ids are global keys for HR data, so they must be unique across every client. */
+  uniqueCompanyId(name: string, taken: readonly string[] = []): string {
+    const used = new Set([...this.companies().map(item => item.company.id), ...taken]);
+    const base = slugOf(name) || 'company';
+    let id = base;
+    for (let index = 2; used.has(id); index++) id = `${base}-${index}`;
+    return id;
+  }
+
+  private uniqueClientId(text: string): string {
+    const used = new Set(this.state().map(client => client.id));
+    const base = slugOf(text) || 'client';
+    let id = base;
+    for (let index = 2; used.has(id); index++) id = `${base}-${index}`;
+    return id;
+  }
+
+  private entry(text: string): ClientActivity {
+    return { id: crypto.randomUUID(), at: new Date().toISOString(), actor: PLATFORM_ACTOR, text };
+  }
+
+  private persist(next: Client[]): boolean {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      return false;
+    }
+    this.state.set(next);
+    return true;
+  }
+}

@@ -438,3 +438,4 @@ thead th:nth-child(5) { width: 16%; }
 .profile-grid .section-intro { flex-wrap: wrap; }
 .profile-grid .section-intro > div { flex: 1 1 200px; }
 .profile-toolbar { position: sticky; top: var(--topbar-height, 52px); z-index: 5; }
+.seat-banner { margin-bottom: var(--section-gap); }

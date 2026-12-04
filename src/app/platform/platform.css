@@ -1,0 +1,27 @@
+:host { display: block; }
+.page-heading { margin-bottom: 16px; }
+.ui-banner { margin-bottom: var(--section-gap); }
+h2 { margin: 0; font-size: 15px; font-weight: 680; letter-spacing: -.015em; }
+.collection-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding: 10px var(--panel-padding); }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.client-search { width: min(100%, 250px); }
+.count { display: inline-block; margin-left: 5px; padding: 1px 5px; background: var(--accent-soft); color: var(--accent-hover); font-size: 12px; font-variant-numeric: tabular-nums; }
+.note { margin: 0; color: var(--muted); font-size: 12px; }
+.row-link { color: var(--accent-hover); font-weight: 650; text-decoration: none; }
+.row-link:hover { text-decoration: underline; }
+.sub { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; font-weight: 400; }
+.over, .sub.over { color: var(--error); font-weight: 650; }
+.sub.urgent { color: var(--warning); font-weight: 650; }
+.nowrap { white-space: nowrap; }
+.empty { display: grid; justify-items: start; gap: 6px; padding: 13px var(--panel-padding); border-top: 1px solid var(--border); }
+.plan-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--section-gap); }
+.plan-card { display: grid; align-content: start; gap: 8px; padding: 14px var(--panel-padding); border-top: 3px solid var(--accent); }
+.plan-card p { margin: 0; color: var(--muted); font-size: 13px; }
+.price { color: var(--ink); font-size: 22px; font-weight: 720; font-variant-numeric: tabular-nums; }
+.price small { color: var(--muted); font-size: 12px; font-weight: 500; }
+.matrix th[scope='row'] { font-weight: 400; text-align: start; }
+.module-name { margin-right: 6px; font-weight: 650; }
+.matrix .center { text-align: center; }
+.matrix .yes { color: var(--accent); font-size: 17px; }
+.group-row th { padding-block: 6px; background: var(--canvas); color: var(--accent-hover); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-align: start; text-transform: uppercase; }
+@media (max-width: 580px) { .client-search { width: 100%; } }
