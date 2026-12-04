@@ -308,7 +308,7 @@ thead th:nth-child(5) { width: 16%; }
 
 .profile-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
   gap: var(--section-gap, 14px);
 }
 
@@ -386,7 +386,6 @@ thead th:nth-child(5) { width: 16%; }
 /* Applicable From dialog and organization history (Employee Master → Organization → Employee Details). */
 .section-action { margin-left: auto; }
 .profile-section > .success-banner { margin-bottom: 11px; }
-.history-section { grid-column: 1 / -1; }
 
 .dialog-header { display: flex; justify-content: space-between; align-items: start; gap: 10px; padding: 12px var(--panel-padding, 14px); border-bottom: 1px solid var(--border); }
 .dialog-header h2 { margin: 2px 0 0; font-size: 20px; font-weight: 690; line-height: 1.2; letter-spacing: -.025em; }
@@ -402,3 +401,39 @@ thead th:nth-child(5) { width: 16%; }
   .dialog-grid { grid-template-columns: 1fr; }
   .section-intro:has(.section-action) { flex-wrap: wrap; }
 }
+
+/* Employee Master banner and setup progress */
+.profile-header { align-items: start; }
+.profile-header.has-left { border-inline-start: 3px solid var(--error); }
+.profile-photo { object-fit: cover; }
+.profile-facts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+.profile-facts li { display: inline-flex; align-items: center; gap: 5px; }
+.profile-facts app-icon { width: 14px; height: 14px; color: var(--accent); }
+.profile-status { display: grid; justify-items: end; gap: 4px; }
+.left-date { color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+.setup-strip { display: grid; gap: 8px; padding: 10px var(--panel-padding, 14px); }
+.setup-strip-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.setup-strip-title h2 { font-size: 14px; }
+.setup-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.setup-meter { flex: 1 1 120px; max-width: 260px; height: 6px; background: var(--neutral-bg); }
+.setup-meter span { display: block; height: 100%; background: var(--gradient-highlight); transition: width .25s ease; }
+.setup-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.setup-step { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 42px; padding: 6px 8px; border: 1px solid var(--border); background: var(--surface); text-align: start; }
+.setup-step:hover { border-color: var(--accent); background: var(--accent-soft); }
+.setup-step[aria-current='step'] { border-color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+.setup-step span { display: grid; min-width: 0; }
+.setup-step strong { overflow: hidden; font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.setup-step small { color: var(--muted); font-size: 11px; }
+
+@container employees (max-width: 900px) {
+  .setup-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .profile-grid { grid-template-columns: 1fr; }
+}
+
+@container employees (max-width: 460px) {
+  .setup-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .profile-status { grid-column: 2; justify-items: start; }
+}
+.profile-grid .section-intro { flex-wrap: wrap; }
+.profile-grid .section-intro > div { flex: 1 1 200px; }

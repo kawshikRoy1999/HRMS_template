@@ -1,0 +1,103 @@
+<div class="tab-toolbar">
+  <div>
+    <h2>{{ title() }}</h2>
+    @if (description()) { <p class="tab-subtitle">{{ description() }}</p> }
+  </div>
+  <button type="button" appButton="primary" (click)="open()"><app-icon name="plus" /> Add {{ schema().singular }}</button>
+</div>
+
+@if (isFamily()) {
+  <div appPanel class="share-summary" role="group" aria-label="Nomination totals">
+    @for (scheme of schemes; track scheme.key) {
+      <div>
+        <span>{{ scheme.label }} nomination</span>
+        <app-status [tone]="shareTone(shareTotals()[scheme.key])">{{ shareTotals()[scheme.key] }}% of 100%</app-status>
+      </div>
+    }
+  </div>
+}
+
+<section appPanel [attr.aria-labelledby]="schema().tab + '-heading'">
+  <header class="heads-header padded">
+    <h3 [id]="schema().tab + '-heading'">{{ title() }} <span class="count">{{ rows().length }}</span></h3>
+  </header>
+  @if (rows().length) {
+    <app-table-region [label]="title()" minWidth="680px">
+      <table>
+        <thead>
+          <tr>
+            @for (column of columns(); track column.key) {
+              <th scope="col" [class.numeric]="column.type === 'number'">{{ column.label }}</th>
+            }
+            <th scope="col" class="actions-col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr>
+              @for (column of columns(); track column.key; let first = $first) {
+                @if (first) {
+                  <th scope="row">{{ cell(row, column.key) }}</th>
+                } @else {
+                  <td [class.numeric]="column.type === 'number'" [class.date-cell]="column.type === 'date'">{{ cell(row, column.key) || '—' }}</td>
+                }
+              }
+              <td class="row-actions">
+                <button type="button" appIconButton="quiet" [attr.aria-label]="'Edit ' + primary(row)" (click)="open(row)"><app-icon name="pencil" /></button>
+                <button type="button" appIconButton="quiet" [attr.aria-label]="'Remove ' + primary(row)" (click)="confirmRemove(row)"><app-icon name="trash" /></button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </app-table-region>
+  } @else {
+    <div class="tab-empty inline">
+      <span class="section-icon ui-tone"><app-icon [name]="isFamily() ? 'users' : 'briefcase'" /></span>
+      <h3>No {{ schema().plural }} yet</h3>
+      <p>Use Add {{ schema().singular }} to record the first one.</p>
+    </div>
+  }
+</section>
+
+<dialog #rowDialog appDialog="720px" [attr.aria-labelledby]="schema().tab + '-dialog-title'">
+  @if (form(); as rowForm) {
+    <form [formGroup]="rowForm" (ngSubmit)="save()" novalidate>
+      <header class="dialog-header">
+        <div>
+          <p class="employee-code">{{ employee().id }}</p>
+          <h2 [id]="schema().tab + '-dialog-title'">{{ editingId() ? 'Edit' : 'Add' }} {{ schema().singular }}</h2>
+        </div>
+        <button type="button" appIconButton="outline" aria-label="Close" (click)="close()"><app-icon name="x" /></button>
+      </header>
+      <div class="dialog-body">
+        @if (formError()) { <div class="ui-banner" data-tone="danger" role="alert"><app-icon name="triangle-alert" /> {{ formError() }}</div> }
+        <div class="ui-form-grid">
+          @for (field of schema().fields; track field.key) {
+            <app-employee-field [field]="field" [control]="rowForm.controls[field.key]" [idPrefix]="schema().tab" [options]="options()[field.key] ?? []" />
+          }
+        </div>
+      </div>
+      <footer class="dialog-footer">
+        <button type="button" appButton="secondary" (click)="close()">Cancel</button>
+        <button type="submit" appButton="primary"><app-icon name="check" /> Save</button>
+      </footer>
+    </form>
+  }
+</dialog>
+
+<dialog #removeDialog appDialog="440px" [attr.aria-labelledby]="schema().tab + '-remove-title'">
+  @if (removing(); as row) {
+    <div class="confirm-body">
+      <span class="section-icon ui-tone" data-tone="danger"><app-icon name="trash" /></span>
+      <div>
+        <h2 [id]="schema().tab + '-remove-title'">Remove {{ primary(row) }}?</h2>
+        <p>This {{ schema().singular }} is removed from the employee record.</p>
+      </div>
+    </div>
+    <footer class="dialog-footer">
+      <button type="button" appButton="secondary" (click)="closeRemove()">Cancel</button>
+      <button type="button" appButton="primary" class="danger-button" (click)="remove()"><app-icon name="trash" /> Remove</button>
+    </footer>
+  }
+</dialog>

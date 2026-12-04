@@ -1,0 +1,83 @@
+<div class="tab-toolbar">
+  <div>
+    <h2>{{ tabLabel() }}</h2>
+    @if (missingRequired().length && !editing()) {
+      <p class="tab-note" data-tone="warning"><app-icon name="triangle-alert" /> {{ missingRequired().length }} required {{ missingRequired().length === 1 ? 'field is' : 'fields are' }} empty: {{ missingRequired()[0].label }}{{ missingRequired().length > 1 ? ' and others' : '' }}.</p>
+    } @else if (!editing()) {
+      <p class="tab-note" data-tone="success"><app-icon name="circle-check" /> All required fields are complete.</p>
+    }
+  </div>
+  @if (!editing()) {
+    <button type="button" appButton="secondary" (click)="edit()"><app-icon name="pencil" /> Edit {{ tabLabel().toLowerCase() }}</button>
+  }
+</div>
+
+@if (editing() && form(); as fieldForm) {
+  <form class="field-tab-form" [formGroup]="fieldForm" (ngSubmit)="save()" novalidate>
+    @for (group of groups(); track group.id) {
+      <section appPanel class="master-section" [attr.aria-labelledby]="idPrefix() + '-' + group.id + '-heading'">
+        <div class="section-intro">
+          <span class="section-icon ui-tone"><app-icon [name]="groupIcons[group.id] ?? 'file-text'" /></span>
+          <div>
+            <h3 [id]="idPrefix() + '-' + group.id + '-heading'">{{ group.title }}</h3>
+            @if (group.description) { <p>{{ group.description }}</p> }
+          </div>
+          @if (group.id === 'contact') {
+            <button type="button" appButton="quiet" class="section-action" (click)="copyCorrespondence()">Same as correspondence</button>
+          }
+        </div>
+        <div class="ui-form-grid">
+          @for (field of group.fields; track field.key) {
+            <app-employee-field [field]="field" [control]="fieldForm.controls[field.key]" [idPrefix]="idPrefix()" [options]="options()[field.key] ?? []" />
+          }
+        </div>
+      </section>
+    }
+    <footer class="sticky-actions">
+      <p>Fields marked <span class="ui-required">*</span> are required.</p>
+      <div>
+        <button type="button" appButton="secondary" (click)="cancelEdit()">Cancel</button>
+        <button type="submit" appButton="primary"><app-icon name="check" /> Save {{ tabLabel().toLowerCase() }}</button>
+      </div>
+    </footer>
+  </form>
+} @else {
+  <ng-content />
+  @for (group of groups(); track group.id) {
+    <section appPanel class="master-section" [attr.aria-labelledby]="idPrefix() + '-' + group.id + '-view-heading'">
+      <div class="section-intro">
+        <span class="section-icon ui-tone"><app-icon [name]="groupIcons[group.id] ?? 'file-text'" /></span>
+        <div>
+          <h3 [id]="idPrefix() + '-' + group.id + '-view-heading'">{{ group.title }}</h3>
+          @if (group.description) { <p>{{ group.description }}</p> }
+        </div>
+      </div>
+      <dl class="ui-detail-list">
+        @for (field of group.fields; track field.key) {
+          @if (field.type === 'photo') {
+            <div class="wide photo-view">
+              <dt>{{ field.label }}</dt>
+              <dd>
+                <span class="photo-frame">
+                  @if (photo(); as src) { <img [src]="src" alt="Employee photo"> } @else { <app-icon name="user" /> }
+                </span>
+              </dd>
+            </div>
+          } @else {
+            @let shown = displayValue(field, value(field.key));
+            <div [class.wide]="field.wide">
+              <dt>{{ field.label }}</dt>
+              <dd>
+                @if (shown) {
+                  {{ shown }}
+                } @else {
+                  <span class="ui-empty-value">{{ field.required ? 'Required: not entered' : 'Not entered' }}</span>
+                }
+              </dd>
+            </div>
+          }
+        }
+      </dl>
+    </section>
+  }
+}

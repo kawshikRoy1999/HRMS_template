@@ -1,0 +1,162 @@
+<div class="tab-toolbar">
+  <div>
+    <h2>Salary structure</h2>
+    <p class="tab-subtitle">Each structure applies from its Applicable From date. Payroll uses the latest one in effect for the period.</p>
+  </div>
+  @if (mode() === 'view') {
+    <div class="toolbar-actions">
+      @if (structures().length) {
+        <app-select-field leadingIcon="calendar" class="period-select">
+          <select appControl aria-label="Applicable from" [value]="selectedDate()" (change)="selectedDate.set($any($event.target).value)">
+            @for (structure of structures(); track structure.applicableFrom) {
+              <option [value]="structure.applicableFrom">From {{ formatDate(structure.applicableFrom) }} · {{ structureState(structure) }}</option>
+            }
+          </select>
+        </app-select-field>
+        <button type="button" appButton="secondary" (click)="start('edit')"><app-icon name="pencil" /> Edit</button>
+        <button type="button" appButton="secondary" (click)="confirmDelete()"><app-icon name="trash" /> Delete structure</button>
+      }
+      <button type="button" appButton="primary" (click)="start('add')"><app-icon name="plus" /> {{ structures().length ? 'Revise salary' : 'Add salary structure' }}</button>
+    </div>
+  }
+</div>
+
+@if (mode() !== 'view' && form(); as salaryForm) {
+  <form class="salary-form" [formGroup]="salaryForm" (ngSubmit)="save()" novalidate>
+    @if (mode() === 'add' && structures().length) {
+      <div class="ui-banner" data-tone="info"><app-icon name="sparkles" /> The new structure starts as a copy of the one from {{ formatDate(selectedDate()) }}. Change the date and amounts, then save.</div>
+    }
+    @for (group of groups; track group.id) {
+      <section appPanel class="master-section" [attr.aria-labelledby]="'salary-' + group.id + '-heading'">
+        <div class="section-intro">
+          <span class="section-icon ui-tone"><app-icon [name]="group.id === 'payout' ? 'wallet' : group.id === 'period' ? 'calendar' : 'clipboard-check'" /></span>
+          <div><h3 [id]="'salary-' + group.id + '-heading'">{{ group.title }}</h3></div>
+        </div>
+        <div class="ui-form-grid">
+          @for (field of group.fields; track field.key) {
+            <app-employee-field [field]="field" [control]="salaryForm.controls[field.key]" idPrefix="salary" [options]="options()[field.key] ?? []" />
+          }
+        </div>
+        @if (group.id === 'period' && duplicateDate()) {
+          <p class="ui-field-error">A structure already exists for this date. Edit that structure or choose another date.</p>
+        }
+      </section>
+
+      @if (group.id === 'period') {
+        <div class="heads-grid">
+          @for (list of [{ key: 'earnings', title: 'Earnings', array: earnings, total: 'Gross salary', value: draftTotals().gross }, { key: 'deductions', title: 'Deductions', array: deductions, total: 'Total deduction', value: draftTotals().totalDeduction }]; track list.key) {
+            <section appPanel class="heads-panel" [attr.data-list]="list.key" [attr.aria-labelledby]="'salary-' + list.key + '-heading'">
+              <header class="heads-header">
+                <h3 [id]="'salary-' + list.key + '-heading'">{{ list.title }}</h3>
+                <button type="button" appButton="quiet" (click)="addHead(list.array)"><app-icon name="plus" /> Add head</button>
+              </header>
+              <app-table-region [label]="list.title" minWidth="300px">
+                <table>
+                  <thead><tr><th scope="col">Head</th><th scope="col" class="numeric">Monthly amount (₹)</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+                  <tbody>
+                    @for (row of list.array.controls; track row; let index = $index) {
+                      <tr [formGroup]="row">
+                        <td><input appControl data-head formControlName="head" maxlength="64" [attr.aria-label]="list.title + ' head ' + (index + 1)" [attr.aria-invalid]="headInvalid(row, 'head') || null"></td>
+                        <td class="numeric"><input appControl type="number" min="0" step="1" inputmode="decimal" formControlName="amount" class="amount-input" [attr.aria-label]="(row.controls.head.value || 'Head ' + (index + 1)) + ' amount'" [attr.aria-invalid]="headInvalid(row, 'amount') || null"></td>
+                        <td class="row-action"><button type="button" appIconButton="quiet" [attr.aria-label]="'Remove ' + (row.controls.head.value || 'head ' + (index + 1))" (click)="removeHead(list.array, index)"><app-icon name="trash" /></button></td>
+                      </tr>
+                    }
+                    @if (list.key === 'deductions') {
+                      <tr class="computed-row"><td>Employee P.F. <small>calculated</small></td><td class="numeric">{{ draftTotals().employeePf | number:'1.0-0' }}</td><td></td></tr>
+                      @if (draftTotals().voluntaryPf) {
+                        <tr class="computed-row"><td>Voluntary P.F. <small>calculated</small></td><td class="numeric">{{ draftTotals().voluntaryPf | number:'1.0-0' }}</td><td></td></tr>
+                      }
+                    }
+                  </tbody>
+                  <tfoot><tr><th scope="row">{{ list.total }}</th><td class="numeric">₹{{ list.value | number:'1.0-0' }}</td><td></td></tr></tfoot>
+                </table>
+              </app-table-region>
+            </section>
+          }
+        </div>
+        <div appPanel class="salary-summary" role="status" aria-live="polite" aria-label="Salary preview">
+          @for (item of [['Gross salary', draftTotals().gross], ['Total deduction', draftTotals().totalDeduction], ['Net salary', draftTotals().net], ['Gratuity amount', draftTotals().gratuity], ['Monthly CTC', draftTotals().ctc]]; track item[0]; let last = $last) {
+            <div [class.highlight]="last"><span>{{ item[0] }}</span><strong>₹{{ item[1] | number:'1.0-0' }}</strong></div>
+          }
+        </div>
+      }
+    }
+    <footer class="sticky-actions">
+      <p>Monthly CTC = gross + employer P.F. + gratuity. Payroll recalculates statutory amounts each period.</p>
+      <div>
+        <button type="button" appButton="secondary" (click)="cancel()">Cancel</button>
+        <button type="submit" appButton="primary"><app-icon name="check" /> Save structure</button>
+      </div>
+    </footer>
+  </form>
+} @else if (selected(); as structure) {
+  @if (totals(); as total) {
+    <div appPanel class="salary-summary" aria-label="Salary totals">
+      @for (item of [['Gross salary', total.gross], ['Total deduction', total.totalDeduction], ['Net salary', total.net], ['Gratuity amount', total.gratuity], ['Monthly CTC', total.ctc]]; track item[0]; let last = $last) {
+        <div [class.highlight]="last"><span>{{ item[0] }}</span><strong>₹{{ item[1] | number:'1.0-0' }}</strong></div>
+      }
+    </div>
+    <div class="heads-grid">
+      @for (list of [{ key: 'earnings', title: 'Earnings', rows: structure.earnings, total: 'Gross salary', value: total.gross }, { key: 'deductions', title: 'Deductions', rows: structure.deductions, total: 'Total deduction', value: total.totalDeduction }]; track list.key) {
+        <section appPanel class="heads-panel" [attr.aria-labelledby]="'salary-view-' + list.key">
+          <header class="heads-header">
+            <h3 [id]="'salary-view-' + list.key">{{ list.title }}</h3>
+            <app-status [tone]="structureState(structure) === 'Current' ? 'success' : structureState(structure) === 'Scheduled' ? 'brand' : 'neutral'">{{ structureState(structure) }}</app-status>
+          </header>
+          <app-table-region [label]="list.title" minWidth="260px">
+            <table>
+              <thead><tr><th scope="col">Head</th><th scope="col" class="numeric">Monthly (₹)</th></tr></thead>
+              <tbody>
+                @for (row of list.rows; track $index) {
+                  <tr><td>{{ row.head }}</td><td class="numeric">{{ row.amount | number:'1.0-0' }}</td></tr>
+                }
+                @if (list.key === 'deductions') {
+                  <tr class="computed-row"><td>Employee P.F. <small>calculated</small></td><td class="numeric">{{ total.employeePf | number:'1.0-0' }}</td></tr>
+                  @if (total.voluntaryPf) { <tr class="computed-row"><td>Voluntary P.F. <small>calculated</small></td><td class="numeric">{{ total.voluntaryPf | number:'1.0-0' }}</td></tr> }
+                }
+              </tbody>
+              <tfoot><tr><th scope="row">{{ list.total }}</th><td class="numeric">₹{{ list.value | number:'1.0-0' }}</td></tr></tfoot>
+            </table>
+          </app-table-region>
+        </section>
+      }
+    </div>
+  }
+  @for (group of groups; track group.id) {
+    <section appPanel class="master-section" [attr.aria-labelledby]="'salary-view-' + group.id">
+      <div class="section-intro">
+        <span class="section-icon ui-tone"><app-icon [name]="group.id === 'payout' ? 'wallet' : group.id === 'period' ? 'calendar' : 'clipboard-check'" /></span>
+        <div><h3 [id]="'salary-view-' + group.id">{{ group.title }}</h3></div>
+      </div>
+      <dl class="ui-detail-list">
+        @for (field of group.fields; track field.key) {
+          @let shown = field.key === 'applicableFrom' ? formatDate(structure.applicableFrom) : displayValue(field, setting(structure, field.key));
+          <div><dt>{{ field.label }}</dt><dd>@if (shown) { {{ shown }} } @else { <span class="ui-empty-value">Not entered</span> }</dd></div>
+        }
+      </dl>
+    </section>
+  }
+} @else {
+  <section appPanel class="tab-empty">
+    <span class="section-icon ui-tone"><app-icon name="wallet" /></span>
+    <h3>No salary structure yet</h3>
+    <p>Add the first structure from the joining date so this employee can be included in payroll.</p>
+    <button type="button" appButton="primary" (click)="start('add')"><app-icon name="plus" /> Add salary structure</button>
+  </section>
+}
+
+<dialog #deleteDialog appDialog="440px" aria-labelledby="delete-structure-title">
+  @if (selected(); as structure) {
+    <div class="confirm-body">
+      <span class="section-icon ui-tone" data-tone="danger"><app-icon name="trash" /></span>
+      <div>
+        <h2 id="delete-structure-title">Delete this salary structure?</h2>
+        <p>The structure applicable from {{ formatDate(structure.applicableFrom) }} will be removed. Periods already processed keep their payroll results.</p>
+      </div>
+    </div>
+    <footer class="dialog-footer">
+      <button type="button" appButton="secondary" (click)="closeDelete()">Cancel</button>
+      <button type="button" appButton="primary" class="danger-button" (click)="deleteSelected()"><app-icon name="trash" /> Delete structure</button>
+    </footer>
+  }
+</dialog>

@@ -19,10 +19,17 @@ import {
 import { ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, StatusTone } from '../shared/ui/ui-primitives';
 import { SearchFieldComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
 import { PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent } from '../shared/ui/ui-table';
+import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
+import { EmployeeTabId, employeeTabs, familySchema, organizationGroups, personalGroups, previousEmployerSchema, requiredFields } from './master/employee-master.schema';
+import { hasValue, readEmployeeField } from './master/employee-fields';
+import { EmployeeFieldTabComponent } from './master/employee-field-tab.component';
+import { SalaryStructureComponent } from './master/salary-structure.component';
+import { EmployeeDocumentsComponent } from './master/employee-documents.component';
+import { EmployeeRowsComponent } from './master/employee-rows.component';
 
 @Component({
   selector: 'app-employees',
-  imports: [DatePipe, IconComponent, ReactiveFormsModule, RouterLink, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent],
+  imports: [DatePipe, IconComponent, ReactiveFormsModule, RouterLink, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent, TabsComponent, EmployeeFieldTabComponent, SalaryStructureComponent, EmployeeDocumentsComponent, EmployeeRowsComponent],
   templateUrl: './employees.component.html',
   styleUrl: './employees.component.css',
 })
@@ -90,6 +97,69 @@ export class EmployeesComponent {
 
   private readonly assignmentDialog = viewChild<ElementRef<HTMLDialogElement>>('assignmentDialog');
   readonly today = localDate(new Date());
+
+  // ---- Employee Master tabs (guide section 04, figures 19–24) ----
+  private readonly queryParams = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
+  readonly personalGroups = personalGroups;
+  readonly organizationGroups = organizationGroups;
+  readonly previousEmployerSchema = previousEmployerSchema;
+  readonly familySchema = familySchema;
+  readonly tabFeedback = signal('');
+  readonly activeTab = computed<EmployeeTabId>(() => {
+    const tab = this.queryParams().get('tab');
+    return employeeTabs.some(item => item.id === tab) ? tab as EmployeeTabId : 'personal';
+  });
+
+  /** Setup progress per tab: drives the tab badges and the onboarding checklist. */
+  readonly tabProgress = computed<TabProgress[]>(() => {
+    const person = this.employee();
+    if (!person) return [];
+    const missing = (groups: typeof personalGroups) => requiredFields(groups).filter(field => !hasValue(readEmployeeField(person, field))).length;
+    return employeeTabs.map(tab => {
+      switch (tab.id) {
+        case 'personal': { const count = missing(personalGroups); return { tab, complete: count === 0, detail: count ? `${count} required` : 'Complete' }; }
+        case 'organization': { const count = missing(organizationGroups); return { tab, complete: count === 0, detail: count ? `${count} required` : 'Complete' }; }
+        case 'salary': { const count = person.salaryStructures?.length ?? 0; return { tab, complete: count > 0, detail: count ? `${count} structure${count > 1 ? 's' : ''}` : 'Not set' }; }
+        case 'documents': {
+          const docs = person.documents ?? [];
+          const pending = docs.filter(doc => doc.pendingApproval).length;
+          const attached = docs.filter(doc => doc.dataUrl).length;
+          return { tab, complete: docs.length > 0 && attached === docs.length && !pending, detail: pending ? `${pending} to approve` : docs.length ? `${attached} of ${docs.length} attached` : 'None' };
+        }
+        case 'previous-employer': { const count = person.previousEmployers?.length ?? 0; return { tab, complete: true, optional: true, detail: count ? `${count} recorded` : 'Optional' }; }
+        case 'family': { const count = person.family?.length ?? 0; return { tab, complete: count > 0, detail: count ? `${count} member${count > 1 ? 's' : ''}` : 'Not set' }; }
+      }
+    });
+  });
+
+  readonly tabs = computed<UiTab[]>(() => {
+    const person = this.employee();
+    return this.tabProgress().map(({ tab, complete, optional }) => {
+      const count = tab.id === 'documents' ? person?.documents?.length : tab.id === 'previous-employer' ? person?.previousEmployers?.length : tab.id === 'family' ? person?.family?.length : undefined;
+      const badge = !complete && !optional ? '!' : count ? String(count) : undefined;
+      return { id: tab.id, label: tab.label, icon: tab.icon, badge, badgeTone: badge === '!' ? 'warning' : 'brand' };
+    });
+  });
+  readonly setupDone = computed(() => this.tabProgress().filter(item => item.complete).length);
+
+  readonly grade = computed(() => String(this.employee()?.details?.['grade'] ?? ''));
+  /** "Employee left" when the date of leaving has passed (Organization → Exit). */
+  readonly leavingDate = computed(() => String(this.employee()?.details?.['dateOfLeaving'] ?? ''));
+  readonly hasLeft = computed(() => Boolean(this.leavingDate()) && this.leavingDate() <= this.today);
+  readonly photo = computed(() => {
+    const value = this.employee()?.details?.['photo'];
+    return typeof value === 'string' && value.startsWith('data:image/') ? value : '';
+  });
+
+  selectTab(tab: string): void {
+    this.tabFeedback.set('');
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { tab: tab === 'personal' ? null : tab }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
+
+  showFeedback(message: string): void {
+    this.tabFeedback.set(message);
+    this.assignmentFeedback.set('');
+  }
   readonly assignmentFeedback = signal('');
   readonly reportingOptions = computed(() => this.employees().filter(employee => employee.id !== this.employee()?.id));
   readonly assignmentHistory = computed<OrganizationAssignment[]>(() => {
@@ -272,6 +342,13 @@ export class EmployeesComponent {
     this.employeeForm.reset();
     void this.router.navigate(['/employees', employee.id], { state: { createdEmployeeId: employee.id } });
   }
+}
+
+interface TabProgress {
+  tab: typeof employeeTabs[number];
+  complete: boolean;
+  detail: string;
+  optional?: boolean;
 }
 
 function localDate(date: Date): string {

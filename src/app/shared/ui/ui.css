@@ -195,3 +195,32 @@ app-status[data-tone='danger'] { color: var(--error); background: var(--error-bg
 .ui-banner[data-tone='success'] { border-color: var(--success-border); background: var(--success-bg); color: var(--success); }
 .ui-banner[data-tone='warning'] { border-color: var(--warning-border); background: var(--warning-bg); color: var(--warning); }
 .ui-banner[data-tone='danger'] { border-color: var(--error-border); background: var(--error-bg); color: var(--error); }
+
+/* Tabs: <app-tabs> (shared/ui/ui-tabs.ts). Flat underline style with the brand gradient indicator. */
+app-tabs { display: block; min-width: 0; }
+.ui-tablist { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--border); background: var(--surface); scrollbar-width: thin; }
+.ui-tab { position: relative; display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 620; white-space: nowrap; }
+.ui-tab app-icon { font-size: 15px; }
+.ui-tab:hover { color: var(--ink); background: var(--canvas); }
+.ui-tab[aria-selected='true'] { color: var(--accent-hover); }
+.ui-tab[aria-selected='true']::after { content: ''; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--gradient-brand); }
+.ui-tab:focus-visible { outline-offset: -2px; }
+.ui-tab-badge { display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; font-size: 10px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--tone-brand-text); background: var(--tone-brand-bg); }
+.ui-tab-badge[data-tone='warning'] { color: var(--warning); background: var(--warning-bg); }
+.ui-tab-badge[data-tone='success'] { color: var(--success); background: var(--success-bg); }
+.ui-tabpanel { display: grid; gap: var(--section-gap); min-width: 0; padding-top: var(--section-gap); }
+.ui-tabpanel:focus-visible { outline-offset: 2px; }
+
+/* Read-only field list: <dl class="ui-detail-list"><div><dt>…</dt><dd>…</dd></div></dl> */
+.ui-detail-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px var(--section-gap); margin: 0; }
+.ui-detail-list > div { min-width: 0; padding-top: 7px; border-top: 1px solid var(--border); }
+.ui-detail-list > .wide { grid-column: 1 / -1; }
+.ui-detail-list dt { margin-bottom: 2px; color: var(--muted); font-size: 12px; }
+.ui-detail-list dd { margin: 0; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; white-space: pre-line; }
+.ui-detail-list .ui-empty-value { color: var(--muted); font-weight: 400; }
+
+/* Form grid for schema-driven fields */
+.ui-form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px var(--section-gap); min-width: 0; }
+.ui-form-grid > .wide { grid-column: 1 / -1; }
+.ui-checkbox-group { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.ui-checkbox-group > legend { margin-bottom: 5px; padding: 0; color: var(--field-label); font-size: var(--field-label-size); font-weight: 620; }

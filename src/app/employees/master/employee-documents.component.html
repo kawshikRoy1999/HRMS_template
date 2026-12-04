@@ -1,0 +1,137 @@
+<div class="tab-toolbar">
+  <div>
+    <h2>Documents</h2>
+    <p class="tab-subtitle">Scanned KYC, education and employment files. JPG, PNG or PDF up to 1 MB each.</p>
+  </div>
+  <div class="file-no">
+    @if (editingFileNo()) {
+      <label for="document-file-no" class="ui-field-label">File no.</label>
+      <input appControl id="document-file-no" maxlength="32" [value]="fileNo()" (input)="fileNo.set($any($event.target).value)" (keydown.enter)="saveFileNo()">
+      <button type="button" appButton="primary" (click)="saveFileNo()">Save</button>
+      <button type="button" appButton="quiet" (click)="editingFileNo.set(false)">Cancel</button>
+    } @else {
+      <span class="ui-field-label">File no.</span>
+      <strong>{{ employee().documentFileNo || 'Not assigned' }}</strong>
+      <button type="button" appIconButton="quiet" aria-label="Edit file number" (click)="editFileNo()"><app-icon name="pencil" /></button>
+    }
+  </div>
+</div>
+
+@if (pendingCount()) {
+  <div class="ui-banner" data-tone="warning"><app-icon name="clock" /> {{ pendingCount() }} {{ pendingCount() === 1 ? 'document was' : 'documents were' }} uploaded from ESS and {{ pendingCount() === 1 ? 'is' : 'are' }} waiting for approval.</div>
+}
+
+<section appPanel class="master-section" aria-labelledby="add-document-heading">
+  <div class="section-intro">
+    <span class="section-icon ui-tone"><app-icon name="plus" /></span>
+    <div><h3 id="add-document-heading">Add document</h3><p>Pick a type from Document types or type your own particulars. The file can be attached later.</p></div>
+  </div>
+  <div class="add-document">
+    <div class="ui-field">
+      <label for="document-particulars">Particulars <span class="ui-required" aria-hidden="true">*</span></label>
+      <input appControl id="document-particulars" list="document-type-options" maxlength="120" placeholder="e.g. PAN card" autocomplete="off"
+        [value]="particulars()" (input)="particulars.set($any($event.target).value)" (keydown.enter)="$event.preventDefault(); addDocument()"
+        [attr.aria-invalid]="addError() && !particulars().trim() ? true : null" [attr.aria-describedby]="addError() ? 'add-document-error' : null">
+      <datalist id="document-type-options">
+        @for (type of documentTypes(); track type) { <option [value]="type"></option> }
+      </datalist>
+    </div>
+    <div class="ui-field">
+      <span class="ui-field-label">File</span>
+      <div class="file-pick">
+        <label class="ui-button" data-variant="secondary" for="document-file"><app-icon name="paperclip" /> Browse</label>
+        <input class="sr-only" id="document-file" type="file" accept="image/png,image/jpeg,application/pdf" (change)="choose($event)">
+        <span class="file-name">{{ pendingFile()?.name ?? 'No file chosen' }}</span>
+      </div>
+    </div>
+    <button type="button" appButton="primary" class="add-document-button" (click)="addDocument()"><app-icon name="plus" /> Add document</button>
+  </div>
+  @if (addError()) { <p class="ui-field-error" id="add-document-error" role="alert">{{ addError() }}</p> }
+</section>
+
+<section appPanel aria-labelledby="documents-heading">
+  <header class="heads-header padded">
+    <h3 id="documents-heading">Attached documents <span class="count">{{ documents().length }}</span></h3>
+  </header>
+  @if (documents().length) {
+    <app-table-region label="Employee documents" minWidth="680px">
+      <table>
+        <thead>
+          <tr><th scope="col" class="sr-col">Sr.</th><th scope="col">Particulars</th><th scope="col">File</th><th scope="col">Uploaded</th><th scope="col">Status</th><th scope="col" class="actions-col">Actions</th></tr>
+        </thead>
+        <tbody>
+          @for (document of documents(); track document.id; let index = $index) {
+            <tr>
+              <td class="numeric sr-col">{{ index + 1 }}</td>
+              <th scope="row">{{ document.particulars }}</th>
+              <td>
+                @if (document.fileName) { <span class="file-name">{{ document.fileName }}</span> } @else { <span class="ui-empty-value">No file attached</span> }
+              </td>
+              <td class="date-cell">{{ formatDate(document.uploadedOn) }}</td>
+              <td>
+                @if (document.pendingApproval) { <app-status tone="warning">Pending approval</app-status> }
+                @else if (document.dataUrl) { <app-status tone="success">Attached</app-status> }
+                @else { <app-status>Not attached</app-status> }
+              </td>
+              <td class="row-actions">
+                <label class="ui-icon-button" data-variant="quiet" [attr.for]="'attach-' + document.id" [attr.title]="'Attach file to ' + document.particulars">
+                  <app-icon name="upload" /><span class="sr-only">Attach file to {{ document.particulars }}</span>
+                </label>
+                <input class="sr-only" type="file" [id]="'attach-' + document.id" accept="image/png,image/jpeg,application/pdf" (change)="attach(document, $event)">
+                <button type="button" appIconButton="quiet" [disabled]="!document.dataUrl" [attr.aria-label]="'Show ' + document.particulars" (click)="show(document)"><app-icon name="eye" /></button>
+                <button type="button" appIconButton="quiet" [disabled]="!document.dataUrl" [attr.aria-label]="'Print ' + document.particulars" (click)="print(document)"><app-icon name="printer" /></button>
+                @if (document.pendingApproval) {
+                  <button type="button" appButton="secondary" (click)="approve(document)"><app-icon name="check" /> Approve</button>
+                }
+                <button type="button" appIconButton="quiet" [attr.aria-label]="'Remove ' + document.particulars" (click)="confirmRemove(document)"><app-icon name="trash" /></button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </app-table-region>
+  } @else {
+    <div class="tab-empty inline">
+      <span class="section-icon ui-tone"><app-icon name="file-text" /></span>
+      <h3>No documents yet</h3>
+      <p>Add the documents collected at joining, such as PAN, Aadhaar and certificates.</p>
+    </div>
+  }
+</section>
+
+<dialog #previewDialog appDialog="760px" aria-labelledby="preview-title">
+  @if (preview(); as document) {
+    <header class="dialog-header">
+      <div><p class="employee-code">{{ document.fileName }}</p><h2 id="preview-title">{{ document.particulars }}</h2></div>
+      <button type="button" appIconButton="outline" aria-label="Close preview" (click)="closePreview()"><app-icon name="x" /></button>
+    </header>
+    <div class="preview-body">
+      @if (isImage(document)) {
+        <img [src]="document.dataUrl" [alt]="document.particulars">
+      } @else {
+        <p>PDF files open in the browser viewer.</p>
+        <button type="button" appButton="primary" (click)="print(document)"><app-icon name="eye" /> Open PDF</button>
+      }
+    </div>
+    <footer class="dialog-footer">
+      <button type="button" appButton="secondary" (click)="print(document)"><app-icon name="printer" /> Print</button>
+      <button type="button" appButton="primary" (click)="closePreview()">Close</button>
+    </footer>
+  }
+</dialog>
+
+<dialog #removeDialog appDialog="440px" aria-labelledby="remove-document-title">
+  @if (removing(); as document) {
+    <div class="confirm-body">
+      <span class="section-icon ui-tone" data-tone="danger"><app-icon name="trash" /></span>
+      <div>
+        <h2 id="remove-document-title">Remove {{ document.particulars }}?</h2>
+        <p>The document row and its attached file are removed from this employee.</p>
+      </div>
+    </div>
+    <footer class="dialog-footer">
+      <button type="button" appButton="secondary" (click)="closeRemove()">Cancel</button>
+      <button type="button" appButton="primary" class="danger-button" (click)="remove()"><app-icon name="trash" /> Remove document</button>
+    </footer>
+  }
+</dialog>

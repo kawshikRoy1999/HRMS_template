@@ -31,13 +31,61 @@ export interface OrganizationAssignment {
   recordedOn: string;
 }
 
+/** Value of one Employee Master field. `checkboxes` fields store a string array. */
+export type EmployeeFieldValue = string | boolean | string[];
+export type EmployeeDetails = Record<string, EmployeeFieldValue>;
+
+export interface SalaryHeadAmount {
+  head: string;
+  amount: number;
+}
+
+/** One effective-dated salary structure (Employee Master → Salary Structure). */
+export interface SalaryStructure {
+  applicableFrom: string;
+  settings: EmployeeDetails;
+  earnings: SalaryHeadAmount[];
+  deductions: SalaryHeadAmount[];
+  recordedOn: string;
+}
+
+export interface EmployeeDocument {
+  id: string;
+  particulars: string;
+  fileName: string;
+  fileType: string;
+  /** Data URL of the attached file; empty when only the particulars are recorded. */
+  dataUrl: string;
+  uploadedOn: string;
+  /** Uploaded from ESS and waiting for HR approval. */
+  pendingApproval?: boolean;
+}
+
+export interface EmployeeRow {
+  id: string;
+  values: EmployeeDetails;
+}
+
 export interface Employee extends EmployeeInput {
   id: string;
   status: EmployeeStatus;
   reportingTo?: string;
   // Effective-dated organization changes, newest first (Employee Master → Organization → Employee Details).
   assignments?: OrganizationAssignment[];
+  /** Personal and organization fields from the Employee Master schema. */
+  details?: EmployeeDetails;
+  /** Salary structures, newest Applicable From first. */
+  salaryStructures?: SalaryStructure[];
+  documentFileNo?: string;
+  documents?: EmployeeDocument[];
+  previousEmployers?: EmployeeRow[];
+  family?: EmployeeRow[];
 }
+
+/** Fields of Employee that the Employee Master tabs may change directly. */
+export type EmployeePatch = Partial<Pick<Employee,
+  'firstName' | 'lastName' | 'workEmail' | 'category' | 'dateOfJoining' | 'details' | 'salaryStructures'
+  | 'documentFileNo' | 'documents' | 'previousEmployers' | 'family'>>;
 
 export interface DirectoryFilters {
   query: string;
@@ -126,13 +174,7 @@ export class EmployeeStore {
       Number(employee.id.slice(4)),
     )) + 1;
     const employee: Employee = { ...input, id: `EMP-${nextCode}`, status: 'Onboarding' };
-    const updated = [...current, employee];
-    try {
-      localStorage.setItem(this.storageKey(companyId), JSON.stringify(updated));
-    } catch {
-      // The demo remains usable when browser storage is unavailable.
-    }
-    this.records.update(records => ({ ...records, [companyId]: updated }));
+    this.save(companyId, [...current, employee]);
     return employee;
   }
 
@@ -155,14 +197,31 @@ export class EmployeeStore {
       ...existing, assignments,
       branch: effective.branch, department: effective.department, designation: effective.designation, reportingTo: effective.reportingTo,
     };
-    const updated = current.map(employee => employee.id === employeeId ? updatedEmployee : employee);
+    this.save(companyId, current.map(employee => employee.id === employeeId ? updatedEmployee : employee));
+    return updatedEmployee;
+  }
+
+  /** Saves Employee Master edits. `details` is merged so each tab can save its own fields. */
+  updateEmployee(employeeId: string, patch: EmployeePatch): Employee | undefined {
+    const companyId = this.workspace.company().id;
+    const current = this.employees();
+    const existing = current.find(employee => employee.id === employeeId);
+    if (!existing) return undefined;
+    const updatedEmployee: Employee = {
+      ...existing, ...patch,
+      details: patch.details ? { ...existing.details, ...patch.details } : existing.details,
+    };
+    this.save(companyId, current.map(employee => employee.id === employeeId ? updatedEmployee : employee));
+    return updatedEmployee;
+  }
+
+  private save(companyId: string, updated: Employee[]): void {
     try {
       localStorage.setItem(this.storageKey(companyId), JSON.stringify(updated));
     } catch {
-      // The demo remains usable when browser storage is unavailable.
+      // The demo remains usable when browser storage is unavailable (or a file attachment is too large).
     }
     this.records.update(records => ({ ...records, [companyId]: updated }));
-    return updatedEmployee;
   }
 
   private readEmployees(companyId: string, fallback: Employee[]): Employee[] {
