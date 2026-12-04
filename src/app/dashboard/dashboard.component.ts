@@ -7,7 +7,7 @@ import { IconComponent } from '../shared/icon.component';
 import { WorkspaceService } from '../shared/workspace.service';
 import { ButtonDirective, ControlDirective, PanelDirective } from '../shared/ui/ui-primitives';
 import { SelectFieldComponent } from '../shared/ui/ui-fields';
-import { TableRegionComponent } from '../shared/ui/ui-table';
+
 
 type AttendanceMetric = 'Present' | 'On leave';
 
@@ -61,7 +61,7 @@ const plot = { left: 46, right: 618, top: 10, bottom: 134 };
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SelectFieldComponent, TableRegionComponent],
+  imports: [RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SelectFieldComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
