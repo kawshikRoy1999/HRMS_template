@@ -198,12 +198,12 @@ app-status[data-tone='danger'] { color: var(--error); background: var(--error-bg
 
 /* Tabs: <app-tabs> (shared/ui/ui-tabs.ts). Flat underline style with the brand gradient indicator. */
 app-tabs { display: block; min-width: 0; }
-.ui-tablist { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--border); background: var(--surface); scrollbar-width: thin; }
+.ui-tablist { display: flex; gap: 2px; overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid var(--border); background: var(--surface); scrollbar-width: thin; }
 .ui-tab { position: relative; display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 620; white-space: nowrap; }
 .ui-tab app-icon { font-size: 15px; }
 .ui-tab:hover { color: var(--ink); background: var(--canvas); }
 .ui-tab[aria-selected='true'] { color: var(--accent-hover); }
-.ui-tab[aria-selected='true']::after { content: ''; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--gradient-brand); }
+.ui-tab[aria-selected='true']::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; background: var(--gradient-brand); }
 .ui-tab:focus-visible { outline-offset: -2px; }
 .ui-tab-badge { display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; font-size: 10px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--tone-brand-text); background: var(--tone-brand-bg); }
 .ui-tab-badge[data-tone='warning'] { color: var(--warning); background: var(--warning-bg); }

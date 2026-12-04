@@ -11,7 +11,7 @@ import { TableRegionComponent } from '../shared/ui/ui-table';
 import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
 import { formatDate } from '../employees/master/employee-fields';
 import { ClientStatus, clientStatuses, moduleReleases, monthlyRevenue, planById, platformModules, platformPlans, rupees } from './platform-catalog';
-import { Client, TenantStore, daysUntil } from './tenant.store';
+import { Client, TenantStore, daysUntil, initialsOf } from './tenant.store';
 
 type Section = 'clients' | 'plans' | 'activity';
 
@@ -106,6 +106,13 @@ export class PlatformComponent {
 
   protected selectSection(id: string): void {
     void this.router.navigate(id === 'clients' ? ['/superadmin'] : ['/superadmin', id]);
+  }
+
+  protected readonly clientCount = computed(() => this.tenants.clients().length);
+  protected readonly initials = initialsOf;
+
+  protected seatPercent(used: number, seats: number): number {
+    return seats ? Math.min(100, Math.round(used / seats * 100)) : 0;
   }
 
   protected clearFilters(): void {

@@ -4,7 +4,20 @@
 h2 { margin: 0; font-size: 15px; font-weight: 680; letter-spacing: -.015em; }
 .collection-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding: 10px var(--panel-padding); }
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.client-search { width: min(100%, 250px); }
+.client-search { width: min(100%, 260px); }
+.clients-toolbar { flex-wrap: nowrap; }
+.clients-toolbar h2 { flex: none; }
+.clients-toolbar .filters { flex-wrap: nowrap; justify-content: flex-end; min-width: 0; }
+.clients-toolbar .filters app-select-field { width: 140px; }
+.clients-table td { vertical-align: middle; }
+.clients-table tbody tr:hover { background: var(--canvas); }
+.client-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.client-avatar { display: grid; flex: none; place-items: center; width: 30px; height: 30px; font-size: 11px; font-weight: 720; letter-spacing: .02em; }
+.muted { color: var(--muted); font-weight: 400; }
+.seat-bar { display: block; width: 72px; height: 4px; margin: 4px 0 0 auto; overflow: hidden; background: var(--neutral-bg); }
+.seat-bar span { display: block; height: 100%; background: var(--gradient-brand); }
+.seat-bar span.over { background: var(--error); }
+@media (max-width: 900px) { .clients-toolbar, .clients-toolbar .filters { flex-wrap: wrap; } }
 .count { display: inline-block; margin-left: 5px; padding: 1px 5px; background: var(--accent-soft); color: var(--accent-hover); font-size: 12px; font-variant-numeric: tabular-nums; }
 .note { margin: 0; color: var(--muted); font-size: 12px; }
 .row-link { color: var(--accent-hover); font-weight: 650; text-decoration: none; }
