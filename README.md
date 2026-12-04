@@ -61,7 +61,7 @@ All colours, gradients, shadows, scrollbars and density live as CSS variables at
 | Dropdown chrome and search fields | `src/app/shared/ui/ui-fields.ts` |
 | Table region, sort buttons, and pagination | `src/app/shared/ui/ui-table.ts` |
 
-Tones are named by meaning, never by colour: `brand`, `success`, `warning`, `danger`, `info`, `neutral` (see `StatusTone` in `ui-primitives.ts`). The current **Ocean** theme uses a navy → ocean brand gradient with a coral → amber highlight; it contains no purple or green hues (success is cerulean). Shape (`--radius`), elevation (`--shadow-*`) and density are tokens too.
+Status tones describe meaning: `brand`, `success`, `warning`, `danger`, `info`, `neutral` (see `StatusTone` in `ui-primitives.ts`). The theme pairs midnight navigation with indigo actions, cool neutral surfaces and a mint highlight. Shape (`--radius`), elevation (`--panel-shadow`, `--shadow-*`) and density are tokens too.
 
 Form fields follow one pattern, styled entirely by the `--field-*`, `--dropdown-*`, `--option-*` and `--checkbox-*` tokens in `src/styles.css`. Wrap each field in `.ui-field`: a `<label>` (add `<span class="ui-required">*</span>` for required fields), the control, then an optional `.ui-field-hint` or `.ui-field-error`. Use `.ui-checkbox` for a checkbox with its label. In Chromium 135+ the select dropdown list is styled through `appearance: base-select`; other browsers fall back to the native list with the same styled trigger.
 

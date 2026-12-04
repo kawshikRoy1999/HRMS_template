@@ -17,12 +17,13 @@
 </header>
 
 <section appPanel class="checklist" aria-labelledby="checklist-title">
-  <span class="feature-icon" data-theme="brand"><app-icon name="clipboard-check" /></span>
+  <span class="checklist-icon"><app-icon name="clipboard-check" /></span>
   <div class="checklist-copy">
     <h2 id="checklist-title">Month-end checklist</h2>
-    <p>Review employee records before December payroll.</p>
+    <p>Check employee records for December payroll.</p>
   </div>
   <a routerLink="/employees" appButton="secondary" class="checklist-link">View employee directory <app-icon name="arrow-right" /></a>
+  <div class="checklist-art" aria-hidden="true"><span></span></div>
 </section>
 
 <section class="metric-grid" aria-label="Workforce summary">
@@ -58,7 +59,7 @@
         <svg class="chart" viewBox="0 0 638 166" preserveAspectRatio="none" role="img" [attr.aria-label]="chart().label" (pointerleave)="highlightedDay.set(null)">
           <defs>
             <linearGradient id="attendance-fill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
-              <stop offset="0%" style="stop-color: var(--chart-fill)" stop-opacity=".16" />
+              <stop offset="0%" style="stop-color: var(--chart-fill)" stop-opacity=".20" />
               <stop offset="100%" style="stop-color: var(--chart-fill)" stop-opacity=".025" />
             </linearGradient>
           </defs>

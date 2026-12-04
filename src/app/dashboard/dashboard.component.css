@@ -16,19 +16,78 @@
 }
 
 .checklist {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(68px, 15%);
   align-items: center;
-  gap: 10px;
-  padding: 8px var(--panel-padding, 14px);
-  border-inline-start: 3px solid transparent;
-  border-image: var(--gradient-brand-vertical) 1;
+  min-height: 88px;
+  gap: 12px;
+  padding: 10px var(--panel-padding);
+  overflow: hidden;
+  border-color: var(--dark-edge);
+  background: var(--gradient-hero);
+  color: var(--on-dark);
 }
 
-.checklist .feature-icon { width: 30px; height: 30px; font-size: 17px; }
-.checklist h2 { margin: 0; font-size: 14px; font-weight: 680; line-height: 1.25; }
-.checklist p { margin: 2px 0 0; color: var(--muted); font-size: 12px; line-height: 1.35; }
-.checklist-link { justify-self: end; }
+.checklist-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--dark-edge);
+  background: color-mix(in srgb, var(--on-dark) 9%, transparent);
+  color: var(--highlight);
+  font-size: 20px;
+}
+
+.checklist h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.checklist p { margin: 4px 0 0; color: var(--on-dark-muted); font-size: 12px; line-height: 1.35; }
+
+.checklist .checklist-link {
+  border-color: var(--on-dark);
+  background: var(--on-dark);
+  color: var(--rail-surface);
+}
+
+.checklist .checklist-link:hover { border-color: var(--on-dark); background: var(--accent-soft); }
+.checklist-link:focus-visible { outline-color: var(--highlight); }
+
+.checklist-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: min(34%, 340px);
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to right, transparent 0 17px, var(--dark-edge) 17px 18px),
+    repeating-linear-gradient(to bottom, transparent 0 17px, var(--dark-edge) 17px 18px);
+  mask-image: linear-gradient(to right, transparent, var(--on-dark) 68%);
+}
+
+.checklist-art::before, .checklist-art::after, .checklist-art span {
+  position: absolute;
+  top: 50%;
+  width: 76px;
+  height: 51px;
+  border: 1px solid color-mix(in srgb, var(--on-dark) 32%, transparent);
+  background: color-mix(in srgb, var(--on-dark) 5%, transparent);
+  transform: translateY(-50%) skewX(-25deg);
+}
+
+.checklist-art::before { right: 66px; top: 66%; content: ''; }
+.checklist-art::after { right: 25px; top: 44%; content: ''; }
+.checklist-art span { right: 47px; top: 55%; }
+
+.checklist-art span::before {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 16px;
+  height: 2px;
+  background: var(--highlight);
+  content: '';
+}
 
 .metric-grid {
   display: grid;
@@ -38,17 +97,21 @@
 }
 
 .metric-card {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-content: start;
   align-items: center;
   gap: 3px 7px;
-  padding: 9px var(--panel-padding, 14px);
+  padding: 10px var(--panel-padding);
+  border-color: var(--panel-border);
   color: inherit;
   text-decoration: none;
 }
 
-.metric-card:hover { border-color: var(--accent); }
+.metric-card:first-child { background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface)); }
+.metric-card:first-child::before { position: absolute; inset: 0 0 auto; height: 2px; background: var(--chart-line); content: ''; }
+.metric-card:hover { border-color: var(--accent); background: var(--surface-hover); }
 .metric-card:hover .metric-arrow { color: var(--accent); }
 .metric-label { color: var(--muted); font-size: 12px; font-weight: 650; line-height: 1.25; }
 .metric-arrow { color: var(--muted); font-size: 13px; }
@@ -63,6 +126,8 @@
   background: var(--tone-bg);
   font-size: 15px;
 }
+
+.metric-card .feature-icon { width: 26px; height: 26px; }
 
 [data-theme='brand'] { --tone-text: var(--accent); --tone-bg: var(--accent-soft); }
 [data-theme='success'] { --tone-text: var(--success); --tone-bg: var(--success-bg); }
@@ -87,7 +152,7 @@
   gap: var(--section-gap, 14px);
 }
 
-.content-card { display: flex; flex-direction: column; }
+.content-card { display: flex; flex-direction: column; border-color: var(--panel-border); box-shadow: var(--panel-shadow); }
 
 .card-heading {
   display: flex;
@@ -111,7 +176,7 @@
 .chart { display: block; width: 100%; min-width: 460px; height: 166px; }
 .chart-gridline { stroke: var(--border); stroke-width: 1; }
 .chart-axis-label { fill: var(--muted); font-size: 12px; font-weight: 500; }
-.chart-line { fill: none; stroke: var(--chart-line); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.chart-line { fill: none; stroke: var(--chart-line); stroke-width: 2.25; vector-effect: non-scaling-stroke; }
 .chart-marker-line { stroke: var(--chart-marker); stroke-width: 1; stroke-dasharray: 4 4; }
 .chart-hit-zone { fill: transparent; }
 .chart-indicator { pointer-events: none; }
@@ -131,7 +196,7 @@
   line-height: 1.35;
 }
 
-.chart-key span { width: 7px; height: 7px; background: var(--accent); }
+.chart-key span { width: 7px; height: 7px; background: var(--chart-line); }
 
 .dashboard-empty {
   display: grid;
@@ -171,7 +236,7 @@
 }
 
 .queue-row:focus-visible { outline-offset: -2px; }
-.queue-row:hover { background: var(--accent-soft); }
+.queue-row:hover { background: var(--surface-hover); }
 .queue-row:hover strong { color: var(--accent); }
 .queue-description { display: grid; flex: 1; min-width: 0; gap: 2px; }
 .queue-description strong { font-size: 12px; font-weight: 680; line-height: 1.2; }
@@ -196,6 +261,7 @@
 .card-footer-link {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
   min-height: var(--control-height, 34px);
   padding: 4px var(--panel-padding, 14px);
@@ -207,7 +273,7 @@
 }
 
 .card-footer-link:focus-visible { outline-offset: -2px; }
-.card-footer-link:hover { text-decoration: underline; }
+.card-footer-link:hover { background: var(--surface-hover); text-decoration: underline; }
 .card-footer-link app-icon { font-size: 13px; }
 
 .activity-card { margin-top: var(--section-gap, 14px); }
@@ -238,8 +304,16 @@
   .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+@container (max-width: 650px) {
+  .checklist { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .checklist-art { opacity: .4; }
+}
+
 @container (max-width: 490px) {
-  .checklist { grid-template-columns: auto minmax(0, 1fr); gap: 6px 8px; }
+  .checklist { grid-template-columns: auto minmax(0, 1fr); gap: 5px 8px; min-height: 0; padding-block: 8px; }
+  .checklist-icon { width: 31px; height: 31px; font-size: 17px; }
+  .checklist h2 { font-size: 16px; }
+  .checklist p { margin-top: 2px; }
   .checklist-link { grid-column: 2; justify-self: start; }
 }
 

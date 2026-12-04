@@ -18,49 +18,49 @@
      script) must use var(--token). `npm run check:colors`
      enforces this and fails the build otherwise.
 
-     Theme: Ocean. Navy → ocean → azure brand with a warm
-     coral → amber highlight. No purple and no green hues.
+     Theme: midnight navigation, indigo actions, cool neutral
+     surfaces and a restrained mint highlight.
      ========================================================== */
 
   /* ---- Layer 1: primitive palette (literal values live only here) ---- */
   /* palette:start */
   --palette-white: #ffffff;
-  /* Navy and ocean blues */
-  --palette-navy-950: #0a1a2f;
-  --palette-navy-900: #0f2742;
-  --palette-navy-800: #163a5f;
-  --palette-ocean-700: #1d4f91;
-  --palette-ocean-600: #2563b8;
-  --palette-azure-500: #2f7be0;
-  --palette-azure-400: #5b9bf0;
-  --palette-ocean-200: #c9dcf7;
-  --palette-ocean-100: #e3eefc;
-  --palette-ocean-50: #f2f7fe;
-  /* Warm highlight */
-  --palette-coral-600: #c43e25;
-  --palette-coral-500: #f0654a;
-  --palette-amber-400: #f6a23c;
-  --palette-coral-50: #fef0ec;
+  /* Midnight and indigo */
+  --palette-navy-950: #101529;
+  --palette-navy-900: #171d36;
+  --palette-navy-800: #232b4a;
+  --palette-indigo-700: #4334b7;
+  --palette-indigo-600: #5142d2;
+  --palette-indigo-500: #6655e8;
+  --palette-indigo-400: #9a90ff;
+  --palette-indigo-200: #d7d1ff;
+  --palette-indigo-100: #eeebff;
+  --palette-indigo-50: #f6f4ff;
+  /* Mint accents and success states */
+  --palette-mint-300: #65dcc0;
+  --palette-mint-400: #45cdb0;
+  --palette-teal-700: #0c6a55;
+  --palette-mint-200: #aee6d7;
+  --palette-mint-50: #e9f7f4;
   /* Cool neutrals */
-  --palette-slate-950: #0f1b2d;
-  --palette-slate-700: #3e4c63;
-  --palette-slate-600: #556377;
-  --palette-slate-500: #93a3b8;
-  --palette-slate-400: #8a97aa;
-  --palette-slate-300: #b7c1cf;
-  --palette-slate-200: #dde3ec;
-  --palette-slate-100: #edf1f6;
-  --palette-slate-50: #f5f7fb;
-  /* Status (success is cerulean, not green) */
-  --palette-cerulean-700: #086c8c;
-  --palette-cerulean-200: #b5e0ee;
-  --palette-cerulean-50: #e4f4fa;
-  --palette-amber-700: #a15c07;
-  --palette-amber-200: #f1d5a8;
-  --palette-amber-50: #fdf3e2;
-  --palette-red-700: #b42318;
-  --palette-red-200: #f4c7c3;
-  --palette-red-50: #fdf0ee;
+  --palette-slate-950: #151a2c;
+  --palette-slate-700: #38435b;
+  --palette-slate-600: #546079;
+  --palette-slate-500: #69768d;
+  --palette-slate-400: #8490a6;
+  --palette-slate-300: #adb8cc;
+  --palette-slate-200: #dde4ef;
+  --palette-slate-100: #eaf0f7;
+  --palette-slate-50: #f5f7fc;
+  /* Info, warning and error states */
+  --palette-blue-700: #1c5498;
+  --palette-blue-50: #e8f2ff;
+  --palette-amber-700: #8b4d0b;
+  --palette-amber-200: #f3d8ac;
+  --palette-amber-50: #fff3e1;
+  --palette-rose-700: #ac283d;
+  --palette-rose-200: #f2c5ce;
+  --palette-rose-50: #fdf0f3;
   /* palette:end */
 
   /* ---- Layer 2: semantic tokens (reference the palette only) ---- */
@@ -69,29 +69,29 @@
   --brand-950: var(--palette-navy-950);
   --brand-900: var(--palette-navy-900);
   --brand-800: var(--palette-navy-800);
-  --brand-700: var(--palette-ocean-700);
-  --brand-600: var(--palette-ocean-600);
-  --brand-500: var(--palette-azure-500);
-  --brand-400: var(--palette-azure-400);
-  --brand-200: var(--palette-ocean-200);
-  --brand-100: var(--palette-ocean-100);
-  --brand-50: var(--palette-ocean-50);
-  --highlight: var(--palette-coral-500);
-  --highlight-strong: var(--palette-coral-600);
-  --highlight-soft: var(--palette-coral-50);
+  --brand-700: var(--palette-indigo-700);
+  --brand-600: var(--palette-indigo-600);
+  --brand-500: var(--palette-indigo-500);
+  --brand-400: var(--palette-indigo-400);
+  --brand-200: var(--palette-indigo-200);
+  --brand-100: var(--palette-indigo-100);
+  --brand-50: var(--palette-indigo-50);
+  --highlight: var(--palette-mint-300);
+  --highlight-strong: var(--palette-teal-700);
+  --highlight-soft: var(--palette-mint-50);
 
   /* Gradients.
      --gradient-brand carries white text, so it stays in the readable deep range.
      --gradient-highlight is decorative (indicators, logo accent, dots). */
-  --brand-gradient-start: var(--brand-700);
+  --brand-gradient-start: var(--brand-400);
   --brand-gradient-end: var(--brand-500);
   --gradient-brand: linear-gradient(135deg, var(--brand-700) 0%, var(--brand-600) 100%);
   --gradient-brand-hover: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-700) 100%);
   --gradient-brand-soft: linear-gradient(135deg, var(--brand-50) 0%, var(--brand-100) 100%);
   --gradient-brand-vertical: linear-gradient(180deg, var(--brand-400) 0%, var(--brand-700) 100%);
-  --gradient-highlight: linear-gradient(135deg, var(--palette-coral-500) 0%, var(--palette-amber-400) 100%);
+  --gradient-highlight: linear-gradient(135deg, var(--highlight) 0%, var(--palette-mint-400) 100%);
   --gradient-surface: linear-gradient(180deg, var(--surface) 0%, var(--canvas) 100%);
-  --gradient-hero: linear-gradient(120deg, var(--brand-900) 0%, var(--brand-700) 60%, var(--brand-500) 100%);
+  --gradient-hero: linear-gradient(115deg, var(--brand-950) 0%, var(--brand-800) 53%, var(--brand-700) 100%);
 
   /* Surfaces and text */
   --canvas: var(--palette-slate-50);
@@ -104,6 +104,19 @@
   --border: var(--palette-slate-200);
   --input-border: var(--palette-slate-400);
   --table-heading: var(--palette-slate-50);
+  --panel-border: var(--border);
+  --surface-hover: var(--brand-50);
+  --table-row-hover: var(--surface-hover);
+
+  /* Dark navigation and feature surfaces */
+  --rail-surface: var(--brand-950);
+  --on-dark: var(--palette-white);
+  --on-dark-muted: color-mix(in srgb, var(--palette-slate-300) 72%, var(--on-dark));
+  --dark-edge: color-mix(in srgb, var(--on-dark) 16%, transparent);
+  --rail-hover: var(--brand-900);
+  --rail-selected: color-mix(in srgb, var(--brand-500) 27%, var(--rail-surface));
+  --rail-selected-ink: var(--brand-100);
+  --rail-active-mark: var(--brand-400);
 
   /* Interaction colour (solid, for text, borders and icons) */
   --accent: var(--brand-600);
@@ -118,23 +131,25 @@
   --tone-brand-text: var(--accent-hover);
   --tone-brand-bg: var(--accent-soft);
   --tone-brand-border: var(--brand-200);
-  --success: var(--palette-cerulean-700);
-  --success-bg: var(--palette-cerulean-50);
-  --success-border: var(--palette-cerulean-200);
+  --success: var(--highlight-strong);
+  --success-bg: var(--highlight-soft);
+  --success-border: var(--palette-mint-200);
   --warning: var(--palette-amber-700);
   --warning-bg: var(--palette-amber-50);
   --warning-border: var(--palette-amber-200);
-  --error: var(--palette-red-700);
-  --error-bg: var(--palette-red-50);
-  --error-border: var(--palette-red-200);
-  --info: var(--brand-800);
-  --info-bg: var(--brand-100);
+  --error: var(--palette-rose-700);
+  --error-bg: var(--palette-rose-50);
+  --error-border: var(--palette-rose-200);
+  --info: var(--palette-blue-700);
+  --info-bg: var(--palette-blue-50);
   --neutral-text: var(--palette-slate-700);
   --neutral-bg: var(--palette-slate-100);
 
   /* Elevation and overlays (alpha derived from the palette) */
   --overlay: color-mix(in srgb, var(--brand-950) 37%, transparent);
   --overlay-strong: color-mix(in srgb, var(--brand-950) 40%, transparent);
+  --panel-shadow: 0 1px 2px color-mix(in srgb, var(--brand-950) 7%, transparent);
+  --shadow-button: 0 1px 2px color-mix(in srgb, var(--brand-950) 17%, transparent);
   --shadow-popover: 0 5px 16px color-mix(in srgb, var(--brand-950) 12%, transparent);
   --shadow-dialog: 0 12px 34px color-mix(in srgb, var(--brand-950) 20%, transparent);
 
@@ -145,12 +160,12 @@
   --field-font-size: 13px;
   --field-bg: var(--surface);
   --field-text: var(--ink);
-  --field-border: var(--palette-slate-300);
-  --field-border-hover: var(--palette-slate-400);
+  --field-border: var(--input-border);
+  --field-border-hover: var(--palette-slate-500);
   --field-border-focus: var(--accent);
   --field-focus-ring: 0 0 0 3px color-mix(in srgb, var(--brand-500) 20%, transparent);
-  --field-invalid-ring: 0 0 0 3px color-mix(in srgb, var(--palette-red-700) 16%, transparent);
-  --field-placeholder: var(--palette-slate-400);
+  --field-invalid-ring: 0 0 0 3px color-mix(in srgb, var(--error) 16%, transparent);
+  --field-placeholder: var(--muted);
   --field-icon: var(--palette-slate-500);
   --field-icon-active: var(--accent);
   --field-disabled-bg: var(--palette-slate-100);
@@ -158,8 +173,8 @@
   --field-label: var(--ink);
   --field-label-size: 12px;
   --field-hint: var(--muted);
-  --field-required: var(--highlight-strong);
-  --field-shadow: inset 0 1px 1px color-mix(in srgb, var(--brand-950) 4%, transparent);
+  --field-required: var(--error);
+  --field-shadow: inset 0 1px 1px color-mix(in srgb, var(--brand-950) 3%, transparent);
   --dropdown-bg: var(--surface);
   --dropdown-border: var(--border);
   --dropdown-shadow: var(--shadow-popover);
@@ -176,7 +191,7 @@
   /* Charts */
   --chart-line: var(--brand-600);
   --chart-fill: var(--brand-500);
-  --chart-marker: var(--highlight);
+  --chart-marker: var(--highlight-strong);
 
   /* Scrollbars */
   --scrollbar-size: 10px;
@@ -191,7 +206,8 @@
   --row-height: 40px;
   --panel-padding: 14px;
   --section-gap: 14px;
-  --heading-size: 28px;
+  --heading-size: 30px;
+  --transition-fast: 150ms ease;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -209,7 +225,7 @@ button, a, input, select, textarea, summary { -webkit-tap-highlight-color: trans
 html { scrollbar-color: var(--scrollbar-thumb-solid) var(--scrollbar-track); scrollbar-width: thin; }
 ::-webkit-scrollbar { width: var(--scrollbar-size); height: var(--scrollbar-size); }
 ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
-::-webkit-scrollbar-thumb { border: 2px solid var(--scrollbar-track); border-radius: var(--scrollbar-size); background: var(--scrollbar-thumb); }
+::-webkit-scrollbar-thumb { border: 2px solid var(--scrollbar-track); border-radius: var(--radius); background: var(--scrollbar-thumb); }
 ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background: var(--scrollbar-thumb-hover); }
 ::-webkit-scrollbar-corner { background: var(--scrollbar-track); }
 @supports not selector(::-webkit-scrollbar) {
