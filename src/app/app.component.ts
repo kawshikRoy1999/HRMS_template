@@ -64,9 +64,11 @@ export class AppComponent {
     return { name, role, email: session?.email ?? '', initials: initialsOf(name) };
   });
   protected readonly supportAccess = this.workspace.supportAccess;
+  protected readonly isPlatformOwner = this.auth.isPlatformOwner;
+  private readonly platformPages = computed(() => platformSearchDestinations.filter(page => this.isPlatformOwner() || !page.ownerOnly));
   /** Client workspace menu: only the modules in the client's subscription. */
-  protected readonly navigation = computed(() => this.consoleMode() ? platformNavigation : navigation
-    .map(group => ({ ...group, items: group.items.filter(item => this.workspace.entitled(moduleForRoute(item.path)?.key)) }))
+  protected readonly navigation = computed(() => (this.consoleMode() ? platformNavigation : navigation)
+    .map(group => ({ ...group, items: group.items.filter(item => this.consoleMode() ? this.isPlatformOwner() || !item.ownerOnly : this.workspace.entitled(moduleForRoute(item.path)?.key)) }))
     .filter(group => group.items.length));
   /** Subscription notice shown inside the client's workspace. */
   protected readonly clientNotice = computed(() => {
@@ -86,13 +88,13 @@ export class AppComponent {
   protected readonly notifications = computed(() => this.company().id === 'acme' ? acmeNotifications : []);
   protected readonly unreadCount = computed(() => this.notifications().filter((notification) => !this.readNotifications().has(notification.id)).length);
   protected readonly pageDestination = computed(() => {
-    const pages = this.consoleMode() ? platformSearchDestinations : searchDestinations;
-    return pages.find((page) => page.path === this.currentPath()) ?? pages.find((page) => this.currentPath().startsWith(`${page.path}/`));
+    const pages = this.consoleMode() ? this.platformPages() : searchDestinations;
+    return pages.find(page => page.path === this.currentPath()) ?? [...pages].reverse().find(page => this.currentPath().startsWith(`${page.path}/`));
   });
   protected readonly settingsActive = computed(() => ['/settings', '/integrations', '/audit'].includes(this.currentPath()));
   protected readonly searchResults = computed(() => {
     const words = this.searchQuery().toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const available = this.consoleMode() ? platformSearchDestinations : searchDestinations.filter((item) => this.workspace.entitled(moduleForRoute(item.path)?.key));
+    const available = this.consoleMode() ? this.platformPages() : searchDestinations.filter((item) => this.workspace.entitled(moduleForRoute(item.path)?.key));
     if (!words.length) return available.slice(0, 6);
     return available.filter((item) => {
       const text = `${item.label} ${item.keywords ?? ''}`.toLowerCase();
@@ -109,10 +111,10 @@ export class AppComponent {
     });
   }
 
-  /** Console menu: "Clients" also covers a client's record pages. */
   protected consoleActive(path: string): boolean {
     const current = this.currentPath();
-    return current === path || (path === '/superadmin' && current.startsWith('/superadmin/clients'));
+    return current === path || (path === '/superadmin' && current.startsWith('/superadmin/companies/'))
+      || (path === '/superadmin/clients' && current.startsWith('/superadmin/clients/'));
   }
 
   protected signOut(kind: SessionKind): void {
@@ -121,12 +123,12 @@ export class AppComponent {
     void this.router.navigate([kind === 'superadmin' ? '/superadmin/login' : '/login'], { queryParams: { reason: 'signed-out' }, replaceUrl: true });
   }
 
-  /** Ends super admin support access and returns to that client's record in the console. */
   protected endSupport(): void {
+    const companyId = this.company().id;
     const clientId = this.workspace.endSupport();
     if (!clientId) return;
-    this.tenants.log(clientId, 'Support access ended.');
-    void this.router.navigate(['/superadmin/clients', clientId]);
+    this.tenants.log(clientId, 'Support access ended.', this.auth.adminSession()?.name);
+    void this.router.navigate(['/superadmin/companies', companyId]);
   }
 
   protected togglePopover(target: Popover): void {

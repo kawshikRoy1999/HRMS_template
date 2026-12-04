@@ -10,6 +10,7 @@ export interface ClientCompany {
   code: string;
   accent: 'brand' | 'info' | 'warm';
   createdOn: string;
+  onboardedBy?: string;
 }
 
 export interface ClientAdmin {
@@ -234,13 +235,22 @@ export class TenantStore {
   }
 
   /** Saves a client. A new client (no id) gets an id and a "created" entry; `changes` are added to its activity. */
-  save(client: Client, changes: readonly string[]): Client | undefined {
+  save(client: Client, changes: readonly string[], options: { actor?: string; complete?: (client: Client) => boolean } = {}): Client | undefined {
+    const previous = this.state();
     const isNew = !client.id;
     const id = isNew ? this.uniqueClientId(client.code || client.name) : client.id;
-    const entries = (isNew ? ['Client created and workspace provisioned.', ...changes] : changes).map(text => this.entry(text));
+    if (!isNew && !previous.some(item => item.id === id)) return undefined;
+    const entries = (isNew ? ['Workspace provisioned.', ...changes] : changes).map(text => this.entry(text, options.actor));
     const saved: Client = { ...client, id, activity: [...entries.reverse(), ...client.activity] };
-    const next = isNew ? [...this.state(), saved] : this.state().map(item => item.id === id ? saved : item);
-    return this.persist(next) ? saved : undefined;
+    const next = isNew ? [...previous, saved] : previous.map(item => item.id === id ? saved : item);
+    if (!this.persist(next)) return undefined;
+    try {
+      if (!options.complete || options.complete(saved)) return saved;
+    } catch {
+      // Restore the registry if companion company data could not be written.
+    }
+    this.persist(previous);
+    return undefined;
   }
 
   setStatus(id: string, status: ClientStatus, reason: string, message: string): boolean {
@@ -249,8 +259,8 @@ export class TenantStore {
       : client));
   }
 
-  log(id: string, text: string): void {
-    this.persist(this.state().map(client => client.id === id ? { ...client, activity: [this.entry(text), ...client.activity] } : client));
+  log(id: string, text: string, actor?: string): void {
+    this.persist(this.state().map(client => client.id === id ? { ...client, activity: [this.entry(text, actor), ...client.activity] } : client));
   }
 
   /** Company ids are global keys for HR data, so they must be unique across every client. */
@@ -262,6 +272,13 @@ export class TenantStore {
     return id;
   }
 
+  uniqueSubdomain(base: string): string {
+    const used = new Set(this.state().map(client => client.subdomain));
+    let value = base;
+    for (let index = 2; used.has(value); index++) value = `${base}-${index}`;
+    return value;
+  }
+
   private uniqueClientId(text: string): string {
     const used = new Set(this.state().map(client => client.id));
     const base = slugOf(text) || 'client';
@@ -270,8 +287,8 @@ export class TenantStore {
     return id;
   }
 
-  private entry(text: string): ClientActivity {
-    return { id: crypto.randomUUID(), at: new Date().toISOString(), actor: PLATFORM_ACTOR, text };
+  private entry(text: string, actor = PLATFORM_ACTOR): ClientActivity {
+    return { id: crypto.randomUUID(), at: new Date().toISOString(), actor, text };
   }
 
   private persist(next: Client[]): boolean {

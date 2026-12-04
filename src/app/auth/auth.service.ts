@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { brand } from '../shared/brand';
-import { Client, ClientAdmin, TenantStore, adminCompanyIds, daysUntil } from '../platform/tenant.store';
+import { Client, ClientAdmin, ClientCompany, TenantStore, adminCompanyIds, daysUntil } from '../platform/tenant.store';
+import { PlatformAdminStore } from '../platform/platform-admin.store';
 import { WorkspaceService } from '../shared/workspace.service';
 import { DEMO_CLIENT_PASSWORD, DEMO_SUPER_ADMIN } from './demo-accounts';
 
@@ -52,12 +53,19 @@ export type SignInResult = { ok: true } | { ok: false; message: string; field?: 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly tenants = inject(TenantStore);
+  private readonly platformAdmins = inject(PlatformAdminStore);
   private readonly workspace = inject(WorkspaceService);
   private readonly sessions = signal<Record<SessionKind, Session | null>>({ client: readSession('client'), superadmin: readSession('superadmin') });
   private readonly failures = signal<Record<SessionKind, { count: number; lockedUntil: number }>>({ client: { count: 0, lockedUntil: 0 }, superadmin: { count: 0, lockedUntil: 0 } });
 
   readonly clientSession = computed(() => this.sessions().client);
-  readonly adminSession = computed(() => this.sessions().superadmin);
+  readonly adminSession = computed(() => {
+    const session = this.sessions().superadmin;
+    if (!session) return null;
+    if (session.email === DEMO_SUPER_ADMIN.email) return { ...session, role: 'Platform owner' };
+    return this.platformAdmins.find(session.email) ? { ...session, role: 'Super admin' } : null;
+  });
+  readonly isPlatformOwner = computed(() => this.adminSession()?.email === DEMO_SUPER_ADMIN.email);
 
   constructor() {
     const session = this.sessions().client;
@@ -92,12 +100,29 @@ export class AuthService {
     return { ok: true };
   }
 
-  signInSuperAdmin(email: string, password: string): SignInResult {
+  async signInSuperAdmin(email: string, password: string): Promise<SignInResult> {
     const locked = this.locked('superadmin');
     if (locked) return locked;
-    if (email.trim().toLowerCase() !== DEMO_SUPER_ADMIN.email || password !== DEMO_SUPER_ADMIN.password) return this.fail('superadmin');
-    this.succeed('superadmin', { kind: 'superadmin', email: DEMO_SUPER_ADMIN.email, name: DEMO_SUPER_ADMIN.name, role: DEMO_SUPER_ADMIN.role, signedInAt: new Date().toISOString() });
+    const address = email.trim().toLowerCase();
+    const isOwner = address === DEMO_SUPER_ADMIN.email;
+    const admin = isOwner
+      ? (password === DEMO_SUPER_ADMIN.password ? DEMO_SUPER_ADMIN : undefined)
+      : await this.platformAdmins.verify(address, password);
+    if (!admin) return this.fail('superadmin');
+    this.succeed('superadmin', { kind: 'superadmin', email: admin.email, name: admin.name, role: isOwner ? 'Platform owner' : 'Super admin', signedInAt: new Date().toISOString() });
     return { ok: true };
+  }
+
+  canManageCompany(company: ClientCompany): boolean {
+    const session = this.adminSession();
+    return !!session && (this.isPlatformOwner() || company.onboardedBy === session.email);
+  }
+
+  async addSuperAdmin(name: string, email: string): Promise<string | undefined> {
+    if (!this.isPlatformOwner()) return undefined;
+    const address = email.trim().toLowerCase();
+    if (address === DEMO_SUPER_ADMIN.email) return undefined;
+    return this.platformAdmins.add(name.trim(), address);
   }
 
   signOut(kind: SessionKind): void {

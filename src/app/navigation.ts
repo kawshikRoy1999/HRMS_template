@@ -3,6 +3,7 @@ export interface Destination {
   readonly path: string;
   readonly icon: string;
   readonly keywords?: string;
+  readonly ownerOnly?: boolean;
 }
 
 export const navigation: ReadonlyArray<{ label: string; items: readonly Destination[] }> = [
@@ -53,14 +54,16 @@ export const platformNavigation: ReadonlyArray<{ label: string; items: readonly 
   {
     label: 'Super admin',
     items: [
-      { label: 'Clients', path: '/superadmin', icon: 'building', keywords: 'SaaS clients tenants subscription billing seats provisioning' },
-      { label: 'Plans & modules', path: '/superadmin/plans', icon: 'layers', keywords: 'pricing subscription plan module matrix' },
-      { label: 'Platform activity', path: '/superadmin/activity', icon: 'activity', keywords: 'audit log changes support access' },
+      { label: 'Companies', path: '/superadmin', icon: 'building', keywords: 'company directory workspaces onboarding' },
+      { label: 'Super admins', path: '/superadmin/admins', icon: 'shield', keywords: 'add administrator platform staff', ownerOnly: true },
+      { label: 'Subscriptions', path: '/superadmin/clients', icon: 'briefcase', keywords: 'clients tenants billing seats', ownerOnly: true },
+      { label: 'Plans & modules', path: '/superadmin/plans', icon: 'layers', keywords: 'pricing subscription plan module matrix', ownerOnly: true },
+      { label: 'Platform activity', path: '/superadmin/activity', icon: 'activity', keywords: 'audit log changes support access', ownerOnly: true },
     ],
   },
 ];
 
 export const platformSearchDestinations: readonly Destination[] = [
   ...platformNavigation.flatMap((group) => group.items),
-  { label: 'Add client', path: '/superadmin/clients/new', icon: 'plus', keywords: 'new tenant subscription provision onboard client' },
+  { label: 'Onboard company', path: '/superadmin/companies/new', icon: 'plus', keywords: 'new company provision workspace' },
 ];

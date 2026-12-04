@@ -121,7 +121,7 @@ export class ClientComponent {
   protected readonly clients = this.tenants.clients;
   protected readonly toolbarActions = computed<RecordAction[]>(() => this.isNew()
     ? ['find', 'help', 'cancel', 'save']
-    : ['navigate', 'find', 'add', 'print', 'excel', 'help', 'cancel', 'save']);
+    : ['navigate', 'find', 'print', 'excel', 'help', 'cancel', 'save']);
   protected readonly position = computed(() => this.clients().findIndex(client => client.id === this.saved()?.id));
   protected readonly findItems = computed<FindItem[]>(() => this.clients().map(client => ({
     id: client.id, label: client.name, detail: `${client.code} · ${planById(client.planId)?.name ?? client.planId} · ${client.status}`,
@@ -306,7 +306,7 @@ export class ClientComponent {
 
   protected discard(): void {
     if (this.isNew()) {
-      void this.router.navigate(['/superadmin']);
+      void this.router.navigate(['/superadmin/clients']);
       return;
     }
     this.draft.set(structuredClone(this.baseline()));
@@ -461,10 +461,6 @@ export class ClientComponent {
 
   protected openClient(id: string): void {
     void this.router.navigate(['/superadmin/clients', id]);
-  }
-
-  protected addClient(): void {
-    void this.router.navigate(['/superadmin/clients/new']);
   }
 
   protected exportExcel(): void {

@@ -28,7 +28,7 @@
 
   <app-record-toolbar class="sticky-toolbar" [actions]="toolbarActions()" noun="client" plural="clients" [position]="position()" [total]="clients().length"
     [findItems]="findItems()" [dirty]="dirty()" formId="client-form" helpTitle="Client administration" [help]="help"
-    (move)="moveTo($event)" (found)="openClient($event)" (add)="addClient()" (cancel)="discard()" (print)="print()" (excel)="exportExcel()" />
+    (move)="moveTo($event)" (found)="openClient($event)" (cancel)="discard()" (print)="print()" (excel)="exportExcel()" />
 
   @if (feedback()) { <p class="ui-banner" data-tone="success" role="status"><app-icon name="check-circle" /> {{ feedback() }}</p> }
   @if (saved(); as current) {
@@ -179,11 +179,6 @@
             <div class="collection-toolbar">
               <div><h2 id="companies-title">Companies <span class="count">{{ client.companies.length }} / {{ plan()?.maximumCompanies }}</span></h2>
                 <p class="note">Each company is a legal entity with its own employees, branches and masters. Onboarding captures its Company information and invites its administrator.</p></div>
-              @if (saved()) {
-                <a appButton="primary" [routerLink]="['/superadmin/clients', client.id, 'companies', 'new']" [class.disabled]="dirty() || client.companies.length >= (plan()?.maximumCompanies ?? 1)"
-                  [attr.aria-disabled]="dirty() || client.companies.length >= (plan()?.maximumCompanies ?? 1) ? 'true' : null" (click)="guardLeave($event)"
-                  [title]="dirty() ? 'Save or discard your changes first' : client.companies.length >= (plan()?.maximumCompanies ?? 1) ? 'The plan’s company limit is reached' : 'Onboard a company'"><app-icon name="plus" /> Onboard company</a>
-              }
             </div>
             @if (client.companies.length) {
               <app-table-region label="Companies" minWidth="820px">
@@ -355,5 +350,5 @@
   </dialog>
 } @else {
   <header class="workspace-page-header page-heading"><div><h1>Client not found</h1><p>This client doesn’t exist or was removed.</p></div></header>
-  <a appButton="secondary" routerLink="/superadmin"><app-icon name="arrow-left" /> Back to clients</a>
+  <a appButton="secondary" routerLink="/superadmin/clients"><app-icon name="arrow-left" /> Back to subscriptions</a>
 }

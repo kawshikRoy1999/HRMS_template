@@ -4,7 +4,7 @@ import { Route, RouterLink, Routes } from '@angular/router';
 import { searchDestinations } from './navigation';
 import { ButtonDirective } from './shared/ui/ui-primitives';
 import { ModuleUnavailableComponent, moduleGuard } from './platform/module-access';
-import { superAdminGuard, workspaceGuard } from './auth/auth.guards';
+import { companyAdminGuard, platformOwnerGuard, superAdminGuard, workspaceGuard } from './auth/auth.guards';
 
 @Component({
   imports: [RouterLink, ButtonDirective],
@@ -24,6 +24,8 @@ const loadOperations = () => import('./operations/operations.component').then((m
 const loadPlatform = () => import('./platform/platform.component').then((module) => module.PlatformComponent);
 const loadClient = () => import('./platform/client.component').then((module) => module.ClientComponent);
 const loadOnboarding = () => import('./platform/company-onboarding.component').then((module) => module.CompanyOnboardingComponent);
+const loadCompanyDirectory = () => import('./platform/company-directory.component').then(module => module.CompanyDirectoryComponent);
+const loadSuperAdmins = () => import('./platform/super-admins.component').then(module => module.SuperAdminsComponent);
 const loadMasters = () => import('./masters/masters.component').then((module) => module.MastersComponent);
 
 function operationRoute(path: string): Route {
@@ -47,12 +49,15 @@ export const routes: Routes = [
     path: 'superadmin',
     canActivateChild: [superAdminGuard],
     children: [
-      { path: '', title: 'Clients', loadComponent: loadPlatform },
-      { path: 'clients/new', title: 'Add client', loadComponent: loadClient },
-      { path: 'clients/:id', title: 'Client', loadComponent: loadClient },
-      { path: 'clients/:id/companies/new', title: 'Onboard company', loadComponent: loadOnboarding },
-      { path: 'clients/:id/companies/:companyId', title: 'Company information', loadComponent: loadOnboarding },
-      { path: ':section', title: 'Super admin', loadComponent: loadPlatform },
+      { path: '', title: 'Companies', loadComponent: loadCompanyDirectory },
+      { path: 'companies/new', title: 'Onboard company', loadComponent: loadOnboarding },
+      { path: 'companies/:companyId', title: 'Company information', canActivate: [companyAdminGuard], loadComponent: loadOnboarding },
+      { path: 'admins', title: 'Super admins', canActivate: [platformOwnerGuard], loadComponent: loadSuperAdmins },
+      { path: 'clients/new', redirectTo: '/superadmin/companies/new' },
+      { path: 'clients/:id/companies/new', redirectTo: '/superadmin/companies/new' },
+      { path: 'clients/:id/companies/:companyId', redirectTo: '/superadmin/companies/:companyId' },
+      { path: 'clients/:id', title: 'Subscription', canActivate: [platformOwnerGuard], loadComponent: loadClient },
+      { path: ':section', title: 'Super admin', canActivate: [platformOwnerGuard], loadComponent: loadPlatform },
     ],
   },
   {

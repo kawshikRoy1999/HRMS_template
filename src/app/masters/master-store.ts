@@ -49,21 +49,22 @@ export class MasterStore {
   private readonly tenants = inject(TenantStore);
   private readonly revision = signal(0);
 
-  records(company: Company, catalog: MasterCatalog): MasterRecord[] {
+  records(company: Company | undefined, catalog: MasterCatalog): MasterRecord[] {
+    if (!company && !catalog.shared) return [];
     this.revision();
     try {
-      const saved = localStorage.getItem(this.key(company, catalog));
+      const saved = localStorage.getItem(company ? this.key(company, catalog) : this.scopedKey('shared', catalog));
       const parsed: unknown = saved && JSON.parse(saved);
       if (Array.isArray(parsed)) return parsed;
     } catch {
       // Use the demo records if storage is unavailable.
     }
     const defaults = this.defaults(catalog);
-    if (catalog.tenant) {
+    if (catalog.tenant && company) {
       const companies = this.tenants.clientForCompany(company.id)?.companies ?? [company];
       return companySeed(companies).map((values, index) => ({ id: `sample-${index + 1}`, values: { ...defaults, ...values } }));
     }
-    if (!catalog.shared && company.id !== 'acme') return [];
+    if (!catalog.shared && company?.id !== 'acme') return [];
     return (seeds[catalog.table] ?? []).map((values, index) => ({ id: `sample-${index + 1}`, values: { ...defaults, ...values } }));
   }
 
@@ -114,6 +115,10 @@ export class MasterStore {
 
   private key(company: Company, catalog: MasterCatalog): string {
     const scope = catalog.shared ? 'shared' : catalog.tenant ? `client-${this.tenants.clientForCompany(company.id)?.id ?? company.id}` : company.id;
+    return this.scopedKey(scope, catalog);
+  }
+
+  private scopedKey(scope: string, catalog: MasterCatalog): string {
     return `hr-xpert.masters.v1.${scope}.${catalog.table}`;
   }
 }

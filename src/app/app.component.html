@@ -17,7 +17,7 @@
   </div>
 
   @if (consoleMode()) {
-    <div class="console-badge"><span class="console-icon"><app-icon name="shield" /></span><span><strong>Super admin console</strong><small>All clients · {{ brand.name }} platform</small></span></div>
+    <div class="console-badge"><span class="console-icon"><app-icon name="shield" /></span><span><strong>{{ isPlatformOwner() ? 'Platform owner' : 'Super admin' }}</strong><small>{{ isPlatformOwner() ? 'All companies' : 'Your companies' }} · {{ brand.name }}</small></span></div>
   } @else {
   <div class="company-control" data-shell-popover="company">
     <button class="company-button" type="button" aria-label="Switch company" [attr.aria-description]="'Current company: ' + company().name" [attr.aria-controls]="popover() === 'company' ? 'company-options' : null" [attr.aria-expanded]="popover() === 'company'" (click)="togglePopover('company')">

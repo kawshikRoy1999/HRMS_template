@@ -1,0 +1,33 @@
+<header class="workspace-page-header page-heading">
+  <div><h1>Companies</h1><p>{{ owner() ? 'Onboard and manage companies across the platform.' : 'Onboard a company or open a company you onboarded.' }}</p></div>
+  <a appButton="primary" routerLink="/superadmin/companies/new"><app-icon name="plus" /> Onboard company</a>
+</header>
+
+<section appPanel aria-labelledby="companies-title">
+  <div class="collection-toolbar">
+    <h2 id="companies-title">Company directory <span class="count">{{ filtered().length }}</span></h2>
+    <app-search-field class="client-search"><input appControl type="search" aria-label="Search companies" placeholder="Search by company name or code" [value]="search()" (input)="search.set($any($event.target).value)"></app-search-field>
+  </div>
+  @if (filtered().length) {
+    <app-table-region label="Companies" minWidth="650px">
+      <table>
+        <thead><tr><th scope="col">Company</th><th scope="col">Onboarding</th><th scope="col">Onboarded</th>@if (owner()) { <th scope="col">Super admin</th> }<th scope="col">Actions</th></tr></thead>
+        <tbody>
+          @for (row of filtered(); track row.company.id) {
+            <tr>
+              <th scope="row"><a class="row-link" [routerLink]="['/superadmin/companies', row.company.id]">{{ row.company.name }}</a><small class="sub">{{ row.company.code }}</small></th>
+              <td><app-status [tone]="row.status.done === 3 ? 'success' : 'warning'">{{ row.status.done === 3 ? 'Complete' : row.status.done + ' of 3 complete' }}</app-status></td>
+              <td>{{ formatDate(row.company.createdOn) }}</td>
+              @if (owner()) { <td>{{ row.company.onboardedBy || '—' }}</td> }
+              <td><button appButton="quiet" type="button" (click)="openWorkspace(row.client, row.company)" [attr.aria-label]="'Open workspace for ' + row.company.name">Open workspace</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </app-table-region>
+  } @else if (search().trim()) {
+    <div class="empty"><strong>No matching companies</strong><button appButton="secondary" type="button" (click)="search.set('')">Clear search</button></div>
+  } @else {
+    <div class="empty"><strong>No companies yet</strong><a appButton="secondary" routerLink="/superadmin/companies/new">Onboard your first company</a></div>
+  }
+</section>

@@ -1,9 +1,9 @@
 <header class="workspace-page-header page-heading">
   <div>
-    <h1>Client administration</h1>
+    <h1>{{ section() === 'plans' ? 'Plans & modules' : section() === 'activity' ? 'Platform activity' : 'Subscriptions' }}</h1>
     <p>Client organisations, subscriptions and modules across the {{ brand.name }} platform.</p>
   </div>
-  <a appButton="primary" routerLink="/superadmin/clients/new"><app-icon name="plus" /> Add client</a>
+  <a appButton="primary" routerLink="/superadmin/companies/new"><app-icon name="plus" /> Onboard company</a>
 </header>
 
 @if (feedback) { <p class="ui-banner" data-tone="success" role="status"><app-icon name="check-circle" /> {{ feedback }}</p> }

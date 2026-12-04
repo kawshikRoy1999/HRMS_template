@@ -19,9 +19,9 @@ const copy = {
   superadmin: {
     eyebrow: `${brand.name} platform`,
     title: 'Super admin sign-in',
-    lead: `Restricted to ${brand.name} platform staff. Every sign-in is logged.`,
+    lead: `Sign in as a ${brand.name} platform owner or super admin.`,
     panelTitle: 'Super admin console',
-    panelPoints: ['Client organisations and subscriptions', 'Plans, modules and licensed seats', 'Support access to client workspaces, fully logged'],
+    panelPoints: ['Onboard companies directly', 'Manage the companies you onboard', 'Open company workspaces for support'],
     home: '/superadmin',
   },
 } as const;
@@ -75,15 +75,22 @@ export class LoginComponent {
       : 'Ask your organisation’s client owner to send a password reset link. Reset emails are sent by the sign-in service.');
   }
 
-  protected submit(event: Event): void {
+  protected async submit(event: Event): Promise<void> {
     event.preventDefault();
+    if (this.busy()) return;
     const email = this.email().trim();
     this.info.set('');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return this.show('Enter your work email address, for example name@company.com.', 'email');
     if (!this.password()) return this.show('Enter your password.', 'password');
     this.busy.set(true);
-    const result = this.mode === 'superadmin' ? this.auth.signInSuperAdmin(email, this.password()) : this.auth.signInClient(email, this.password());
-    this.busy.set(false);
+    let result;
+    try {
+      result = this.mode === 'superadmin' ? await this.auth.signInSuperAdmin(email, this.password()) : this.auth.signInClient(email, this.password());
+    } catch {
+      return this.show('This browser could not verify your sign-in. Reload and try again.', null);
+    } finally {
+      this.busy.set(false);
+    }
     if (!result.ok) {
       this.password.set('');
       return this.show(result.message, result.field ?? null);

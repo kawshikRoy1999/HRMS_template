@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { WorkspaceService } from '../shared/workspace.service';
+import { TenantStore } from '../platform/tenant.store';
 import { AuthService } from './auth.service';
 
 /**
@@ -11,7 +12,10 @@ export const workspaceGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
   const workspace = inject(WorkspaceService);
   const router = inject(Router);
-  if (auth.adminSession() && workspace.supportAccess()) return true;
+  if (workspace.supportAccess()) {
+    if (auth.canManageCompany(workspace.company())) return true;
+    workspace.endSupport();
+  }
   const session = auth.clientSession();
   if (!session?.clientId) return router.createUrlTree(['/login'], { queryParams: state.url && state.url !== '/' && state.url !== '/overview' ? { returnUrl: state.url } : {} });
   const problem = auth.accessProblem(session);
@@ -28,4 +32,12 @@ export const workspaceGuard: CanActivateFn = (_route, state) => {
 export const superAdminGuard: CanActivateFn = (_route, state) => {
   if (inject(AuthService).adminSession()) return true;
   return inject(Router).createUrlTree(['/superadmin/login'], { queryParams: state.url !== '/superadmin' ? { returnUrl: state.url } : {} });
+};
+
+export const platformOwnerGuard: CanActivateFn = () => inject(AuthService).isPlatformOwner() || inject(Router).createUrlTree(['/superadmin']);
+
+export const companyAdminGuard: CanActivateFn = route => {
+  const auth = inject(AuthService);
+  const company = inject(TenantStore).companies().find(item => item.company.id === route.paramMap.get('companyId'))?.company;
+  return !!company && auth.canManageCompany(company) || inject(Router).createUrlTree(['/superadmin']);
 };

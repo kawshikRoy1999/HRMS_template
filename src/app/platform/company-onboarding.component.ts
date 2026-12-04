@@ -2,6 +2,7 @@ import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementR
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
 import { MasterFormComponent } from '../masters/master-form.component';
 import { MasterField, masterCatalogs } from '../masters/master-schema';
 import { MasterStore, MasterValues } from '../masters/master-store';
@@ -9,9 +10,9 @@ import { IconComponent } from '../shared/icon.component';
 import { SelectFieldComponent } from '../shared/ui/ui-fields';
 import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent } from '../shared/ui/ui-primitives';
 import { formatDate } from '../employees/master/employee-fields';
-import { AdminRole, adminRoles, planById } from './platform-catalog';
+import { AdminRole, adminRoles } from './platform-catalog';
 import { companyAdmins, companyCatalog, companyInfo, onboardingStatus } from './company-onboarding';
-import { ClientCompany, TenantStore, initialsOf, today } from './tenant.store';
+import { ClientCompany, TenantStore, blankClient, initialsOf, today } from './tenant.store';
 
 const CODE = /^[A-Z0-9][A-Z0-9-]{1,15}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -49,6 +50,7 @@ export class CompanyOnboardingComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly tenants = inject(TenantStore);
+  private readonly auth = inject(AuthService);
   private readonly masters = inject(MasterStore);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -57,11 +59,10 @@ export class CompanyOnboardingComponent {
   protected readonly catalog = companyCatalog;
   protected readonly formatDate = formatDate;
   protected readonly roles = adminRoles.filter(item => item.role !== 'Client owner');
-  protected readonly client = computed(() => this.tenants.client(this.params().get('id')));
-  protected readonly company = computed(() => this.client()?.companies.find(item => item.id === this.params().get('companyId')));
+  private readonly target = computed(() => this.tenants.companies().find(item => item.company.id === this.params().get('companyId')));
+  protected readonly client = computed(() => this.target()?.client);
+  protected readonly company = computed(() => this.target()?.company);
   protected readonly isNew = computed(() => !this.params().get('companyId'));
-  protected readonly plan = computed(() => planById(this.client()?.planId ?? ''));
-  protected readonly atLimit = computed(() => this.isNew() && (this.client()?.companies.length ?? 0) >= (this.plan()?.maximumCompanies ?? 1));
   protected readonly status = computed(() => {
     const client = this.client();
     const company = this.company();
@@ -110,10 +111,9 @@ export class CompanyOnboardingComponent {
   /** State and currency come from the platform catalogs shared by every client. */
   protected readonly optionsFor = (field: MasterField) => {
     const catalog = masterCatalogs.find(item => item.table === field.reference);
-    const anchor = this.company() ?? this.client()?.companies[0];
-    if (!catalog || !anchor) return [];
+    if (!catalog?.shared) return [];
     const primary = catalog.fields.find(item => item.key === catalog.primary)!;
-    return this.masters.records(anchor, catalog).map(record => ({ id: record.id, label: String(record.values[primary.key] ?? record.id) }));
+    return this.masters.records(undefined, catalog).map(record => ({ id: record.id, label: String(record.values[primary.key] ?? record.id) }));
   };
 
   protected display(field: MasterField, value: string | boolean | undefined): string {
@@ -142,9 +142,8 @@ export class CompanyOnboardingComponent {
     }
     if (this.step().id === 'company') {
       const code = String(this.values()['CompanyCode'] ?? '').trim().toUpperCase();
-      const others = this.client()?.companies.filter(item => item.id !== this.company()?.id) ?? [];
       if (!CODE.test(code)) return this.fail('Enter a company short code of 2–16 capital letters, digits or hyphens.', '#field-CompanyCode');
-      if (others.some(item => item.code === code)) return this.fail('This client already uses that company code.', '#field-CompanyCode');
+      if (this.codeInUse(code)) return this.fail('That company code is already in use.', '#field-CompanyCode');
       if (String(this.values()['FinancialYearFrom']) > String(this.values()['FinancialYearTo'])) return this.fail('Financial year to must be after financial year from.', '#field-FinancialYearTo');
     }
     const index = this.stepIndex() + 1;
@@ -172,9 +171,10 @@ export class CompanyOnboardingComponent {
 
   protected save(event: Event, form: HTMLFormElement): void {
     event.preventDefault();
-    const client = this.client();
-    if (!client) return;
+    const session = this.auth.adminSession();
     const existing = this.company();
+    if (!session || (!this.isNew() && (!existing || !this.auth.canManageCompany(existing)))) return;
+    const client = this.client() ?? blankClient();
     const values: MasterValues = Object.fromEntries(Object.entries(this.values()).map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]));
     const code = String(values['CompanyCode'] ?? '').toUpperCase();
     const name = String(values['LegalName'] ?? '');
@@ -186,15 +186,14 @@ export class CompanyOnboardingComponent {
     const inviteEmail = invite.email.trim().toLowerCase();
     const wantsInvite = !!(inviteName || inviteEmail);
     const problem: [string, string] | null =
-      this.atLimit() ? [`The ${this.plan()?.name} plan allows up to ${this.plan()?.maximumCompanies} companies. Change the client’s plan to add more.`, '']
-      : missing ? [`Enter ${missing.label.toLowerCase()}. It is required before the company can be used.`, `#field-${missing.key}`]
+      missing ? [`Enter ${missing.label.toLowerCase()}. It is required before the company can be used.`, `#field-${missing.key}`]
       : !CODE.test(code) ? ['Enter a company short code of 2–16 capital letters, digits or hyphens.', '#field-CompanyCode']
-      : others.some(item => item.code === code) ? ['This client already uses that company code.', '#field-CompanyCode']
-      : others.some(item => item.name.toLowerCase() === name.toLowerCase()) ? ['This client already has a company with that name.', '#field-LegalName']
+      : this.codeInUse(code) ? ['That company code is already in use.', '#field-CompanyCode']
+      : others.some(item => item.name.toLowerCase() === name.toLowerCase()) ? ['This organisation already has a company with that name.', '#field-LegalName']
       : String(values['FinancialYearFrom']) > String(values['FinancialYearTo']) ? ['Financial year to must be after financial year from.', '#field-FinancialYearTo']
       : wantsInvite && !inviteName ? ['Enter the company administrator’s name.', '#invite-name']
       : wantsInvite && !EMAIL.test(inviteEmail) ? ['Enter a valid email address, for example name@company.com.', '#invite-email']
-      : wantsInvite && client.admins.some(admin => admin.email.toLowerCase() === inviteEmail) ? ['This person is already an administrator of this client. Give them access on the Administrators tab.', '#invite-email']
+      : wantsInvite && this.tenants.clients().some(tenant => tenant.admins.some(admin => admin.email.toLowerCase() === inviteEmail)) ? ['That email already belongs to a workspace administrator. Use a different work email.', '#invite-email']
       : !form.reportValidity() ? ['Check the highlighted field.', '']
       : null;
     if (problem) {
@@ -209,7 +208,7 @@ export class CompanyOnboardingComponent {
     const shortName = this.shortName().trim() || name.split(/\s+/)[0];
     const company: ClientCompany = existing
       ? { ...existing, name, code, shortName, initials: initialsOf(shortName).charAt(0) }
-      : { id: this.tenants.uniqueCompanyId(`${client.subdomain || client.code} ${code}`), name, code, shortName, initials: initialsOf(shortName).charAt(0), accent: accents[client.companies.length % accents.length], createdOn: today() };
+      : { id: this.tenants.uniqueCompanyId(code), name, code, shortName, initials: initialsOf(shortName).charAt(0), accent: accents[this.tenants.companies().length % accents.length], createdOn: today(), onboardedBy: session.email };
     const admins = wantsInvite
       ? [...client.admins, { id: crypto.randomUUID(), name: inviteName, email: inviteEmail, role: invite.role, status: 'Invited' as const, mfaEnrolled: false, lastSignIn: '', companyIds: [company.id] }]
       : client.admins;
@@ -218,9 +217,16 @@ export class CompanyOnboardingComponent {
       ...(wantsInvite ? [`Company administrator invited: ${inviteName} for ${name}.`] : []),
     ];
     const companies = existing ? client.companies.map(item => item.id === existing.id ? company : item) : [...client.companies, company];
-    const savedClient = this.tenants.save({ ...client, companies, admins }, changes);
-    const record = (existing && companyInfo(this.masters, existing)) || companyInfo(this.masters, company);
-    if (!savedClient || !this.masters.save(company, this.catalog, record?.id, values)) {
+    const record = existing ? companyInfo(this.masters, existing) : undefined;
+    const workspace = existing ? client : {
+      ...client, code, name, legalName: name, subdomain: this.tenants.uniqueSubdomain(company.id),
+      country: String(values['CountryCode']), timeZone: String(values['TimeZoneId']), address: String(values['RegisteredAddress'] ?? ''),
+    };
+    const savedClient = this.tenants.save({ ...workspace, companies, admins }, changes, {
+      actor: session.name,
+      complete: () => this.masters.save(company, this.catalog, (record ?? companyInfo(this.masters, company))?.id, values),
+    });
+    if (!savedClient) {
       this.error.set('This browser could not save the company. Allow local storage and try again.');
       return;
     }
@@ -230,7 +236,12 @@ export class CompanyOnboardingComponent {
       this.feedback.set(message);
       this.error.set('');
     } else {
-      void this.router.navigate(['/superadmin/clients', client.id, 'companies', company.id], { state: { companyFeedback: message }, replaceUrl: true });
+      void this.router.navigate(['/superadmin/companies', company.id], { state: { companyFeedback: message }, replaceUrl: true });
     }
+  }
+
+  private codeInUse(code: string): boolean {
+    if (code === this.company()?.code) return false;
+    return this.tenants.companies().some(item => item.company.code.toUpperCase() === code);
   }
 }

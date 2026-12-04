@@ -105,7 +105,7 @@ export class PlatformComponent {
   }
 
   protected selectSection(id: string): void {
-    void this.router.navigate(id === 'clients' ? ['/superadmin'] : ['/superadmin', id]);
+    void this.router.navigate(['/superadmin', id]);
   }
 
   protected readonly clientCount = computed(() => this.tenants.clients().length);
