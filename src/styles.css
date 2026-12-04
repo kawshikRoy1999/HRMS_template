@@ -22,16 +22,17 @@
   /* palette:start */
   --palette-white: #ffffff;
   /* Client colour template */
-  --palette-raspberry-500: #d14d72;
-  --palette-salmon-300: #ffabab;
-  --palette-pink-200: #fcc8d1;
-  --palette-blush-50: #fff6f6;
+  --palette-violet-500: #645caa;
+  --palette-amethyst-400: #a084ca;
+  --palette-lilac-300: #bface0;
+  --palette-orchid-200: #ebc7e8;
   /* Same-hue shades derived for readable text, hover, borders and soft fills */
-  --palette-raspberry-800: #7a2341;
-  --palette-raspberry-700: #a3304f;
-  --palette-raspberry-600: #b53a60;
-  --palette-pink-150: #f6dce1;
-  --palette-pink-100: #fdebee;
+  --palette-violet-800: #2e2858;
+  --palette-violet-700: #463f80;
+  --palette-violet-600: #544c96;
+  --palette-lilac-150: #e7ddf2;
+  --palette-lilac-100: #f3eefa;
+  --palette-lilac-50: #faf7fc;
   /* Neutrals */
   --palette-slate-900: #17222f;
   --palette-slate-700: #40506a;
@@ -58,26 +59,27 @@
 
   /* ---- Layer 2: semantic tokens (reference the palette only) ---- */
 
-  /* Brand scale (client template #D14D72 · #FFABAB · #FCC8D1 · #FFF6F6). */
-  --brand-800: var(--palette-raspberry-800);
-  --brand-700: var(--palette-raspberry-700);
-  --brand-600: var(--palette-raspberry-600);
-  --brand-500: var(--palette-raspberry-500);
-  --brand-300: var(--palette-salmon-300);
-  --brand-200: var(--palette-pink-200);
-  --brand-150: var(--palette-pink-150);
-  --brand-100: var(--palette-pink-100);
-  --brand-50: var(--palette-blush-50);
+  /* Brand scale (client template #645CAA · #A084CA · #BFACE0 · #EBC7E8). */
+  --brand-800: var(--palette-violet-800);
+  --brand-700: var(--palette-violet-700);
+  --brand-600: var(--palette-violet-600);
+  --brand-500: var(--palette-violet-500);
+  --brand-400: var(--palette-amethyst-400);
+  --brand-300: var(--palette-lilac-300);
+  --brand-200: var(--palette-orchid-200);
+  --brand-150: var(--palette-lilac-150);
+  --brand-100: var(--palette-lilac-100);
+  --brand-50: var(--palette-lilac-50);
 
   /* Gradients.
      --gradient-brand carries white text, so it stays in the readable deep range.
-     The decorative gradients (logo, strips, scrollbar) run on to the salmon swatch. */
+     The decorative gradients (logo, strips, scrollbar) use the full template. */
   --brand-gradient-start: var(--brand-500);
-  --brand-gradient-end: var(--brand-300);
+  --brand-gradient-end: var(--brand-400);
   --gradient-brand: linear-gradient(135deg, var(--brand-600) 0%, var(--brand-500) 100%);
   --gradient-brand-hover: linear-gradient(135deg, var(--brand-700) 0%, var(--brand-600) 100%);
-  --gradient-brand-soft: linear-gradient(135deg, var(--brand-50) 0%, var(--brand-200) 100%);
-  --gradient-brand-vertical: linear-gradient(180deg, var(--brand-gradient-end) 0%, var(--brand-gradient-start) 100%);
+  --gradient-brand-soft: linear-gradient(135deg, var(--brand-100) 0%, var(--brand-200) 100%);
+  --gradient-brand-vertical: linear-gradient(180deg, var(--brand-200) 0%, var(--brand-300) 35%, var(--brand-400) 70%, var(--brand-500) 100%);
   --gradient-surface: linear-gradient(180deg, var(--surface) 0%, var(--canvas) 100%);
 
   /* Surfaces and text */
@@ -93,7 +95,7 @@
   --table-heading: var(--brand-100);
 
   /* Interaction colour (solid, for text, borders and icons) */
-  --accent: var(--brand-600);
+  --accent: var(--brand-500);
   --accent-hover: var(--brand-700);
   --accent-soft: var(--brand-100);
   --primary: var(--accent);
@@ -126,8 +128,8 @@
   --shadow-dialog: 0 12px 34px color-mix(in srgb, var(--palette-slate-900) 20%, transparent);
 
   /* Charts */
-  --chart-line: var(--brand-600);
-  --chart-fill: var(--brand-500);
+  --chart-line: var(--brand-500);
+  --chart-fill: var(--brand-400);
   --chart-marker: var(--brand-300);
 
   /* Scrollbars */
