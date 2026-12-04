@@ -69,10 +69,9 @@ app-icon {
 .section-icon {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 31px;
+  height: 31px;
   flex: none;
-  border-radius: var(--radius);
 }
 
 .brand { color: var(--tone-brand-text); background: var(--gradient-brand-soft); }
@@ -158,12 +157,11 @@ thead th:nth-child(5) { width: 16%; }
 .avatar {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 27px;
+  height: 27px;
   flex: none;
-  border-radius: var(--radius-pill);
-  background: var(--gradient-brand-soft);
-  color: var(--accent-hover);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-size: 10px;
   font-weight: 720;
 }
@@ -297,7 +295,6 @@ thead th:nth-child(5) { width: 16%; }
   align-items: center;
   padding: 8px var(--panel-padding, 14px);
   border: 1px solid var(--success-border);
-  border-radius: var(--radius);
   background: var(--success-bg);
   color: var(--success);
   font-size: 13px;
@@ -422,14 +419,10 @@ thead th:nth-child(5) { width: 16%; }
 .dialog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px var(--section-gap, 14px); }
 .dialog-footer { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; padding: 8px var(--panel-padding, 14px); border-top: 1px solid var(--border); background: var(--surface); }
 
-.backdated-warning { display: flex; gap: 7px; align-items: start; padding: 8px 10px; border: 1px solid var(--warning-border); border-radius: var(--radius); background: var(--warning-bg); color: var(--warning); font-size: 12px; line-height: 1.4; }
+.backdated-warning { display: flex; gap: 7px; align-items: start; padding: 8px 10px; border: 1px solid var(--warning-border); background: var(--warning-bg); color: var(--warning); font-size: 12px; line-height: 1.4; }
 .backdated-warning app-icon { flex: none; margin-top: 1px; }
 
 @media (max-width: 560px) {
   .dialog-grid { grid-template-columns: 1fr; }
   .section-intro:has(.section-action) { flex-wrap: wrap; }
 }
-
-/* Polish: larger profile avatar uses the brand gradient. */
-.profile-avatar { border-radius: var(--radius-pill); background: var(--gradient-brand); color: var(--on-accent); box-shadow: var(--shadow-button); }
-.avatar[data-tone="2"] { background: var(--highlight-soft); color: var(--highlight-strong); }

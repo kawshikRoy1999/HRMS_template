@@ -55,7 +55,7 @@ All colours, gradients, shadows, scrollbars and density live as CSS variables at
 | Dropdown chrome and search fields | `src/app/shared/ui/ui-fields.ts` |
 | Table region, sort buttons, and pagination | `src/app/shared/ui/ui-table.ts` |
 
-Tones are named by meaning, never by colour: `brand`, `success`, `warning`, `danger`, `info`, `neutral` (see `StatusTone` in `ui-primitives.ts`). The current **Ocean** theme uses a navy → ocean brand gradient with a coral → amber highlight; it contains no purple or green hues (success is cerulean). Shape (`--radius*`), elevation (`--shadow-*`), motion (`--duration*`, `--ease`) and the dark sidebar (`--sidebar-*`) are tokens too.
+Tones are named by meaning, never by colour: `brand`, `success`, `warning`, `danger`, `info`, `neutral` (see `StatusTone` in `ui-primitives.ts`). The current **Ocean** theme uses a navy → ocean brand gradient with a coral → amber highlight; it contains no purple or green hues (success is cerulean). Shape (`--radius`), elevation (`--shadow-*`) and density are tokens too.
 
 Use `appControl` on native form elements. Put a native `select` inside `app-select-field`, a search input inside `app-search-field`, or a native `table` inside `app-table-region`. The feature page owns the values, validation, sorting, and records while the shared components own presentation and common interactions.
 

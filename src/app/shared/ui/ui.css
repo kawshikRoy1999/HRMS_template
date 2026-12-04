@@ -1,114 +1,87 @@
-/* Shared UI primitives. Every value comes from the tokens in src/styles.css. */
-
-/* ---------- Buttons ---------- */
 .ui-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   min-height: var(--control-height);
-  padding: 6px 14px;
+  padding: 4px 10px;
   border: 1px solid transparent;
   border-radius: var(--radius);
   color: var(--ink);
   font-size: 13px;
-  font-weight: 620;
+  font-weight: 650;
   line-height: 1.25;
   text-decoration: none;
   white-space: nowrap;
-  transition: var(--transition-colors), transform var(--duration-fast) var(--ease);
 }
 .ui-button app-icon { font-size: 16px; }
-.ui-button:active:not(:disabled) { transform: translateY(1px); }
-.ui-button[data-variant='primary'] { background: var(--gradient-brand); color: var(--on-accent); box-shadow: var(--shadow-button); }
+.ui-button[data-variant='primary'] { background: var(--gradient-brand); color: var(--on-accent); }
 .ui-button[data-variant='primary']:hover:not(:disabled) { background: var(--gradient-brand-hover); }
-.ui-button[data-variant='secondary'] { border-color: var(--border-strong); background: var(--surface); box-shadow: var(--shadow-xs); }
-.ui-button[data-variant='secondary']:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-hover); background: var(--accent-soft); }
-.ui-button[data-variant='quiet'] { padding-inline: 8px; background: transparent; color: var(--accent); }
-.ui-button[data-variant='quiet']:hover:not(:disabled) { background: var(--accent-soft); }
+.ui-button[data-variant='secondary'] { border-color: var(--input-border); background: var(--surface); }
+.ui-button[data-variant='secondary']:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.ui-button[data-variant='quiet'] { padding-inline: 6px; background: transparent; color: var(--accent); }
+.ui-button[data-variant='quiet']:hover:not(:disabled) { text-decoration: underline; }
 
-.ui-icon-button { display: inline-grid; place-items: center; flex: none; width: var(--icon-control-size, 30px); height: var(--icon-control-size, 30px); padding: 0; border: 1px solid var(--border); border-radius: var(--radius); color: var(--ink); background: var(--surface); font-size: var(--icon-control-font-size, 15px); transition: var(--transition-colors); }
+.ui-icon-button { display: inline-grid; place-items: center; flex: none; width: var(--icon-control-size, 28px); height: var(--icon-control-size, 28px); padding: 0; border: 1px solid var(--border); color: var(--ink); background: var(--surface); font-size: var(--icon-control-font-size, 15px); }
 .ui-icon-button[data-variant='quiet'] { border-color: transparent; background: transparent; color: var(--muted); }
-.ui-icon-button:hover:not(:disabled), .ui-icon-button[aria-expanded='true'] { border-color: var(--brand-200); color: var(--accent-hover); background: var(--accent-soft); }
+.ui-icon-button:hover:not(:disabled), .ui-icon-button[aria-expanded='true'] { color: var(--accent-hover); background: var(--accent-soft); }
 
-/* ---------- Form controls ---------- */
-.ui-control { display: block; width: 100%; min-width: 0; min-height: var(--control-height); padding: 6px 10px; border: 1px solid var(--input-border); border-radius: var(--radius); background: var(--surface); color: var(--ink); font-size: 13px; transition: var(--transition-colors); }
-.ui-control::placeholder { color: var(--subtle); opacity: 1; }
-.ui-control:hover:not(:disabled):not(:focus) { border-color: var(--input-border-hover); }
-.ui-control:focus { outline: none; border-color: var(--focus-ring); box-shadow: var(--focus-halo); }
-.ui-control:disabled { background: var(--surface-sunken); color: var(--muted); }
+.ui-control { display: block; width: 100%; min-width: 0; min-height: var(--control-height); padding: 4px 8px; border: 1px solid var(--input-border); border-radius: var(--radius); background: var(--surface); color: var(--ink); font-size: 13px; }
+.ui-control::placeholder { color: var(--muted); opacity: 1; }
 .ui-control[aria-invalid='true'] { border-color: var(--error); }
-.ui-control[aria-invalid='true']:focus { box-shadow: 0 0 0 3px var(--error-bg); }
 textarea.ui-control { resize: vertical; }
-input.ui-control[type='checkbox'] { display: inline-block; width: 16px; min-height: 0; height: 16px; margin: 0; border-radius: var(--radius-sm); accent-color: var(--accent); }
+input.ui-control[type='checkbox'] { display: inline-block; width: 15px; min-height: 0; height: 15px; margin: 0; accent-color: var(--accent); }
 
 app-search-field, app-select-field { position: relative; display: block; min-width: 0; }
-app-search-field > app-icon, app-select-field > app-icon { position: absolute; inset-block-start: 50%; transform: translateY(-50%); color: var(--subtle); font-size: 15px; pointer-events: none; }
-app-search-field > app-icon, .ui-select-prefix { inset-inline-start: 10px; }
-.ui-select-chevron { inset-inline-end: 9px; }
-app-search-field > .ui-control, .ui-select-has-prefix > .ui-control { padding-inline-start: 32px; }
-app-search-field > .ui-control { background: var(--surface-sunken); border-color: transparent; }
-app-search-field > .ui-control:hover:not(:focus) { border-color: var(--border-strong); }
-app-search-field > .ui-control:focus { background: var(--surface); }
-app-search-field:focus-within > app-icon { color: var(--accent); }
-app-select-field > select { appearance: none; padding-inline-end: 30px; }
+app-search-field > app-icon, app-select-field > app-icon { position: absolute; inset-block-start: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; pointer-events: none; }
+app-search-field > app-icon, .ui-select-prefix { inset-inline-start: 9px; }
+.ui-select-chevron { inset-inline-end: 8px; }
+app-search-field > .ui-control, .ui-select-has-prefix > .ui-control { padding-inline-start: 30px; }
+app-select-field > select { appearance: none; padding-inline-end: 27px; }
+app-select-field > select:hover:not(:disabled) { border-color: var(--accent); }
 
-/* ---------- Surfaces ---------- */
-.ui-panel { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
-/* Keep header and footer fills inside the panel's rounded corners. */
-.ui-panel > :first-child { border-start-start-radius: calc(var(--radius-lg) - 1px); border-start-end-radius: calc(var(--radius-lg) - 1px); }
-.ui-panel > :last-child { border-end-start-radius: calc(var(--radius-lg) - 1px); border-end-end-radius: calc(var(--radius-lg) - 1px); }
-a.ui-panel { transition: var(--transition-colors), transform var(--duration) var(--ease); }
-a.ui-panel:hover { border-color: var(--brand-200); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.ui-panel { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.ui-dialog { width: min(var(--dialog-width, 460px), calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-dialog); }
+.ui-dialog::backdrop { background: var(--overlay); }
+.ui-dialog::before { content: ''; display: block; height: 3px; background: var(--gradient-brand); }
 
-.ui-dialog { width: min(var(--dialog-width, 460px), calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-dialog); }
-.ui-dialog::backdrop { background: var(--overlay); backdrop-filter: blur(2px); }
-.ui-dialog::before { content: ''; display: block; height: 4px; background: var(--gradient-brand); }
-.ui-dialog[open] { animation: ui-dialog-in var(--duration) var(--ease); }
-.ui-dialog[open]::backdrop { animation: ui-fade-in var(--duration) var(--ease); }
-@keyframes ui-dialog-in { from { opacity: 0; transform: translateY(8px) scale(.985); } }
-@keyframes ui-fade-in { from { opacity: 0; } }
-
-/* ---------- Tables ---------- */
 app-table-region { display: block; min-width: 0; max-width: 100%; overflow-x: auto; }
 app-table-region:focus-visible { outline-offset: -2px; }
-app-table-region > table { width: 100%; min-width: var(--table-min-width); border-collapse: collapse; text-align: start; font-size: 13px; line-height: 1.3; }
-app-table-region :is(th, td) { padding: 6px 12px; text-align: inherit; vertical-align: middle; }
+app-table-region > table { width: 100%; min-width: var(--table-min-width); border-collapse: collapse; text-align: start; font-size: 13px; line-height: 1.25; }
+app-table-region :is(th, td) { padding: 4px 10px; text-align: inherit; vertical-align: middle; }
 app-table-region tr > :first-child { padding-inline-start: var(--panel-padding); }
 app-table-region tr > :last-child { padding-inline-end: var(--panel-padding); }
 app-table-region thead { background: var(--table-heading); color: var(--muted); }
-app-table-region thead th { height: var(--control-height); border-block: 1px solid var(--border); font-size: 11px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+app-table-region thead th { height: var(--control-height); border-block: 1px solid var(--border); font-size: 12px; font-weight: 650; white-space: nowrap; }
 app-table-region tbody th { font-weight: 400; }
-app-table-region tbody tr { height: var(--row-height); transition: background-color var(--duration-fast) var(--ease); }
+app-table-region tbody tr { height: var(--row-height); }
 app-table-region tbody tr + tr { border-top: 1px solid var(--border); }
-app-table-region tbody tr:hover { background: var(--accent-soft); }
+app-table-region tbody tr:hover { background: var(--canvas); }
 app-table-region .numeric { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ui-sort-button { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0; border: 0; background: transparent; color: inherit; font-size: inherit; font-weight: inherit; letter-spacing: inherit; text-align: inherit; text-transform: inherit; }
+.ui-sort-button { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0; border: 0; background: transparent; color: inherit; font-size: inherit; font-weight: 650; text-align: inherit; }
 .ui-sort-button app-icon { font-size: 13px; }
 .numeric .ui-sort-button { flex-direction: row-reverse; }
 .ui-sort-button:hover, [aria-sort] .ui-sort-button { color: var(--accent); }
-.ui-table-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; min-height: var(--row-height); border-top: 1px solid var(--border); padding: 6px var(--panel-padding); color: var(--muted); font-size: 12px; }
+.ui-table-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; min-height: var(--row-height); border-top: 1px solid var(--border); padding: 5px var(--panel-padding); color: var(--muted); font-size: 12px; }
 .ui-table-footer p { margin: 0; }
 app-pagination { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* ---------- Status badges (pill with a leading dot) ---------- */
-app-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 8px; border: 1px solid var(--border); border-radius: var(--radius-pill); color: var(--neutral-text); background: var(--neutral-bg); font-size: 11px; font-weight: 620; line-height: 1.3; white-space: nowrap; }
-app-status::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: var(--radius-pill); background: currentColor; }
-app-status[data-tone='brand'] { border-color: var(--tone-brand-border); color: var(--tone-brand-text); background: var(--tone-brand-bg); }
-app-status[data-tone='success'] { border-color: var(--success-border); color: var(--success); background: var(--success-bg); }
-app-status[data-tone='warning'] { border-color: var(--warning-border); color: var(--warning); background: var(--warning-bg); }
-app-status[data-tone='danger'] { border-color: var(--error-border); color: var(--error); background: var(--error-bg); }
+app-status { display: inline-flex; align-items: center; padding: 2px 6px; border-inline-start: 2px solid currentColor; color: var(--muted); background: var(--canvas); font-size: 11px; font-weight: 650; line-height: 1.3; white-space: nowrap; }
+app-status[data-tone='brand'] { color: var(--tone-brand-text); background: var(--tone-brand-bg); }
+app-status[data-tone='success'] { color: var(--success); background: var(--success-bg); }
+app-status[data-tone='warning'] { color: var(--warning); background: var(--warning-bg); }
+app-status[data-tone='danger'] { color: var(--error); background: var(--error-bg); }
 
-/* ---------- Tone chips: class="ui-tone" + data-tone on icon chips, avatars, banners ---------- */
-.ui-tone, .ui-tone[data-tone='brand'] { border-radius: var(--radius); color: var(--tone-brand-text); background: var(--gradient-brand-soft); }
+/* Shared tone surfaces: use class="ui-tone" + data-tone on any icon chip, banner or badge. */
+.ui-tone, [data-tone='brand'].ui-tone { color: var(--tone-brand-text); background: var(--gradient-brand-soft); }
 .ui-tone[data-tone='success'] { color: var(--success); background: var(--success-bg); }
 .ui-tone[data-tone='warning'] { color: var(--warning); background: var(--warning-bg); }
 .ui-tone[data-tone='danger'] { color: var(--error); background: var(--error-bg); }
 .ui-tone[data-tone='info'] { color: var(--info); background: var(--info-bg); }
 .ui-tone[data-tone='neutral'] { color: var(--neutral-text); background: var(--neutral-bg); }
 
-/* ---------- Message banners ---------- */
-.ui-banner { display: flex; gap: 8px; align-items: center; padding: 10px var(--panel-padding); border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; overflow-wrap: anywhere; }
+/* Shared message banners */
+.ui-banner { display: flex; gap: 7px; align-items: center; padding: 8px var(--panel-padding, 14px); border: 1px solid var(--border); font-size: 13px; overflow-wrap: anywhere; }
 .ui-banner[data-tone='success'] { border-color: var(--success-border); background: var(--success-bg); color: var(--success); }
 .ui-banner[data-tone='warning'] { border-color: var(--warning-border); background: var(--warning-bg); color: var(--warning); }
 .ui-banner[data-tone='danger'] { border-color: var(--error-border); background: var(--error-bg); color: var(--error); }
