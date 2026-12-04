@@ -11,18 +11,19 @@
 }
 
 .login-panel {
-  --grid-line: color-mix(in srgb, var(--on-dark) 7%, transparent);
+  --grid-line: color-mix(in srgb, var(--brand-500) 8%, transparent);
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: 34px;
   padding: clamp(28px, 4vw, 56px);
-  border-inline-end: 1px solid var(--dark-edge);
+  border-inline-end: 1px solid var(--border);
   background:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px,
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px,
-    radial-gradient(ellipse at 86% 80%, var(--brand-800), transparent 62%),
-    var(--rail-surface);
-  color: var(--on-dark);
+    radial-gradient(ellipse at 90% 78%, var(--brand-100), transparent 66%),
+    radial-gradient(ellipse at 0% 0%, var(--highlight-soft), transparent 58%),
+    var(--brand-50);
+  color: var(--ink);
 }
 
 .panel-brand, .mobile-brand {
@@ -38,7 +39,7 @@
 }
 
 .panel-brand strong span, .mobile-brand strong span { font-weight: 520; }
-.panel-brand strong span { color: var(--on-dark-muted); }
+.panel-brand strong span { color: var(--accent-hover); }
 .mobile-brand strong span { color: var(--muted); }
 
 .panel-content {
@@ -69,7 +70,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--on-dark-muted);
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -80,27 +81,29 @@
   gap: 9px;
 }
 
-.panel-copy app-icon { flex: none; color: var(--highlight); }
+.panel-copy app-icon { flex: none; color: var(--highlight-strong); }
 
 .panel-tag {
   justify-self: start;
   gap: 6px;
   padding: 5px 8px;
-  border: 1px solid var(--dark-edge);
-  background: color-mix(in srgb, var(--on-dark) 6%, transparent);
-  color: var(--on-dark);
+  border: 1px solid var(--brand-200);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--accent-hover);
   font-size: 12px;
   font-weight: 650;
 }
 
 .panel-graphic {
   width: min(calc(100% - 12px), 398px);
-  color: color-mix(in srgb, var(--on-dark) 30%, transparent);
-  border: 1px solid currentColor;
-  background: color-mix(in srgb, var(--rail-surface) 64%, var(--brand-700));
+  color: var(--brand-200);
+  border: 1px solid var(--brand-200);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
   box-shadow:
-    9px 9px 0 color-mix(in srgb, var(--brand-500) 25%, transparent),
-    18px 18px 40px color-mix(in srgb, var(--rail-surface) 55%, transparent);
+    7px 7px 0 color-mix(in srgb, var(--brand-400) 16%, transparent),
+    var(--shadow-popover);
 }
 
 .graphic-header {
@@ -111,8 +114,8 @@
   border-bottom: 1px solid currentColor;
 }
 
-.graphic-header span { width: 4px; height: 4px; background: currentColor; }
-.graphic-header span:first-child { background: var(--highlight); }
+.graphic-header span { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.graphic-header span:first-child { background: var(--highlight-strong); }
 
 .graphic-content {
   display: grid;
@@ -149,7 +152,8 @@
 .graphic-bars span {
   flex: 1;
   height: var(--bar-height, 30%);
-  background: linear-gradient(to top, var(--brand-700), var(--brand-400));
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: linear-gradient(to top, var(--brand-500), var(--brand-400));
 }
 
 .graphic-bars span:nth-child(2) { --bar-height: 46%; }
@@ -162,7 +166,7 @@
   background: linear-gradient(to top, color-mix(in srgb, var(--brand-600) 66%, var(--highlight)), var(--highlight));
 }
 
-.panel-foot { margin: 0; color: var(--on-dark-muted); font-size: 12px; }
+.panel-foot { margin: 0; color: var(--muted); font-size: 12px; }
 
 .login-form-area {
   display: grid;
@@ -179,7 +183,7 @@
   width: min(100%, 462px);
   padding: clamp(20px, 3.2vw, 36px);
   border: 1px solid var(--panel-border);
-  border-block-start: 3px solid var(--accent);
+  border-radius: var(--radius-panel);
   background: var(--surface);
   box-shadow: var(--panel-shadow);
 }
@@ -235,6 +239,7 @@ h1 {
   gap: 1px;
   padding: 8px 10px;
   border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
   background: var(--surface-hover);
   color: var(--muted);
   font-size: 12px;

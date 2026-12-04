@@ -27,7 +27,7 @@ let nextId = 0;
       <path [attr.d]="paths.star" style="fill: var(--brand-50)" />
     </svg>
   `,
-  styles: `:host { display: inline-grid; flex: none; } svg { display: block; }`,
+  styles: `:host { display: inline-grid; flex: none; } svg { display: block; border-radius: var(--radius); }`,
 })
 export class BrandLogoComponent {
   readonly size = input(28);

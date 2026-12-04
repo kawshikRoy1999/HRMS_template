@@ -18,8 +18,8 @@
      script) must use var(--token). `npm run check:colors`
      enforces this and fails the build otherwise.
 
-     Theme: midnight navigation, indigo actions, cool neutral
-     surfaces and a restrained mint highlight.
+     Theme: light surfaces, indigo actions, and lavender and
+     mint accents.
      ========================================================== */
 
   /* ---- Layer 1: primitive palette (literal values live only here) ---- */
@@ -91,7 +91,7 @@
   --gradient-brand-vertical: linear-gradient(180deg, var(--brand-400) 0%, var(--brand-700) 100%);
   --gradient-highlight: linear-gradient(135deg, var(--highlight) 0%, var(--palette-mint-400) 100%);
   --gradient-surface: linear-gradient(180deg, var(--surface) 0%, var(--canvas) 100%);
-  --gradient-hero: linear-gradient(115deg, var(--brand-950) 0%, var(--brand-800) 53%, var(--brand-700) 100%);
+  --gradient-hero: linear-gradient(115deg, var(--brand-50) 0%, var(--brand-100) 68%, var(--highlight-soft) 100%);
 
   /* Surfaces and text */
   --canvas: var(--palette-slate-50);
@@ -107,16 +107,6 @@
   --panel-border: var(--border);
   --surface-hover: var(--brand-50);
   --table-row-hover: var(--surface-hover);
-
-  /* Dark navigation and feature surfaces */
-  --rail-surface: var(--brand-950);
-  --on-dark: var(--palette-white);
-  --on-dark-muted: color-mix(in srgb, var(--palette-slate-300) 72%, var(--on-dark));
-  --dark-edge: color-mix(in srgb, var(--on-dark) 16%, transparent);
-  --rail-hover: var(--brand-900);
-  --rail-selected: color-mix(in srgb, var(--brand-500) 27%, var(--rail-surface));
-  --rail-selected-ink: var(--brand-100);
-  --rail-active-mark: var(--brand-400);
 
   /* Interaction colour (solid, for text, borders and icons) */
   --accent: var(--brand-600);
@@ -201,7 +191,9 @@
   --scrollbar-thumb-hover: var(--gradient-brand-vertical);
 
   /* Shape and density */
-  --radius: 0;
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-panel: 12px;
   --control-height: 34px;
   --row-height: 40px;
   --panel-padding: 14px;

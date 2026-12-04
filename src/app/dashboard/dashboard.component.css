@@ -25,9 +25,9 @@
   gap: 12px;
   padding: 10px var(--panel-padding);
   overflow: hidden;
-  border-color: var(--dark-edge);
+  border-color: var(--brand-200);
   background: var(--gradient-hero);
-  color: var(--on-dark);
+  color: var(--ink);
 }
 
 .checklist-icon {
@@ -35,34 +35,32 @@
   place-items: center;
   width: 38px;
   height: 38px;
-  border: 1px solid var(--dark-edge);
-  background: color-mix(in srgb, var(--on-dark) 9%, transparent);
-  color: var(--highlight);
+  border: 1px solid var(--success-border);
+  border-radius: var(--radius);
+  background: var(--highlight-soft);
+  color: var(--highlight-strong);
   font-size: 20px;
 }
 
 .checklist h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
-.checklist p { margin: 4px 0 0; color: var(--on-dark-muted); font-size: 12px; line-height: 1.35; }
+.checklist p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.35; }
 
 .checklist .checklist-link {
-  border-color: var(--on-dark);
-  background: var(--on-dark);
-  color: var(--rail-surface);
+  border-color: var(--brand-400);
+  color: var(--accent-hover);
 }
 
-.checklist .checklist-link:hover { border-color: var(--on-dark); background: var(--accent-soft); }
-.checklist-link:focus-visible { outline-color: var(--highlight); }
-
 .checklist-art {
+  --art-line: color-mix(in srgb, var(--brand-500) 14%, transparent);
   position: absolute;
   z-index: -1;
   inset: 0 0 0 auto;
   width: min(34%, 340px);
   pointer-events: none;
   background:
-    repeating-linear-gradient(to right, transparent 0 17px, var(--dark-edge) 17px 18px),
-    repeating-linear-gradient(to bottom, transparent 0 17px, var(--dark-edge) 17px 18px);
-  mask-image: linear-gradient(to right, transparent, var(--on-dark) 68%);
+    repeating-linear-gradient(to right, transparent 0 17px, var(--art-line) 17px 18px),
+    repeating-linear-gradient(to bottom, transparent 0 17px, var(--art-line) 17px 18px);
+  mask-image: linear-gradient(to right, transparent, var(--ink) 68%);
 }
 
 .checklist-art::before, .checklist-art::after, .checklist-art span {
@@ -70,8 +68,9 @@
   top: 50%;
   width: 76px;
   height: 51px;
-  border: 1px solid color-mix(in srgb, var(--on-dark) 32%, transparent);
-  background: color-mix(in srgb, var(--on-dark) 5%, transparent);
+  border: 1px solid var(--brand-200);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface) 38%, transparent);
   transform: translateY(-50%) skewX(-25deg);
 }
 
@@ -85,7 +84,7 @@
   top: 0;
   width: 16px;
   height: 2px;
-  background: var(--highlight);
+  background: var(--highlight-strong);
   content: '';
 }
 
@@ -109,8 +108,7 @@
   text-decoration: none;
 }
 
-.metric-card:first-child { background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface)); }
-.metric-card:first-child::before { position: absolute; inset: 0 0 auto; height: 2px; background: var(--chart-line); content: ''; }
+.metric-card:first-child { background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface)); border-color: var(--brand-200); }
 .metric-card:hover { border-color: var(--accent); background: var(--surface-hover); }
 .metric-card:hover .metric-arrow { color: var(--accent); }
 .metric-label { color: var(--muted); font-size: 12px; font-weight: 650; line-height: 1.25; }
@@ -122,6 +120,7 @@
   place-items: center;
   width: 24px;
   height: 24px;
+  border-radius: var(--radius-sm);
   color: var(--tone-text);
   background: var(--tone-bg);
   font-size: 15px;
