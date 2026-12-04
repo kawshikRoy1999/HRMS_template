@@ -25,6 +25,9 @@ const seeds: Record<string, MasterValues[]> = {
   SalaryStructureTemplate: [{ TemplateCode: 'STANDARD', TemplateName: 'Standard salary structure', CurrencyId: 'sample-1', PayFrequency: 'Monthly', EffectiveFrom: '2026-04-01' }],
   SalaryStructureTemplateLine: [{ SalaryStructureTemplateId: 'sample-1', SalaryHeadId: 'sample-1', CalculationType: 'Fixed', CalculationOrder: '1' }],
   DocumentType: [{ DocumentCode: 'OFFER', DocumentName: 'Offer letter', IsMandatory: true }],
+  GradeWorkRule: [{ GradeId: 'sample-1', EffectiveMonth: '2026-04-01', MinimumWorkingHours: '4', MaximumWorkingHours: '9', FirstHalfFrom: '09:00', FirstHalfUpto: '13:00', SecondHalfFrom: '14:00', SecondHalfUpto: '18:00', WeeklyOff: 'Sunday', TreatWeeklyOffAs: 'On-Duty', IncludeWeeklyOffInSalary: true, PriorIntimationDays: '3' }],
+  LeaveSetup: [{ GradeId: 'sample-1', LeaveTypeId: 'sample-1', PeriodFrom: '2026-04-01', PeriodTo: '2027-03-31', AllocationMethod: 'Calculated', MonthlyEarning: '1', MaximumAccumulation: '12', CarryForwardLimit: '6' }],
+  OvertimeFormula: [{ FormulaName: 'Standard OT 2x', WagesRateHeadId: 'sample-1', Multiplier: '2', DenominatorBasis: 'Days in month', HoursBasis: 'Grade working hours', Factor: '1', FormulaExpression: '(WAGES RATE × 2) / (26 × 8 × 1)', RoundingMode: 'Nearest', ApprovalStatus: 'Draft' }],
   CompanySetting: [{ SettingKey: 'PayrollCutoffDay', SettingValue: '25', ValueType: 'Integer', EffectiveFrom: '2026-04-01' }],
 };
 

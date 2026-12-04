@@ -34,6 +34,6 @@ export const routes: Routes = [
   { path: 'employees/new', title: 'Add employee', loadComponent: loadEmployees },
   { path: 'employees/:id', title: 'Employee profile', loadComponent: loadEmployees },
   ...['masters', 'masters/:catalog', 'masters/:catalog/:record'].map(path => ({ path, title: 'Master data', loadComponent: loadMasters })),
-  ...['attendance', 'leave', 'payroll', 'approvals', 'compliance', 'finance', 'assets', 'people', 'self-service', 'reports', 'settings', 'integrations', 'audit'].map(operationRoute),
+  ...['attendance', 'leave', 'payroll', 'approvals', 'compliance', 'finance', 'assets', 'people', 'self-service', 'reports', 'settings', 'integrations', 'audit', 'data-entry', 'bulk-import', 'verification'].map(operationRoute),
   { path: '**', title: 'Page not found', component: NotFoundComponent },
 ];

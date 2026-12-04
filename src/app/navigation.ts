@@ -13,6 +13,7 @@ export const navigation: ReadonlyArray<{ label: string; items: readonly Destinat
       { label: 'Employees', path: '/employees', icon: 'users', keywords: 'employee directory onboarding organization' },
       { label: 'Attendance', path: '/attendance', icon: 'clock', keywords: 'time shifts exception punch roster' },
       { label: 'Leave', path: '/leave', icon: 'calendar', keywords: 'absence vacation balance' },
+      { label: 'Data entry', path: '/data-entry', icon: 'clipboard-check', keywords: 'monthly payroll handoff attendance entry over time OT salary calc lock' },
       { label: 'Payroll', path: '/payroll', icon: 'wallet', keywords: 'salary payouts pay run settlement payslips' },
       { label: 'Approvals', path: '/approvals', icon: 'clipboard-check', keywords: 'reviews requests pending workflow' },
     ],
@@ -39,5 +40,7 @@ export const searchDestinations: readonly Destination[] = [
   mastersDestination,
   settingsDestination,
   { label: 'Integrations', path: '/integrations', icon: 'building', keywords: 'import biometric sync endpoint' },
+  { label: 'Bulk import utilities', path: '/bulk-import', icon: 'download', keywords: 'excel import masters employee salary structure increment update' },
+  { label: 'Verification checklist', path: '/verification', icon: 'check-circle', keywords: 'acceptance test UAT checklist go-live' },
   { label: 'Audit log', path: '/audit', icon: 'file-text', keywords: 'audit security activity events' },
 ];

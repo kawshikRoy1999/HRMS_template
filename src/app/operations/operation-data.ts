@@ -1,4 +1,6 @@
-export type OperationKey = 'attendance' | 'leave' | 'payroll' | 'approvals' | 'compliance' | 'finance' | 'assets' | 'people' | 'reports' | 'settings' | 'integrations' | 'audit' | 'self-service';
+import { GuideOperationKey, guideModules } from './operation-guide-data';
+
+export type OperationKey = 'attendance' | 'leave' | 'payroll' | 'approvals' | 'compliance' | 'finance' | 'assets' | 'people' | 'reports' | 'settings' | 'integrations' | 'audit' | 'self-service' | GuideOperationKey;
 
 export interface OperationRecord {
   id: string;
@@ -206,4 +208,5 @@ export const modules: Record<OperationKey, OperationModule> = {
     records: approvals,
     related: [{ label: 'Go to approvals', route: '/approvals', icon: 'clipboard-check' }],
   },
+  ...guideModules,
 };

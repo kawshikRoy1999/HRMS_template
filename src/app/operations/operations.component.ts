@@ -122,7 +122,7 @@ export class OperationsComponent {
   }
 
   statusTone(status: string): StatusTone {
-    if (['Active', 'Acknowledged', 'Approved', 'Available', 'Completed', 'Generated', 'Paid', 'Present', 'Settled', 'Succeeded'].includes(status)) return 'green';
+    if (['Active', 'Acknowledged', 'Approved', 'Available', 'Completed', 'Generated', 'Paid', 'Passed', 'Present', 'Settled', 'Succeeded'].includes(status)) return 'green';
     if (['Draft', 'Late arrival', 'Pending', 'Ready'].includes(status)) return 'amber';
     if (['Declined', 'Denied', 'Failed', 'Missing punch'].includes(status)) return 'red';
     if (['In review', 'Issued', 'Locked', 'On leave'].includes(status)) return 'violet';
