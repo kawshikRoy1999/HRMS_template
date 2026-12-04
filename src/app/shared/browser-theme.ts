@@ -19,7 +19,7 @@ export function applyBrowserTheme(doc: Document = document): void {
     + `</linearGradient></defs>`
     + `<rect width="44" height="44" fill="url(#g)"/>`
     + `<path d="${BRAND_MARK_PATHS.spark}" fill="${token('--on-accent')}"/>`
-    + `<path d="${BRAND_MARK_PATHS.star}" fill="${token('--brand-200')}"/>`
+    + `<path d="${BRAND_MARK_PATHS.star}" fill="${token('--brand-50')}"/>`
     + `</svg>`;
   const icon = doc.querySelector<HTMLLinkElement>('link[rel="icon"]') ?? doc.head.appendChild(Object.assign(doc.createElement('link'), { rel: 'icon' }));
   icon.type = 'image/svg+xml';

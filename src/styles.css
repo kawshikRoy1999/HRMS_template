@@ -22,15 +22,16 @@
   /* palette:start */
   --palette-white: #ffffff;
   /* Client colour template */
-  --palette-snow-50: #f9f7f7;
-  --palette-mist-200: #dbe2ef;
-  --palette-blue-500: #3f72af;
-  --palette-navy-900: #112d4e;
-  /* Same-hue shades derived for hover, soft fills and the scrollbar */
-  --palette-navy-950: #0b1f36;
-  --palette-blue-600: #305a8c;
-  --palette-blue-300: #9db4d6;
-  --palette-mist-100: #edf1f8;
+  --palette-raspberry-500: #d14d72;
+  --palette-salmon-300: #ffabab;
+  --palette-pink-200: #fcc8d1;
+  --palette-blush-50: #fff6f6;
+  /* Same-hue shades derived for readable text, hover, borders and soft fills */
+  --palette-raspberry-800: #7a2341;
+  --palette-raspberry-700: #a3304f;
+  --palette-raspberry-600: #b53a60;
+  --palette-pink-150: #f6dce1;
+  --palette-pink-100: #fdebee;
   /* Neutrals */
   --palette-slate-900: #17222f;
   --palette-slate-700: #40506a;
@@ -47,54 +48,58 @@
   --palette-amber-700: #97530c;
   --palette-amber-200: #ecd3b0;
   --palette-amber-50: #fcf2e3;
-  --palette-rose-700: #b52d49;
-  --palette-rose-200: #efc3cd;
-  --palette-rose-50: #fbecef;
+  /* Error is a true red so it never reads as the brand raspberry. */
+  --palette-red-700: #b42318;
+  --palette-red-200: #f4c7c3;
+  --palette-red-50: #fdf0ee;
   --palette-blue-700: #2d519c;
   --palette-blue-50: #e9effa;
   /* palette:end */
 
   /* ---- Layer 2: semantic tokens (reference the palette only) ---- */
 
-  /* Brand scale (client template #F9F7F7 · #DBE2EF · #3F72AF · #112D4E). */
-  --brand-950: var(--palette-navy-950);
-  --brand-900: var(--palette-navy-900);
-  --brand-600: var(--palette-blue-600);
-  --brand-500: var(--palette-blue-500);
-  --brand-300: var(--palette-blue-300);
-  --brand-200: var(--palette-mist-200);
-  --brand-100: var(--palette-mist-100);
-  --brand-50: var(--palette-snow-50);
+  /* Brand scale (client template #D14D72 · #FFABAB · #FCC8D1 · #FFF6F6). */
+  --brand-800: var(--palette-raspberry-800);
+  --brand-700: var(--palette-raspberry-700);
+  --brand-600: var(--palette-raspberry-600);
+  --brand-500: var(--palette-raspberry-500);
+  --brand-300: var(--palette-salmon-300);
+  --brand-200: var(--palette-pink-200);
+  --brand-150: var(--palette-pink-150);
+  --brand-100: var(--palette-pink-100);
+  --brand-50: var(--palette-blush-50);
 
-  /* Gradients */
-  --brand-gradient-start: var(--brand-900);
-  --brand-gradient-end: var(--brand-500);
-  --gradient-brand: linear-gradient(135deg, var(--brand-gradient-start) 0%, var(--brand-gradient-end) 100%);
-  --gradient-brand-hover: linear-gradient(135deg, var(--brand-950) 0%, var(--brand-600) 100%);
-  --gradient-brand-soft: linear-gradient(135deg, var(--brand-100) 0%, var(--brand-200) 100%);
-  --gradient-brand-vertical: linear-gradient(180deg, var(--brand-500) 0%, var(--brand-900) 100%);
+  /* Gradients.
+     --gradient-brand carries white text, so it stays in the readable deep range.
+     The decorative gradients (logo, strips, scrollbar) run on to the salmon swatch. */
+  --brand-gradient-start: var(--brand-500);
+  --brand-gradient-end: var(--brand-300);
+  --gradient-brand: linear-gradient(135deg, var(--brand-600) 0%, var(--brand-500) 100%);
+  --gradient-brand-hover: linear-gradient(135deg, var(--brand-700) 0%, var(--brand-600) 100%);
+  --gradient-brand-soft: linear-gradient(135deg, var(--brand-50) 0%, var(--brand-200) 100%);
+  --gradient-brand-vertical: linear-gradient(180deg, var(--brand-gradient-end) 0%, var(--brand-gradient-start) 100%);
   --gradient-surface: linear-gradient(180deg, var(--surface) 0%, var(--canvas) 100%);
 
   /* Surfaces and text */
   --canvas: var(--brand-50);
   --surface: var(--palette-white);
-  --ink: var(--brand-900);
+  --ink: var(--palette-slate-900);
   --text: var(--ink);
   --muted: var(--palette-slate-600);
   --text-muted: var(--muted);
   --on-accent: var(--palette-white);
-  --border: var(--brand-200);
+  --border: var(--brand-150);
   --input-border: var(--palette-slate-400);
   --table-heading: var(--brand-100);
 
   /* Interaction colour (solid, for text, borders and icons) */
-  --accent: var(--brand-500);
-  --accent-hover: var(--brand-900);
+  --accent: var(--brand-600);
+  --accent-hover: var(--brand-700);
   --accent-soft: var(--brand-100);
   --primary: var(--accent);
   --focus-ring: var(--brand-500);
   --selection-bg: var(--brand-200);
-  --selection-ink: var(--brand-900);
+  --selection-ink: var(--brand-800);
 
   /* Semantic tones: text / background / border */
   --tone-brand-text: var(--accent);
@@ -106,22 +111,22 @@
   --warning: var(--palette-amber-700);
   --warning-bg: var(--palette-amber-50);
   --warning-border: var(--palette-amber-200);
-  --error: var(--palette-rose-700);
-  --error-bg: var(--palette-rose-50);
-  --error-border: var(--palette-rose-200);
+  --error: var(--palette-red-700);
+  --error-bg: var(--palette-red-50);
+  --error-border: var(--palette-red-200);
   --info: var(--palette-blue-700);
   --info-bg: var(--palette-blue-50);
   --neutral-text: var(--palette-slate-700);
   --neutral-bg: var(--palette-slate-100);
 
   /* Elevation and overlays (alpha derived from the palette) */
-  --overlay: color-mix(in srgb, var(--brand-900) 37%, transparent);
-  --overlay-strong: color-mix(in srgb, var(--brand-900) 40%, transparent);
-  --shadow-popover: 0 5px 16px color-mix(in srgb, var(--brand-900) 12%, transparent);
-  --shadow-dialog: 0 12px 34px color-mix(in srgb, var(--brand-900) 20%, transparent);
+  --overlay: color-mix(in srgb, var(--palette-slate-900) 37%, transparent);
+  --overlay-strong: color-mix(in srgb, var(--palette-slate-900) 40%, transparent);
+  --shadow-popover: 0 5px 16px color-mix(in srgb, var(--palette-slate-900) 12%, transparent);
+  --shadow-dialog: 0 12px 34px color-mix(in srgb, var(--palette-slate-900) 20%, transparent);
 
   /* Charts */
-  --chart-line: var(--brand-500);
+  --chart-line: var(--brand-600);
   --chart-fill: var(--brand-500);
   --chart-marker: var(--brand-300);
 
