@@ -22,7 +22,7 @@
   <div class="company-control" data-shell-popover="company">
     <button class="company-button" type="button" aria-label="Switch company" [attr.aria-description]="'Current company: ' + company().name" [attr.aria-controls]="popover() === 'company' ? 'company-options' : null" [attr.aria-expanded]="popover() === 'company'" (click)="togglePopover('company')">
       <span class="company-icon" [attr.data-accent]="company().accent">{{ company().initials }}</span>
-      <span class="company-name"><strong>{{ company().name }}</strong><small>{{ client().name }}@if (companies().length > 1) { · {{ companies().length }} companies }</small></span>
+      <span class="company-name"><strong [title]="company().name">{{ company().name }}</strong><small [title]="client().name">{{ client().name }}</small></span>
       <app-icon name="chevrons-up-down" />
     </button>
     @if (popover() === 'company') {

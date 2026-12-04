@@ -28,8 +28,9 @@
 .client-notice a { color: inherit; font-weight: 650; white-space: nowrap; }
 .company-name, .profile-copy { display: flex; flex-direction: column; min-width: 0; }
 .company-name { flex: 1; gap: 1px; }
+.company-name > strong, .company-name > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .company-name > strong { color: var(--ink); font-size: 12px; font-weight: 680; line-height: 1.25; }
-.company-name > small { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.company-name > small { color: var(--muted); font-size: 11px; }
 .company-button > app-icon { color: var(--muted); font-size: 13px; }
 
 .sidebar-nav, .sidebar-footer { padding-inline: var(--sidebar-inset); }
