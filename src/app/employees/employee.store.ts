@@ -22,9 +22,21 @@ export interface EmployeeInput {
   dateOfJoining: string;
 }
 
+export interface OrganizationAssignment {
+  applicableFrom: string;
+  branch: Branch;
+  department: Department;
+  designation: string;
+  reportingTo: string;
+  recordedOn: string;
+}
+
 export interface Employee extends EmployeeInput {
   id: string;
   status: EmployeeStatus;
+  reportingTo?: string;
+  // Effective-dated organization changes, newest first (Employee Master → Organization → Employee Details).
+  assignments?: OrganizationAssignment[];
 }
 
 export interface DirectoryFilters {
@@ -122,6 +134,35 @@ export class EmployeeStore {
     }
     this.records.update(records => ({ ...records, [companyId]: updated }));
     return employee;
+  }
+
+  /** Records an effective-dated organization change. The current assignment follows the latest change already in effect. */
+  changeAssignment(employeeId: string, change: Omit<OrganizationAssignment, 'recordedOn'>, today: string): Employee | undefined {
+    const companyId = this.workspace.company().id;
+    const current = this.employees();
+    const existing = current.find(employee => employee.id === employeeId);
+    if (!existing) return undefined;
+    const baseline: OrganizationAssignment = {
+      applicableFrom: existing.dateOfJoining, branch: existing.branch, department: existing.department,
+      designation: existing.designation, reportingTo: existing.reportingTo ?? '', recordedOn: existing.dateOfJoining,
+    };
+    const history = (existing.assignments?.length ? existing.assignments : [baseline])
+      .filter(assignment => assignment.applicableFrom !== change.applicableFrom);
+    const assignments = [{ ...change, recordedOn: today }, ...history]
+      .sort((first, second) => second.applicableFrom.localeCompare(first.applicableFrom));
+    const effective = assignments.find(assignment => assignment.applicableFrom <= today) ?? assignments.at(-1)!;
+    const updatedEmployee: Employee = {
+      ...existing, assignments,
+      branch: effective.branch, department: effective.department, designation: effective.designation, reportingTo: effective.reportingTo,
+    };
+    const updated = current.map(employee => employee.id === employeeId ? updatedEmployee : employee);
+    try {
+      localStorage.setItem(this.storageKey(companyId), JSON.stringify(updated));
+    } catch {
+      // The demo remains usable when browser storage is unavailable.
+    }
+    this.records.update(records => ({ ...records, [companyId]: updated }));
+    return updatedEmployee;
   }
 
   private readEmployees(companyId: string, fallback: Employee[]): Employee[] {

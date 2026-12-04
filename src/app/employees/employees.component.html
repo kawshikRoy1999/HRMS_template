@@ -129,11 +129,18 @@
           <div class="section-intro">
             <span class="section-icon violet"><app-icon name="briefcase" /></span>
             <div><h2 id="assignment-heading">Employment details</h2><p>Current assignment at {{ company().name }}.</p></div>
+            <button type="button" appButton="secondary" class="section-action" (click)="openAssignment()"><app-icon name="pencil" /> Change organization</button>
           </div>
+          @if (assignmentFeedback()) {
+            <div class="success-banner" role="status"><app-icon name="circle-check" /> {{ assignmentFeedback() }}</div>
+          }
           <dl class="detail-fields">
             <div><dt>Designation</dt><dd>{{ person.designation }}</dd></div>
             <div><dt>Department</dt><dd>{{ person.department }}</dd></div>
             <div><dt>Branch</dt><dd>{{ person.branch }}</dd></div>
+            <div><dt>Reporting to</dt><dd>
+              @if (person.reportingTo) { {{ reportingName(person.reportingTo) }} } @else { <span class="muted">Not assigned</span> }
+            </dd></div>
             <div><dt>Employment category</dt><dd>{{ person.category }}</dd></div>
             <div><dt>Date of joining</dt><dd>{{ person.dateOfJoining | date:'d MMM y' }}</dd></div>
             <div><dt>Work email</dt><dd>
@@ -160,6 +167,31 @@
               </li>
             }
           </ul>
+        </section>
+        <section appPanel class="profile-section history-section" aria-labelledby="history-heading">
+          <div class="section-intro">
+            <span class="section-icon violet"><app-icon name="calendar" /></span>
+            <div><h2 id="history-heading">Organization history</h2><p>Each assignment applies from its Applicable From date.</p></div>
+          </div>
+          <app-table-region label="Organization history" minWidth="560px">
+            <table>
+              <thead>
+                <tr><th scope="col">Applicable from</th><th scope="col">Branch</th><th scope="col">Department</th><th scope="col">Designation</th><th scope="col">Reporting to</th><th scope="col">State</th></tr>
+              </thead>
+              <tbody>
+                @for (assignment of assignmentHistory(); track assignment.applicableFrom) {
+                  <tr>
+                    <td class="date-cell">{{ assignment.applicableFrom | date:'d MMM y' }}</td>
+                    <td>{{ assignment.branch }}</td>
+                    <td>{{ assignment.department }}</td>
+                    <td>{{ assignment.designation }}</td>
+                    <td>{{ reportingName(assignment.reportingTo) || '—' }}</td>
+                    <td><app-status [tone]="assignmentTone(assignmentState(assignment))">{{ assignmentState(assignment) }}</app-status></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </app-table-region>
         </section>
       </div>
     } @else {
@@ -293,3 +325,79 @@
     </section>
   </div>
 }
+
+<dialog #assignmentDialog appDialog="560px" aria-labelledby="assignment-dialog-title">
+  @if (employee(); as person) {
+    <form class="assignment-form" [formGroup]="assignmentForm" (ngSubmit)="saveAssignment()" novalidate>
+      <header class="dialog-header">
+        <div>
+          <p class="employee-code">{{ person.id }} · {{ employeeName(person) }}</p>
+          <h2 id="assignment-dialog-title">Employee details</h2>
+          <p>Choose the date the assignment applies from, then the organization and manager records.</p>
+        </div>
+        <button type="button" appIconButton="outline" aria-label="Close employee details" (click)="closeAssignment()"><app-icon name="x" /></button>
+      </header>
+      <div class="dialog-body">
+        <div class="field">
+          <label for="applicable-from">Applicable From</label>
+          <input appControl id="applicable-from" type="date" formControlName="applicableFrom" [min]="person.dateOfJoining"
+            (input)="assignmentDate.set($any($event.target).value)"
+            [attr.aria-invalid]="assignmentInvalid('applicableFrom') || null"
+            [attr.aria-describedby]="assignmentInvalid('applicableFrom') ? 'applicable-from-error' : 'applicable-from-hint'">
+          @if (assignmentInvalid('applicableFrom')) {
+            <p class="field-error" id="applicable-from-error">
+              @if (assignmentForm.controls.applicableFrom.hasError('beforeJoining')) { Choose a date on or after the date of joining. } @else { Enter the date the assignment applies from. }
+            </p>
+          } @else {
+            <p class="field-hint" id="applicable-from-hint">Pay periods from this date use the new assignment.</p>
+          }
+        </div>
+        @if (backdated()) {
+          <div class="backdated-warning" role="status">
+            <app-icon name="triangle-alert" />
+            <p><strong>Backdated change.</strong> Periods already processed may need recalculation. Verify historical snapshots on a test employee first.</p>
+          </div>
+        }
+        <div class="dialog-grid">
+          <div class="field">
+            <label for="assignment-branch">Branch</label>
+            <app-select-field>
+              <select appControl id="assignment-branch" formControlName="branch" [attr.aria-invalid]="assignmentInvalid('branch') || null">
+                @for (branch of branches; track branch) { <option [value]="branch">{{ branch }}</option> }
+              </select>
+            </app-select-field>
+          </div>
+          <div class="field">
+            <label for="assignment-department">Department</label>
+            <app-select-field>
+              <select appControl id="assignment-department" formControlName="department" [attr.aria-invalid]="assignmentInvalid('department') || null">
+                @for (department of departments; track department) { <option [value]="department">{{ department }}</option> }
+              </select>
+            </app-select-field>
+          </div>
+          <div class="field">
+            <label for="assignment-designation">Designation</label>
+            <input appControl id="assignment-designation" formControlName="designation" maxlength="100"
+              [attr.aria-invalid]="assignmentInvalid('designation') || null"
+              [attr.aria-describedby]="assignmentInvalid('designation') ? 'assignment-designation-error' : null">
+            @if (assignmentInvalid('designation')) { <p class="field-error" id="assignment-designation-error">Enter a designation.</p> }
+          </div>
+          <div class="field">
+            <label for="assignment-reporting">Reporting To</label>
+            <app-select-field>
+              <select appControl id="assignment-reporting" formControlName="reportingTo" aria-describedby="assignment-reporting-hint">
+                <option value="">Not assigned</option>
+                @for (manager of reportingOptions(); track manager.id) { <option [value]="manager.id">{{ employeeName(manager) }} · {{ manager.id }}</option> }
+              </select>
+            </app-select-field>
+            <p class="field-hint" id="assignment-reporting-hint">Approvals route to this person. Check them in Reporting heads.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="dialog-footer">
+        <button type="button" appButton="secondary" (click)="closeAssignment()">Cancel</button>
+        <button type="submit" appButton="primary">OK</button>
+      </footer>
+    </form>
+  }
+</dialog>
