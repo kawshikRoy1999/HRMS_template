@@ -19,6 +19,8 @@ const icons: Readonly<Record<string, string>> = {
   'chevron-down': 'm6 9 6 6 6-6',
   'chevron-left': 'm15 18-6-6 6-6',
   'chevron-right': 'm9 18 6-6-6-6',
+  'chevrons-left': 'm11 17-5-5 5-5m7 10-5-5 5-5',
+  'chevrons-right': 'm13 17 5-5-5-5M6 17l5-5-5-5',
   'chevrons-up-down': 'm8 9 4-4 4 4m-8 6 4 4 4-4',
   'circle-help': 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-13-3a3 3 0 0 1 6 0c0 2-3 2.5-3 4m0 4h.01',
   'clipboard-check': 'M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3m-6-2h6v4H9zm0 11 2 2 4-4',

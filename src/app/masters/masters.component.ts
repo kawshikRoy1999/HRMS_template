@@ -10,10 +10,12 @@ import { MasterRecord, MasterStore, MasterValues } from './master-store';
 import { ButtonDirective, ControlDirective, PanelDirective } from '../shared/ui/ui-primitives';
 import { SearchFieldComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
 import { TableRegionComponent } from '../shared/ui/ui-table';
+import { FindItem, RecordAction, RecordToolbarComponent } from '../shared/ui/ui-record-toolbar';
+import { downloadCsv, fileSlug, printDocument } from '../shared/record-output';
 
 @Component({
   selector: 'app-masters',
-  imports: [FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SearchFieldComponent, SelectFieldComponent, TableRegionComponent],
+  imports: [FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SearchFieldComponent, SelectFieldComponent, TableRegionComponent, RecordToolbarComponent],
   templateUrl: './masters.component.html',
   styleUrl: './masters.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -126,6 +128,120 @@ export class MastersComponent {
       return;
     }
     void this.router.navigate(['/masters', catalog.slug], { state: { masterFeedback: id ? 'Changes saved.' : 'Record created.' } });
+  }
+
+  // ---- Standard master toolbar (guide 7.2) ----
+  protected readonly toolbarActions = computed<RecordAction[]>(() => {
+    if (!this.recordId()) return ['find', 'add', 'print', 'excel', 'help'];
+    return this.record()
+      ? ['navigate', 'find', 'add', 'delete', 'print', 'excel', 'help', 'cancel', 'save']
+      : ['find', 'help', 'cancel', 'save'];
+  });
+  protected readonly position = computed(() => this.records().findIndex(record => record.id === this.recordId()));
+  protected readonly findItems = computed<FindItem[]>(() => {
+    const catalog = this.catalog();
+    if (!catalog) return [];
+    const detailField = this.columns()[0];
+    return this.records().map(record => ({
+      id: record.id,
+      label: this.recordLabel(catalog, record),
+      detail: detailField ? `${detailField.label}: ${this.display(detailField, record.values[detailField.key])}` : undefined,
+    }));
+  });
+  protected readonly dirty = computed(() => {
+    const catalog = this.catalog();
+    if (!catalog || !this.recordId()) return false;
+    const saved = this.record()?.values ?? this.store.defaults(catalog);
+    const current = this.values();
+    return catalog.fields.some(field => String(current[field.key] ?? '') !== String(saved[field.key] ?? ''));
+  });
+  protected readonly deleteBlocked = computed(() => {
+    const catalog = this.catalog();
+    const id = this.record()?.id;
+    if (!catalog || !id) return '';
+    const used = this.store.references(this.company(), catalog, id, masterCatalogs);
+    return used.length ? `It is used by ${used.map(item => `${item.count} ${item.title.toLowerCase()}`).join(', ')}. Change or delete those records first.` : '';
+  });
+  protected readonly help = computed(() => {
+    const catalog = this.catalog();
+    if (!catalog) return [];
+    const label = (key: string) => catalog.fields.find(field => field.key === key)?.label ?? key;
+    return [
+      `${catalog.title} belong to the ${catalog.group} group${catalog.shared ? ' and are shared by every company' : ` and are kept per company (${this.company().name})`}.`,
+      'Fields marked * are required. Save checks required values, linked records and date ranges.',
+      ...catalog.unique.map(keys => `Each record needs a unique ${keys.map(label).join(' + ')}.`),
+      'A record that other records point to can’t be deleted until those records change.',
+      'Excel exports every column as a CSV file that opens in Excel. Print gives a clean copy without the app around it.',
+    ];
+  });
+
+  protected noun(catalog: MasterCatalog): string {
+    const title = catalog.title.toLowerCase();
+    return title.endsWith('ies') ? `${title.slice(0, -3)}y` : /(ches|shes|sses)$/.test(title) ? title.slice(0, -2) : title.replace(/s$/, '');
+  }
+
+  protected openRecord(id: string): void {
+    const catalog = this.catalog();
+    if (catalog) void this.router.navigate(['/masters', catalog.slug, id]);
+  }
+
+  protected moveTo(index: number): void {
+    const record = this.records()[index];
+    if (record) this.openRecord(record.id);
+  }
+
+  protected addRecord(): void {
+    const catalog = this.catalog();
+    if (catalog) void this.router.navigate(['/masters', catalog.slug, 'new']);
+  }
+
+  protected backToList(): void {
+    const catalog = this.catalog();
+    if (catalog) void this.router.navigate(['/masters', catalog.slug]);
+  }
+
+  protected deleteRecord(): void {
+    const catalog = this.catalog();
+    const record = this.record();
+    if (!catalog || !record || this.deleteBlocked()) return;
+    if (!this.store.remove(this.company(), catalog, record.id)) {
+      this.error.set('This browser could not delete the record. Allow local storage and try again.');
+      return;
+    }
+    void this.router.navigate(['/masters', catalog.slug], { state: { masterFeedback: `${this.recordLabel(catalog, record)} deleted.` } });
+  }
+
+  protected exportExcel(): void {
+    const catalog = this.catalog();
+    if (!catalog) return;
+    const rows = this.record() ? [this.record()!] : this.matchingRecords();
+    const name = this.record() ? `${catalog.slug}-${fileSlug(this.recordLabel(catalog, this.record()!))}` : catalog.slug;
+    downloadCsv(`${this.company().id}-${name}`, [
+      catalog.fields.map(field => field.label),
+      ...rows.map(record => catalog.fields.map(field => {
+        const value = record.values[field.key];
+        return typeof value === 'boolean' ? value : field.reference ? this.display(field, value).replace(/^—$/, '') : value;
+      })),
+    ]);
+  }
+
+  protected printRecords(): void {
+    const catalog = this.catalog();
+    if (!catalog) return;
+    const subtitle = `${catalog.shared ? 'Shared catalog' : this.company().name} · ${catalog.group}`;
+    const record = this.record();
+    if (record) {
+      printDocument(this.recordLabel(catalog, record), `${catalog.title} · ${subtitle}`, [
+        { title: 'Record details', rows: catalog.fields.map(field => [field.label, this.display(field, record.values[field.key]).replace(/^—$/, '')]) },
+      ]);
+      return;
+    }
+    const columns = catalog.fields.filter(field => field.type !== 'textarea').slice(0, 7);
+    printDocument(catalog.title, `${subtitle} · ${this.matchingRecords().length} records`, [{
+      title: 'Records',
+      columns: columns.map(field => field.label),
+      rows: this.matchingRecords().map(item => columns.map(field => this.display(field, item.values[field.key]).replace(/^—$/, ''))),
+    }]);
   }
 
   protected step(field: MasterField): number | null {

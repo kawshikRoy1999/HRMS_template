@@ -215,6 +215,14 @@ export class EmployeeStore {
     return updatedEmployee;
   }
 
+  deleteEmployee(employeeId: string): boolean {
+    const companyId = this.workspace.company().id;
+    const current = this.employees();
+    if (!current.some(employee => employee.id === employeeId)) return false;
+    this.save(companyId, current.filter(employee => employee.id !== employeeId));
+    return true;
+  }
+
   private save(companyId: string, updated: Employee[]): void {
     try {
       localStorage.setItem(this.storageKey(companyId), JSON.stringify(updated));

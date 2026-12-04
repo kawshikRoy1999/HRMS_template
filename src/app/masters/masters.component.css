@@ -33,3 +33,5 @@ td a:hover { text-decoration: underline; }
   .groups, .fields { grid-template-columns: 1fr; }
   .page-heading .catalog-search { width: 100%; }
 }
+.sticky-toolbar { position: sticky; top: var(--topbar-height, 56px); z-index: 5; margin-bottom: var(--section-gap); }
+.editor { scroll-margin-top: 120px; }

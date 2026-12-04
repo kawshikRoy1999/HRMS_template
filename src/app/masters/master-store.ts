@@ -66,6 +66,30 @@ export class MasterStore {
     }
   }
 
+  remove(company: Company, catalog: MasterCatalog, id: string): boolean {
+    const updated = this.records(company, catalog).filter(record => record.id !== id);
+    try {
+      localStorage.setItem(this.key(company, catalog), JSON.stringify(updated));
+      this.revision.update(current => current + 1);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Catalogs whose records point at this record. A referenced record can't be deleted. */
+  references(company: Company, catalog: MasterCatalog, id: string, catalogs: readonly MasterCatalog[]): { title: string; count: number }[] {
+    return catalogs.flatMap(other => {
+      const fields = other.fields.filter(field => field.reference === catalog.table);
+      if (!fields.length) return [];
+      // A shared record (state, bank, currency…) may be used by any company's records.
+      const scopes = catalog.shared && !other.shared ? companies : [company];
+      const count = scopes.flatMap(scope => this.records(scope, other))
+        .filter(record => !(other === catalog && record.id === id) && fields.some(field => record.values[field.key] === id)).length;
+      return count ? [{ title: other.title, count }] : [];
+    });
+  }
+
   private key(company: Company, catalog: MasterCatalog): string {
     return `hr-xpert.masters.v1.${catalog.shared ? 'shared' : company.id}.${catalog.table}`;
   }

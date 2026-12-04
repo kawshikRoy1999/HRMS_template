@@ -14,14 +14,17 @@ import {
   employeeName,
   employeeStatuses,
   EmployeeStore,
+  EmployeeRow,
   OrganizationAssignment,
 } from './employee.store';
 import { ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, StatusTone } from '../shared/ui/ui-primitives';
 import { SearchFieldComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
 import { PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent } from '../shared/ui/ui-table';
 import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
-import { EmployeeTabId, employeeTabs, familySchema, organizationGroups, personalGroups, previousEmployerSchema, requiredFields } from './master/employee-master.schema';
-import { hasValue, readEmployeeField } from './master/employee-fields';
+import { EmployeeFieldGroup, EmployeeRowSchema, EmployeeTabId, employeeTabs, familySchema, organizationGroups, personalGroups, previousEmployerSchema, requiredFields } from './master/employee-master.schema';
+import { displayValue, formatDate, hasValue, readEmployeeField } from './master/employee-fields';
+import { FindItem, RecordAction, RecordToolbarComponent } from '../shared/ui/ui-record-toolbar';
+import { downloadCsv, printDocument } from '../shared/record-output';
 import { EmployeeFieldTabComponent } from './master/employee-field-tab.component';
 import { SalaryStructureComponent } from './master/salary-structure.component';
 import { EmployeeDocumentsComponent } from './master/employee-documents.component';
@@ -29,14 +32,14 @@ import { EmployeeRowsComponent } from './master/employee-rows.component';
 
 @Component({
   selector: 'app-employees',
-  imports: [DatePipe, IconComponent, ReactiveFormsModule, RouterLink, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent, TabsComponent, EmployeeFieldTabComponent, SalaryStructureComponent, EmployeeDocumentsComponent, EmployeeRowsComponent],
+  imports: [DatePipe, IconComponent, ReactiveFormsModule, RouterLink, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent, TabsComponent, EmployeeFieldTabComponent, SalaryStructureComponent, EmployeeDocumentsComponent, EmployeeRowsComponent, RecordToolbarComponent],
   templateUrl: './employees.component.html',
   styleUrl: './employees.component.css',
 })
 export class EmployeesComponent {
   private readonly directory = inject(EmployeeStore);
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  protected readonly router = inject(Router);
   private readonly formBuilder = inject(FormBuilder).nonNullable;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -150,6 +153,92 @@ export class EmployeesComponent {
     const value = this.employee()?.details?.['photo'];
     return typeof value === 'string' && value.startsWith('data:image/') ? value : '';
   });
+
+  // ---- Standard toolbar (guide 04 bottom toolbar / 7.2) ----
+  readonly toolbarActions: RecordAction[] = ['navigate', 'find', 'add', 'delete', 'print', 'excel', 'help'];
+  /** Browse in the directory's current filter and sort order; fall back to everyone if this employee is filtered out. */
+  readonly browseList = computed(() => {
+    const id = this.employee()?.id;
+    const matching = this.matchingEmployees();
+    return matching.some(employee => employee.id === id) ? matching : this.employees();
+  });
+  readonly browsePosition = computed(() => this.browseList().findIndex(employee => employee.id === this.employee()?.id));
+  readonly employeeFindItems = computed<FindItem[]>(() => this.employees().map(employee => ({
+    id: employee.id, label: employeeName(employee), detail: `${employee.id} · ${employee.designation} · ${employee.department}`,
+  })));
+  readonly deleteBlocked = computed(() => {
+    const person = this.employee();
+    if (!person) return '';
+    const reports = this.employees().filter(employee => employee.reportingTo === person.id);
+    if (reports.length) return `${reports.length} ${reports.length === 1 ? 'employee reports' : 'employees report'} to ${employeeName(person)}. Change their Reporting To first.`;
+    if (person.salaryStructures?.length) return 'This employee has salary structures, so payroll history may depend on the record. Set a date of leaving on the Organization tab instead.';
+    return '';
+  });
+  readonly employeeHelp = [
+    'Use the tabs to maintain Personal detail, Organization, Salary structure, Documents, Previous employer and Family & nominee.',
+    'Top, Previous, Next and Bottom move through the employee directory in its current filter and sort order.',
+    'Branch, department, designation and Reporting To change through Change organization on the Organization tab, with an Applicable From date.',
+    'Mark an exit with a date of leaving on the Organization tab. Delete is only for records created by mistake.',
+    'Print gives a full employee master sheet. Excel exports this employee’s fields as a CSV file.',
+  ];
+
+  goToEmployee(id: string): void {
+    this.tabFeedback.set('');
+    this.assignmentFeedback.set('');
+    void this.router.navigate(['/employees', id], { queryParamsHandling: 'preserve' });
+  }
+
+  moveToEmployee(index: number): void {
+    const target = this.browseList()[index];
+    if (target) this.goToEmployee(target.id);
+  }
+
+  deleteEmployee(): void {
+    const person = this.employee();
+    if (!person || this.deleteBlocked()) return;
+    this.directory.deleteEmployee(person.id);
+    void this.router.navigate(['/employees']);
+  }
+
+  private masterSheet(person: Employee): { title: string; rows: [string, string][] }[] {
+    const groupRows = (groups: readonly EmployeeFieldGroup[]) => groups.map(group => ({
+      title: group.title,
+      rows: group.fields.filter(field => field.type !== 'photo').map(field => [field.label, displayValue(field, readEmployeeField(person, field))] as [string, string]),
+    }));
+    const organization: [string, string][] = [
+      ['Branch', person.branch], ['Department', person.department], ['Designation', person.designation],
+      ['Reporting to', person.reportingTo ? this.reportingName(person.reportingTo) : ''],
+    ];
+    return [...groupRows(personalGroups), { title: 'Employee details', rows: organization }, ...groupRows(organizationGroups)];
+  }
+
+  printEmployee(): void {
+    const person = this.employee();
+    if (!person) return;
+    const salary = [...(person.salaryStructures ?? [])].sort((a, b) => b.applicableFrom.localeCompare(a.applicableFrom)).find(item => item.applicableFrom <= this.today);
+    const rowsOf = (schema: EmployeeRowSchema, rows: EmployeeRow[] | undefined) => (rows ?? []).map(row => schema.columns.map(key => {
+      const field = schema.fields.find(item => item.key === key)!;
+      return displayValue(field, row.values[key]);
+    }));
+    const columnsOf = (schema: EmployeeRowSchema) => schema.columns.map(key => schema.fields.find(field => field.key === key)!.label);
+    printDocument(`${employeeName(person)} (${person.id})`, `${this.company().name} · ${person.designation} · ${person.department}`, [
+      ...this.masterSheet(person),
+      ...(salary ? [{
+        title: `Salary structure from ${formatDate(salary.applicableFrom)}`, columns: ['Head', 'Type', 'Monthly amount (₹)'],
+        rows: [...salary.earnings.map(row => [row.head, 'Earning', row.amount]), ...salary.deductions.map(row => [row.head, 'Deduction', row.amount])],
+      }] : []),
+      { title: 'Documents', columns: ['Particulars', 'File', 'Uploaded'], rows: (person.documents ?? []).map(doc => [doc.particulars, doc.fileName, formatDate(doc.uploadedOn)]) },
+      { title: 'Previous employers', columns: columnsOf(previousEmployerSchema), rows: rowsOf(previousEmployerSchema, person.previousEmployers) },
+      { title: 'Family & nominees', columns: columnsOf(familySchema), rows: rowsOf(familySchema, person.family) },
+    ]);
+  }
+
+  exportEmployee(): void {
+    const person = this.employee();
+    if (!person) return;
+    const rows = this.masterSheet(person).flatMap(section => section.rows.map(([label, value]) => [section.title, label, value]));
+    downloadCsv(`${this.company().id}-${person.id}-employee-master`, [['Section', 'Field', 'Value'], ...rows]);
+  }
 
   selectTab(tab: string): void {
     this.tabFeedback.set('');
@@ -287,24 +376,13 @@ export class EmployeesComponent {
   }
 
   exportEmployees(): void {
-    const csvCell = (value: string) => {
-      const safeValue = /^[\s]*[=+\-@]/.test(value) ? `'${value}` : value;
-      return `"${safeValue.replaceAll('"', '""')}"`;
-    };
-    const rows = [
+    downloadCsv(`${this.company().id}-employees`, [
       ['Employee code', 'Name', 'Work email', 'Designation', 'Department', 'Branch', 'Date joined', 'Status'],
       ...this.matchingEmployees().map(employee => [
         employee.id, employeeName(employee), employee.workEmail, employee.designation,
         employee.department, employee.branch, employee.dateOfJoining, employee.status,
       ]),
-    ];
-    const csv = rows.map(row => row.map(csvCell).join(',')).join('\r\n');
-    const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
-    const link = this.host.nativeElement.ownerDocument.createElement('a');
-    link.href = url;
-    link.download = `${this.company().id}-employees.csv`;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    ], this.host.nativeElement.ownerDocument);
   }
 
   invalid(field: keyof typeof this.employeeForm.controls): boolean {
@@ -353,8 +431,4 @@ interface TabProgress {
 
 function localDate(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
-
-function formatDate(date: string): string {
-  return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 }

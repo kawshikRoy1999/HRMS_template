@@ -112,6 +112,11 @@
   <div class="employee-page">
     <a class="back-link" routerLink="/employees"><app-icon name="arrow-left" /> Employee directory</a>
     @if (employee(); as person) {
+      <app-record-toolbar class="profile-toolbar" [actions]="toolbarActions" noun="employee" plural="employees"
+        [position]="browsePosition()" [total]="browseList().length" [findItems]="employeeFindItems()"
+        [deleteName]="employeeName(person)" [deleteBlocked]="deleteBlocked()" helpTitle="Employee master" [help]="employeeHelp"
+        (move)="moveToEmployee($event)" (found)="goToEmployee($event)" (add)="router.navigate(['/employees/new'])" (remove)="deleteEmployee()"
+        (print)="printEmployee()" (excel)="exportEmployee()" />
       @if (createdEmployeeId === person.id) {
         <div class="success-banner" role="status"><app-icon name="circle-check" /> {{ employeeName(person) }} was added to {{ company().name }}.</div>
       }

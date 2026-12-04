@@ -4,7 +4,11 @@
       <div><h1>{{ record() ? 'Edit record' : 'New record' }}</h1><p>{{ selected.title }} · {{ selected.shared ? 'Shared catalog' : company().name }}</p></div>
       <a appButton="secondary" [routerLink]="['/masters', selected.slug]"><app-icon name="arrow-left" /> {{ selected.title }}</a>
     </header>
-    <form appPanel class="editor" #editForm ngNoForm (submit)="save($event, editForm, selected)">
+    <app-record-toolbar class="sticky-toolbar" [actions]="toolbarActions()" [noun]="noun(selected)" [plural]="selected.title.toLowerCase()"
+      [position]="position()" [total]="records().length" [findItems]="findItems()" [dirty]="dirty()" [formId]="recordId() ? 'master-editor' : ''"
+      [deleteName]="record() ? recordLabel(selected, record()!) : ''" [deleteBlocked]="deleteBlocked()" [helpTitle]="selected.title" [help]="help()"
+      (move)="moveTo($event)" (found)="openRecord($event)" (add)="addRecord()" (cancel)="backToList()" (remove)="deleteRecord()" (print)="printRecords()" (excel)="exportExcel()" />
+    <form appPanel class="editor" id="master-editor" #editForm ngNoForm (submit)="save($event, editForm, selected)">
       <div class="section-heading"><h2>Record details</h2><p>Fields marked with an asterisk are required.</p></div>
       <div class="fields">
         @for (field of selected.fields; track field.key) {
@@ -31,16 +35,18 @@
         }
       </div>
       @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-      <div class="form-actions"><a appButton="secondary" [routerLink]="['/masters', selected.slug]">Cancel</a><button type="submit" appButton="primary">{{ record() ? 'Save changes' : 'Create record' }}</button></div>
     </form>
   } @else {
     <header class="workspace-page-header page-heading">
       <div><h1>{{ selected.title }}</h1><p>{{ selected.shared ? 'Shared catalog across demo companies' : company().name }}</p></div>
       <div class="page-actions">
         <a appButton="secondary" routerLink="/masters"><app-icon name="arrow-left" /> Master data</a>
-        <a appButton="primary" [routerLink]="['/masters', selected.slug, 'new']"><app-icon name="plus" /> Add record</a>
       </div>
     </header>
+    <app-record-toolbar class="sticky-toolbar" [actions]="toolbarActions()" [noun]="noun(selected)" [plural]="selected.title.toLowerCase()"
+      [position]="position()" [total]="records().length" [findItems]="findItems()" [dirty]="dirty()" [formId]="recordId() ? 'master-editor' : ''"
+      [deleteName]="record() ? recordLabel(selected, record()!) : ''" [deleteBlocked]="deleteBlocked()" [helpTitle]="selected.title" [help]="help()"
+      (move)="moveTo($event)" (found)="openRecord($event)" (add)="addRecord()" (cancel)="backToList()" (remove)="deleteRecord()" (print)="printRecords()" (excel)="exportExcel()" />
     @if (recordId()) { <p class="error" role="alert">This record is unavailable in the current workspace.</p> }
     @if (feedback) { <p class="feedback" role="status">{{ feedback }}</p> }
     <section appPanel aria-labelledby="collection-title">
