@@ -21,7 +21,6 @@ import {
 import { ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, StatusTone } from '../shared/ui/ui-primitives';
 import { SearchFieldComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
 import { PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent } from '../shared/ui/ui-table';
-import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
 import { EmployeeFieldGroup, EmployeeRowSchema, EmployeeTabId, employeeTabs, familySchema, organizationGroups, personalGroups, previousEmployerSchema, requiredFields } from './master/employee-master.schema';
 import { displayValue, formatDate, hasValue, readEmployeeField } from './master/employee-fields';
 import { FindItem, RecordAction, RecordToolbarComponent } from '../shared/ui/ui-record-toolbar';
@@ -33,7 +32,7 @@ import { EmployeeRowsComponent } from './master/employee-rows.component';
 
 @Component({
   selector: 'app-employees',
-  imports: [DatePipe, IconComponent, ReactiveFormsModule, RouterLink, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent, TabsComponent, EmployeeFieldTabComponent, SalaryStructureComponent, EmployeeDocumentsComponent, EmployeeRowsComponent, RecordToolbarComponent],
+  imports: [DatePipe, IconComponent, ReactiveFormsModule, RouterLink, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent, EmployeeFieldTabComponent, SalaryStructureComponent, EmployeeDocumentsComponent, EmployeeRowsComponent, RecordToolbarComponent],
   templateUrl: './employees.component.html',
   styleUrl: './employees.component.css',
 })
@@ -143,14 +142,7 @@ export class EmployeesComponent {
     });
   });
 
-  readonly tabs = computed<UiTab[]>(() => {
-    const person = this.employee();
-    return this.tabProgress().map(({ tab, complete, optional }) => {
-      const count = tab.id === 'documents' ? person?.documents?.length : tab.id === 'previous-employer' ? person?.previousEmployers?.length : tab.id === 'family' ? person?.family?.length : undefined;
-      const badge = !complete && !optional ? '!' : count ? String(count) : undefined;
-      return { id: tab.id, label: tab.label, icon: tab.icon, badge, badgeTone: badge === '!' ? 'warning' : 'brand' };
-    });
-  });
+  readonly activeTabLabel = computed(() => this.tabProgress().find(item => item.tab.id === this.activeTab())?.tab.label ?? 'Employee master');
   readonly setupDone = computed(() => this.tabProgress().filter(item => item.complete).length);
 
   readonly grade = computed(() => String(this.employee()?.details?.['grade'] ?? ''));

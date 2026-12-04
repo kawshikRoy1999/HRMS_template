@@ -170,7 +170,7 @@
         </ul>
       </section>
 
-      <app-tabs label="Employee master" idPrefix="employee-master" [tabs]="tabs()" [selected]="activeTab()" (selectedChange)="selectTab($event)">
+      <div class="ui-tabpanel master-panel" role="region" tabindex="-1" [attr.aria-label]="activeTabLabel()">
         @if (tabFeedback()) {
           <div class="success-banner" role="status"><app-icon name="circle-check" /> {{ tabFeedback() }}</div>
         }
@@ -240,7 +240,7 @@
             <app-employee-rows [employee]="person" [schema]="familySchema" title="Family & nominee" description="Dependents and nominations. Shares for P.F., E.S.I. and gratuity should each total 100%." (saved)="showFeedback($event)" />
           }
         }
-      </app-tabs>
+      </div>
     } @else {
       <section appPanel class="empty-state">
         <span class="section-icon brand"><app-icon name="users" /></span>
