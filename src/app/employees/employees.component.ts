@@ -316,6 +316,15 @@ export class EmployeesComponent {
     this.closeAssignment();
   }
 
+  /** "2 yr 4 mo" style service length, counted to the workspace snapshot date. */
+  tenure(joined: string): string {
+    const start = new Date(joined), end = new Date('2026-11-30');
+    if (Number.isNaN(start.getTime()) || start > end) return 'Joining soon';
+    const months = (end.getFullYear() - start.getFullYear()) * 12 + end.getMonth() - start.getMonth() - (end.getDate() < start.getDate() ? 1 : 0);
+    const years = Math.floor(months / 12), rest = months % 12;
+    return [years ? `${years} yr` : '', rest || !years ? `${rest} mo` : ''].filter(Boolean).join(' ');
+  }
+
   reportingName(id: string): string {
     const person = this.employees().find(employee => employee.id === id);
     return person ? `${employeeName(person)} (${person.id})` : '';

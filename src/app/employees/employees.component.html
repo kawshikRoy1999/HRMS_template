@@ -138,9 +138,14 @@
             <li><app-icon name="map-pin" /> {{ person.branch }}</li>
             <li><app-icon name="calendar" /> Joined {{ person.dateOfJoining | date:'d MMM y' }}</li>
             <li><app-icon name="briefcase" /> {{ person.category }}</li>
-            @if (person.reportingTo) { <li><app-icon name="user" /> Reports to {{ reportingName(person.reportingTo) }}</li> }
           </ul>
         </div>
+        <dl class="profile-summary">
+          <div><dt>Work email</dt><dd><a [href]="'mailto:' + person.workEmail">{{ person.workEmail }}</a></dd></div>
+          <div><dt>Reports to</dt><dd>{{ person.reportingTo ? reportingName(person.reportingTo) : 'Not assigned' }}</dd></div>
+          <div><dt>With company</dt><dd>{{ tenure(person.dateOfJoining) }}</dd></div>
+          <div><dt>Master setup</dt><dd>{{ setupDone() }} of {{ tabProgress().length }} complete</dd></div>
+        </dl>
         <div class="profile-status">
           @if (hasLeft()) {
             <app-status tone="danger">Employee left</app-status>
