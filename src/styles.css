@@ -21,25 +21,27 @@
   /* ---- Layer 1: primitive palette (literal values live only here) ---- */
   /* palette:start */
   --palette-white: #ffffff;
-  --palette-navy-900: #0d2a3f;
-  --palette-navy-800: #12344d;
-  --palette-teal-700: #0b5f66;
-  --palette-teal-600: #0e7c72;
-  --palette-teal-500: #14968a;
-  --palette-aqua-400: #1fb3a3;
-  --palette-aqua-200: #bff0e8;
-  --palette-aqua-100: #dcf1ee;
-  --palette-aqua-50: #eef8f6;
+  /* Client colour template */
+  --palette-periwinkle-400: #b1b2ff;
+  --palette-sky-300: #aac4ff;
+  --palette-lavender-200: #d2daff;
+  --palette-lavender-50: #eef1ff;
+  /* Same-hue shades derived for readable text, borders, focus and hover */
+  --palette-periwinkle-500: #9c9ef5;
+  --palette-sky-400: #93b4ff;
+  --palette-indigo-600: #4a57c2;
+  --palette-indigo-700: #3a46a8;
+  --palette-indigo-900: #1d2357;
+  /* Neutrals */
   --palette-slate-900: #17222f;
   --palette-slate-700: #40506a;
   --palette-slate-600: #536173;
   --palette-slate-400: #8796a6;
-  --palette-slate-300: #8aa6ae;
   --palette-slate-200: #dbe2e8;
   --palette-slate-100: #edf1f5;
-  --palette-slate-75: #eef3f5;
-  --palette-slate-50: #f4f6f8;
-  --palette-slate-25: #fbfcfd;
+  --palette-slate-50: #f5f6fa;
+  --palette-slate-25: #fbfcfe;
+  /* Status */
   --palette-green-700: #117554;
   --palette-green-200: #bfdfcc;
   --palette-green-50: #e8f5ee;
@@ -55,22 +57,23 @@
 
   /* ---- Layer 2: semantic tokens (reference the palette only) ---- */
 
-  /* Brand scale: deep navy → teal → aqua (no flat purple). */
-  --brand-900: var(--palette-navy-900);
-  --brand-800: var(--palette-navy-800);
-  --brand-700: var(--palette-teal-700);
-  --brand-600: var(--palette-teal-600);
-  --brand-500: var(--palette-teal-500);
-  --brand-400: var(--palette-aqua-400);
-  --brand-200: var(--palette-aqua-200);
-  --brand-100: var(--palette-aqua-100);
-  --brand-50: var(--palette-aqua-50);
+  /* Brand scale (client template #B1B2FF · #AAC4FF · #D2DAFF · #EEF1FF). */
+  --brand-900: var(--palette-indigo-900);
+  --brand-800: var(--palette-indigo-700);
+  --brand-700: var(--palette-indigo-600);
+  --brand-500: var(--palette-periwinkle-500);
+  --brand-400: var(--palette-periwinkle-400);
+  --brand-300: var(--palette-sky-300);
+  --brand-200: var(--palette-lavender-200);
+  --brand-50: var(--palette-lavender-50);
 
   /* Gradients */
-  --gradient-brand: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-600) 58%, var(--brand-400) 100%);
-  --gradient-brand-hover: linear-gradient(135deg, var(--brand-900) 0%, var(--brand-700) 58%, var(--brand-500) 100%);
-  --gradient-brand-soft: linear-gradient(135deg, var(--brand-50) 0%, var(--brand-100) 100%);
-  --gradient-brand-vertical: linear-gradient(180deg, var(--brand-400) 0%, var(--brand-600) 55%, var(--brand-800) 100%);
+  --brand-gradient-start: var(--palette-periwinkle-400);
+  --brand-gradient-end: var(--palette-sky-300);
+  --gradient-brand: linear-gradient(135deg, var(--brand-gradient-start) 0%, var(--brand-gradient-end) 100%);
+  --gradient-brand-hover: linear-gradient(135deg, var(--palette-periwinkle-500) 0%, var(--palette-sky-400) 100%);
+  --gradient-brand-soft: linear-gradient(135deg, var(--brand-50) 0%, var(--brand-200) 100%);
+  --gradient-brand-vertical: linear-gradient(180deg, var(--brand-gradient-start) 0%, var(--brand-gradient-end) 100%);
   --gradient-surface: linear-gradient(180deg, var(--palette-slate-25) 0%, var(--canvas) 100%);
 
   /* Surfaces and text */
@@ -80,24 +83,24 @@
   --text: var(--ink);
   --muted: var(--palette-slate-600);
   --text-muted: var(--muted);
-  --on-accent: var(--palette-white);
+  --on-accent: var(--brand-900); /* dark text: the pastel gradient needs it for contrast */
   --border: var(--palette-slate-200);
   --input-border: var(--palette-slate-400);
-  --table-heading: var(--palette-slate-75);
+  --table-heading: var(--brand-50);
 
   /* Interaction colour (solid, for text, borders and icons) */
-  --accent: var(--brand-600);
-  --accent-hover: var(--brand-700);
+  --accent: var(--brand-700);
+  --accent-hover: var(--brand-800);
   --accent-soft: var(--brand-50);
   --primary: var(--accent);
-  --focus-ring: var(--brand-500);
-  --selection-bg: var(--brand-100);
+  --focus-ring: var(--brand-700);
+  --selection-bg: var(--brand-200);
   --selection-ink: var(--brand-900);
 
   /* Semantic tones: text / background / border */
   --tone-brand-text: var(--accent-hover);
   --tone-brand-bg: var(--accent-soft);
-  --tone-brand-border: var(--brand-100);
+  --tone-brand-border: var(--brand-200);
   --success: var(--palette-green-700);
   --success-bg: var(--palette-green-50);
   --success-border: var(--palette-green-200);
@@ -119,16 +122,16 @@
   --shadow-dialog: 0 12px 34px color-mix(in srgb, var(--brand-900) 20%, transparent);
 
   /* Charts */
-  --chart-line: var(--brand-600);
-  --chart-fill: var(--brand-500);
-  --chart-marker: var(--brand-400);
+  --chart-line: var(--brand-700);
+  --chart-fill: var(--brand-400);
+  --chart-marker: var(--brand-300);
 
   /* Scrollbars */
   --scrollbar-size: 10px;
   --scrollbar-track: var(--canvas);
-  --scrollbar-thumb-solid: var(--palette-slate-300);
-  --scrollbar-thumb: linear-gradient(180deg, var(--scrollbar-thumb-solid) 0%, var(--palette-slate-400) 100%);
-  --scrollbar-thumb-hover: var(--gradient-brand-vertical);
+  --scrollbar-thumb-solid: var(--brand-400);
+  --scrollbar-thumb: linear-gradient(180deg, var(--brand-200) 0%, var(--brand-400) 100%);
+  --scrollbar-thumb-hover: linear-gradient(180deg, var(--brand-500) 0%, var(--brand-700) 100%);
 
   /* Shape and density */
   --radius: 0;

@@ -18,14 +18,13 @@ let nextId = 0;
     <svg viewBox="0 0 44 44" [attr.width]="size()" [attr.height]="size()" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient [attr.id]="gradientId" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" style="stop-color: var(--brand-800)" />
-          <stop offset=".58" style="stop-color: var(--brand-600)" />
-          <stop offset="1" style="stop-color: var(--brand-400)" />
+          <stop offset="0" style="stop-color: var(--brand-gradient-start)" />
+          <stop offset="1" style="stop-color: var(--brand-gradient-end)" />
         </linearGradient>
       </defs>
       <rect width="44" height="44" [attr.fill]="'url(#' + gradientId + ')'" />
       <path [attr.d]="paths.spark" style="fill: var(--on-accent)" />
-      <path [attr.d]="paths.star" style="fill: var(--brand-200)" />
+      <path [attr.d]="paths.star" style="fill: var(--surface)" />
     </svg>
   `,
   styles: `:host { display: inline-grid; flex: none; } svg { display: block; }`,

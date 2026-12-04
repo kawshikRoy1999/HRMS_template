@@ -14,13 +14,12 @@ export function applyBrowserTheme(doc: Document = document): void {
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">`
     + `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">`
-    + `<stop offset="0" stop-color="${token('--brand-800')}"/>`
-    + `<stop offset=".58" stop-color="${token('--brand-600')}"/>`
-    + `<stop offset="1" stop-color="${token('--brand-400')}"/>`
+    + `<stop offset="0" stop-color="${token('--brand-gradient-start')}"/>`
+    + `<stop offset="1" stop-color="${token('--brand-gradient-end')}"/>`
     + `</linearGradient></defs>`
     + `<rect width="44" height="44" fill="url(#g)"/>`
     + `<path d="${BRAND_MARK_PATHS.spark}" fill="${token('--on-accent')}"/>`
-    + `<path d="${BRAND_MARK_PATHS.star}" fill="${token('--brand-200')}"/>`
+    + `<path d="${BRAND_MARK_PATHS.star}" fill="${token('--surface')}"/>`
     + `</svg>`;
   const icon = doc.querySelector<HTMLLinkElement>('link[rel="icon"]') ?? doc.head.appendChild(Object.assign(doc.createElement('link'), { rel: 'icon' }));
   icon.type = 'image/svg+xml';
