@@ -24,7 +24,7 @@ let nextId = 0;
       </defs>
       <rect width="44" height="44" [attr.fill]="'url(#' + gradientId + ')'" />
       <path [attr.d]="paths.spark" style="fill: var(--on-accent)" />
-      <path [attr.d]="paths.star" style="fill: var(--surface)" />
+      <path [attr.d]="paths.star" style="fill: var(--brand-200)" />
     </svg>
   `,
   styles: `:host { display: inline-grid; flex: none; } svg { display: block; }`,
