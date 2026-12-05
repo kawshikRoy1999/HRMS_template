@@ -118,13 +118,13 @@
                 <div class="ui-field"><label for="client-payment">Payment method</label>
                   <app-select-field><select appControl id="client-payment" [ngModel]="client.paymentMethod" (ngModelChange)="patch({ paymentMethod: $event })">@for (item of paymentMethods; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></div>
                 <div class="ui-field"><label for="client-start">Subscription start <span class="ui-required" aria-hidden="true">*</span></label>
-                  <input appControl id="client-start" type="date" [ngModel]="client.startDate" (ngModelChange)="patch({ startDate: $event })"></div>
+                  <app-date-picker id="client-start" [ngModel]="client.startDate" (ngModelChange)="patch({ startDate: $event })"></app-date-picker></div>
                 @if (client.status === 'Trial') {
                   <div class="ui-field"><label for="client-trial-end">Trial ends <span class="ui-required" aria-hidden="true">*</span></label>
-                    <input appControl id="client-trial-end" type="date" [attr.min]="client.startDate" [ngModel]="client.trialEndsOn" (ngModelChange)="patch({ trialEndsOn: $event })"></div>
+                    <app-date-picker id="client-trial-end" [min]="client.startDate" [ngModel]="client.trialEndsOn" (ngModelChange)="patch({ trialEndsOn: $event })"></app-date-picker></div>
                 }
                 <div class="ui-field"><label for="client-renewal">{{ client.status === 'Trial' ? 'First renewal' : 'Renewal date' }} <span class="ui-required" aria-hidden="true">*</span></label>
-                  <input appControl id="client-renewal" type="date" [attr.min]="client.startDate" [ngModel]="client.renewalDate" (ngModelChange)="patch({ renewalDate: $event })"></div>
+                  <app-date-picker id="client-renewal" [min]="client.startDate" [ngModel]="client.renewalDate" (ngModelChange)="patch({ renewalDate: $event })"></app-date-picker></div>
                 <label class="ui-checkbox"><input appControl type="checkbox" [ngModel]="client.autoRenew" (ngModelChange)="patch({ autoRenew: $event })"> Renew automatically</label>
               </div>
             </section>

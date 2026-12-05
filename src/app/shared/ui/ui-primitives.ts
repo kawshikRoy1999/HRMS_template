@@ -40,9 +40,9 @@ export class DialogDirective {
 }
 
 @Component({
-  selector: 'app-status',
+  selector: 'app-status, app-status-chip',
   template: '<ng-content />',
-  host: { '[attr.data-tone]': 'tone()' },
+  host: { class: 'ui-status-chip', '[attr.data-tone]': 'tone()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusComponent {

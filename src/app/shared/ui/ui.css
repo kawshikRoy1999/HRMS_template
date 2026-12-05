@@ -76,6 +76,15 @@ textarea.ui-control { min-height: calc(var(--field-height) * 2.4); padding-block
 .ui-control:hover::-webkit-calendar-picker-indicator, .ui-control:focus::-webkit-calendar-picker-indicator { opacity: .9; }
 .ui-control::-webkit-datetime-edit-fields-wrapper { padding: 0; }
 
+/* Shared date picker. Use <app-date-picker> rather than a bare date input. */
+app-date-picker { position: relative; display: block; min-width: 0; }
+.ui-date-picker-input { padding-inline-end: calc(var(--field-padding-x) + 31px); }
+.ui-date-picker-input::-webkit-calendar-picker-indicator { opacity: 0; }
+.ui-date-picker-trigger { position: absolute; inset-block: 1px; inset-inline-end: 1px; display: inline-grid; place-items: center; width: 30px; padding: 0; border: 0; border-radius: calc(var(--field-radius) - 1px); color: var(--field-icon); background: transparent; cursor: pointer; }
+.ui-date-picker-trigger:hover:not(:disabled), app-date-picker:focus-within .ui-date-picker-trigger { color: var(--field-icon-active); background: var(--accent-soft); }
+.ui-date-picker-trigger:disabled { cursor: not-allowed; }
+.ui-date-picker-trigger app-icon { font-size: 16px; }
+
 /* Numbers: no spinner clutter, tabular digits */
 .ui-control[type='number'] { font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
 .ui-control[type='number']::-webkit-inner-spin-button, .ui-control[type='number']::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
@@ -202,12 +211,12 @@ app-table-region .numeric { text-align: end; font-variant-numeric: tabular-nums;
 .ui-table-footer p { margin: 0; text-wrap: pretty; }
 app-pagination { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-app-status { display: inline-flex; align-items: center; gap: 5px; padding: 2px 6px; border-radius: var(--radius-sm); color: var(--neutral-text); background: var(--neutral-bg); font-size: 11px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
-app-status::before { content: ''; flex: none; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-app-status[data-tone='brand'] { color: var(--tone-brand-text); background: var(--tone-brand-bg); }
-app-status[data-tone='success'] { color: var(--success); background: var(--success-bg); }
-app-status[data-tone='warning'] { color: var(--warning); background: var(--warning-bg); }
-app-status[data-tone='danger'] { color: var(--error); background: var(--error-bg); }
+.ui-status-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 6px; border-radius: var(--radius-sm); color: var(--neutral-text); background: var(--neutral-bg); font-size: 11px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.ui-status-chip::before { content: ''; flex: none; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.ui-status-chip[data-tone='brand'] { color: var(--tone-brand-text); background: var(--tone-brand-bg); }
+.ui-status-chip[data-tone='success'] { color: var(--success); background: var(--success-bg); }
+.ui-status-chip[data-tone='warning'] { color: var(--warning); background: var(--warning-bg); }
+.ui-status-chip[data-tone='danger'] { color: var(--error); background: var(--error-bg); }
 
 /* Shared tone surfaces: use class="ui-tone" + data-tone on any icon chip, banner or badge. */
 .ui-tone { border-radius: var(--radius-sm); }

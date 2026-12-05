@@ -95,9 +95,9 @@
           </div>
           <div class="ui-field">
             <label for="date-of-joining">Date of joining <span class="ui-required" aria-hidden="true">*</span></label>
-            <input appControl id="date-of-joining" type="date" formControlName="dateOfJoining" required
+            <app-date-picker id="date-of-joining" formControlName="dateOfJoining" [required]="true"
               [attr.aria-invalid]="invalid('dateOfJoining') || null"
-              [attr.aria-describedby]="invalid('dateOfJoining') ? 'date-of-joining-error' : null">
+              [attr.aria-describedby]="invalid('dateOfJoining') ? 'date-of-joining-error' : null"></app-date-picker>
             @if (invalid('dateOfJoining')) { <p class="ui-field-error" id="date-of-joining-error">Enter a valid date of joining.</p> }
           </div>
         </div>
@@ -387,10 +387,10 @@
       <div class="dialog-body">
         <div class="ui-field">
           <label for="applicable-from">Applicable From</label>
-          <input appControl id="applicable-from" type="date" formControlName="applicableFrom" [min]="person.dateOfJoining"
-            (input)="assignmentDate.set($any($event.target).value)"
+            <app-date-picker id="applicable-from" formControlName="applicableFrom" [min]="person.dateOfJoining"
+            (valueChange)="assignmentDate.set($event)"
             [attr.aria-invalid]="assignmentInvalid('applicableFrom') || null"
-            [attr.aria-describedby]="assignmentInvalid('applicableFrom') ? 'applicable-from-error' : 'applicable-from-hint'">
+            [attr.aria-describedby]="assignmentInvalid('applicableFrom') ? 'applicable-from-error' : 'applicable-from-hint'"></app-date-picker>
           @if (assignmentInvalid('applicableFrom')) {
             <p class="ui-field-error" id="applicable-from-error">
               @if (assignmentForm.controls.applicableFrom.hasError('beforeJoining')) { Choose a date on or after the date of joining. } @else { Enter the date the assignment applies from. }

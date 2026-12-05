@@ -32,8 +32,8 @@
           </label>
         }
       </fieldset>
-      <div class="ui-field"><label for="apply-start">From</label><input appControl id="apply-start" type="date" [ngModel]="d.start" (ngModelChange)="patch({ start: $event })"></div>
-      <div class="ui-field"><label for="apply-end">To</label><input appControl id="apply-end" type="date" [disabled]="d.session !== 'Full day'" [min]="d.start" [ngModel]="d.session !== 'Full day' ? d.start : d.end" (ngModelChange)="patch({ end: $event })"></div>
+      <div class="ui-field"><label for="apply-start">From</label><app-date-picker id="apply-start" [ngModel]="d.start" (ngModelChange)="patch({ start: $event })"></app-date-picker></div>
+      <div class="ui-field"><label for="apply-end">To</label><app-date-picker id="apply-end" [disabled]="d.session !== 'Full day'" [min]="d.start" [ngModel]="d.session !== 'Full day' ? d.start : d.end" (ngModelChange)="patch({ end: $event })"></app-date-picker></div>
       <div class="ui-field"><label for="apply-session">Day</label>
         <app-select-field><select appControl id="apply-session" [ngModel]="d.session" (ngModelChange)="patch({ session: $event })">@for (item of sessions; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></div>
       <div class="ui-field wide"><label for="apply-reason">Reason</label><textarea appControl id="apply-reason" rows="2" maxlength="300" [ngModel]="d.reason" (ngModelChange)="patch({ reason: $event })"></textarea></div>

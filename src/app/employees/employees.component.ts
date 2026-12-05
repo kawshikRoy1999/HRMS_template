@@ -19,7 +19,7 @@ import {
   OrganizationAssignment,
 } from './employee.store';
 import { ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, StatusTone } from '../shared/ui/ui-primitives';
-import { SearchFieldComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
+import { DatePickerComponent, SearchFieldComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
 import { PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent } from '../shared/ui/ui-table';
 import { EmployeeFieldGroup, EmployeeRowSchema, EmployeeTabId, employeeTabs, familySchema, organizationGroups, personalGroups, previousEmployerSchema, requiredFields } from './master/employee-master.schema';
 import { displayValue, formatDate, hasValue, readEmployeeField } from './master/employee-fields';
@@ -32,7 +32,7 @@ import { EmployeeRowsComponent } from './master/employee-rows.component';
 
 @Component({
   selector: 'app-employees',
-  imports: [DatePipe, IconComponent, ReactiveFormsModule, RouterLink, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent, EmployeeFieldTabComponent, SalaryStructureComponent, EmployeeDocumentsComponent, EmployeeRowsComponent, RecordToolbarComponent],
+  imports: [DatePipe, IconComponent, ReactiveFormsModule, RouterLink, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, DatePickerComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent, EmployeeFieldTabComponent, EmployeeDocumentsComponent, EmployeeRowsComponent, RecordToolbarComponent, SalaryStructureComponent],
   templateUrl: './employees.component.html',
   styleUrl: './employees.component.css',
 })

@@ -9,7 +9,7 @@ import { IconComponent } from '../shared/icon.component';
 import { downloadCsv, fileSlug, printDocument } from '../shared/record-output';
 import { WorkspaceService } from '../shared/workspace.service';
 import { ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent } from '../shared/ui/ui-primitives';
-import { SelectFieldComponent } from '../shared/ui/ui-fields';
+import { DatePickerComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
 import { FindItem, RecordAction, RecordToolbarComponent } from '../shared/ui/ui-record-toolbar';
 import { TableRegionComponent } from '../shared/ui/ui-table';
 import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
@@ -36,7 +36,7 @@ const IP_OR_CIDR = new RegExp(`^${IPV4}(\\.${IPV4}){3}(/(3[0-2]|[12]?\\d))?$`);
 
 @Component({
   selector: 'app-client',
-  imports: [FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, SelectFieldComponent, RecordToolbarComponent, TableRegionComponent, TabsComponent],
+  imports: [FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, DatePickerComponent, SelectFieldComponent, RecordToolbarComponent, TableRegionComponent, TabsComponent],
   templateUrl: './client.component.html',
   styleUrls: ['./platform.css', './client.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
