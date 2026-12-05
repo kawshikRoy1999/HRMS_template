@@ -57,7 +57,7 @@ const activities: Record<'acme' | 'northstar', Activity[]> = {
   ],
 };
 
-const plot = { left: 46, right: 618, top: 10, bottom: 134 };
+const plot = { left: 54, right: 650, top: 18, bottom: 176 };
 
 @Component({
   selector: 'app-dashboard',
@@ -184,7 +184,19 @@ export class DashboardComponent {
   protected readonly callout = computed(() => {
     const points = this.chart().points;
     const point = points[this.highlightedDay() ?? 3];
-    return { ...point, left: Math.min(point.x - 31, 565), top: point.y < 38 ? point.y + 12 : point.y - 37 };
+    return {
+      ...point,
+      left: Math.min(Math.max(point.x - 42, plot.left), plot.right - 84),
+      top: point.y < 52 ? point.y + 13 : point.y - 39,
+    };
+  });
+
+  protected readonly chartStats = computed(() => {
+    const points = this.chart().points;
+    const selected = this.callout();
+    const peak = points.reduce((highest, point) => point.value > highest.value ? point : highest, points[0]);
+    const average = Math.round(points.reduce((total, point) => total + point.value, 0) / points.length);
+    return { selected: `${selected.value} · ${selected.date}`, average, peak: `${peak.value} · ${peak.date}` };
   });
 
   protected changePeriod(event: Event): void {

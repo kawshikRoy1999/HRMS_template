@@ -59,7 +59,7 @@
       }
     </section>
 
-    <section appPanel class="content-card attendance-card" aria-labelledby="attendance-title">
+    <section appPanel class="content-card attendance-card" [attr.data-metric]="attendanceMetric()" aria-labelledby="attendance-title">
       <div class="card-heading">
         <div>
           <h2 id="attendance-title">Attendance trend</h2>
@@ -75,27 +75,46 @@
         }
       </div>
       @if (hasAttendanceHistory()) {
-        <div class="chart-scroll" tabindex="0" role="region" aria-label="Attendance chart">
-          <svg class="chart" viewBox="0 0 638 166" preserveAspectRatio="none" role="img" [attr.aria-label]="chart().label" (pointerleave)="highlightedDay.set(null)">
+        <div class="chart-scroll" tabindex="0" role="region" [attr.aria-label]="chart().label">
+          <svg class="chart" viewBox="0 0 680 230" preserveAspectRatio="xMidYMid meet" role="img" [attr.aria-label]="chart().label" (pointerleave)="highlightedDay.set(null)">
+            <defs>
+              <linearGradient id="attendance-area" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="var(--chart-fill)" stop-opacity=".28" />
+                <stop offset="100%" stop-color="var(--chart-fill)" stop-opacity=".015" />
+              </linearGradient>
+            </defs>
+            <rect class="chart-selected-band" [attr.x]="callout().x - 33" y="18" width="66" height="158" rx="6" />
+            @for (point of chart().points; track point.date) {
+              <line class="chart-vertical-line" [attr.x1]="point.x" y1="18" [attr.x2]="point.x" y2="176" />
+            }
             @for (tick of chart().grid; track tick.value) {
-              <line class="chart-gridline" x1="46" [attr.y1]="tick.y" x2="618" [attr.y2]="tick.y" />
-              <text class="chart-axis-label" x="30" [attr.y]="tick.y + 4" text-anchor="end">{{ tick.value }}</text>
+              <line class="chart-gridline" x1="54" [attr.y1]="tick.y" x2="650" [attr.y2]="tick.y" />
+              <text class="chart-axis-label" x="42" [attr.y]="tick.y + 4" text-anchor="end">{{ tick.value }}</text>
             }
             <path class="chart-area" [attr.d]="chart().fill" />
             <path class="chart-line" [attr.d]="chart().line" />
             <line class="chart-marker-line" [attr.x1]="callout().x" [attr.y1]="callout().y" [attr.x2]="callout().x" [attr.y2]="plot.bottom" />
             @for (point of chart().points; track point.date; let index = $index) {
-              <text class="chart-axis-label" [attr.x]="point.x" y="158" text-anchor="middle">{{ point.date }}</text>
-              <rect class="chart-hit-zone" [attr.x]="point.x - 25" y="0" width="50" height="146" (pointerenter)="highlightedDay.set(index)" />
+              <circle class="chart-dot" [class.is-active]="callout().date === point.date" [attr.cx]="point.x" [attr.cy]="point.y" r="3.7" />
+              <text class="chart-axis-label chart-date-label" [attr.x]="point.x" y="207" text-anchor="middle">{{ point.date }}</text>
+              <rect class="chart-hit-zone" [attr.x]="point.x - 27" y="18" width="54" height="194" tabindex="0" role="button" [attr.aria-label]="point.date + ': ' + point.value + ' ' + chart().legend.toLowerCase()" (pointerenter)="highlightedDay.set(index)" (focus)="highlightedDay.set(index)" />
             }
             <g class="chart-indicator" aria-hidden="true">
-              <circle class="chart-point" [attr.cx]="callout().x" [attr.cy]="callout().y" r="4.3" />
-              <rect class="chart-tooltip-background" [attr.x]="callout().left" [attr.y]="callout().top" width="62" height="22" />
-              <text class="chart-tooltip-text" [attr.x]="callout().left + 31" [attr.y]="callout().top + 16" text-anchor="middle">{{ callout().value }} people</text>
+              <circle class="chart-halo" [attr.cx]="callout().x" [attr.cy]="callout().y" r="9" />
+              <circle class="chart-point" [attr.cx]="callout().x" [attr.cy]="callout().y" r="4.7" />
+              <rect class="chart-tooltip-background" [attr.x]="callout().left" [attr.y]="callout().top" width="84" height="27" rx="4" />
+              <text class="chart-tooltip-text" [attr.x]="callout().left + 42" [attr.y]="callout().top + 18" text-anchor="middle">{{ callout().date }} · {{ callout().value }}</text>
             </g>
           </svg>
         </div>
-        <div class="chart-key"><span></span>{{ chart().legend }}</div>
+        <div class="chart-footer">
+          <div class="chart-key"><span></span><div><strong>{{ chart().legend }}</strong><small>Scheduled workdays only</small></div></div>
+          <dl class="chart-stats">
+            <div><dt>Selected</dt><dd>{{ chartStats().selected }}</dd></div>
+            <div><dt>Average</dt><dd>{{ chartStats().average }}</dd></div>
+            <div><dt>Peak</dt><dd>{{ chartStats().peak }}</dd></div>
+          </dl>
+        </div>
       } @else {
         <div class="dashboard-empty">
                   <strong>No attendance history</strong>
