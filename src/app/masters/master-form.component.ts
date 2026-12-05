@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../shared/icon.component';
 import { ButtonDirective, ControlDirective, IconButtonDirective } from '../shared/ui/ui-primitives';
-import { SelectFieldComponent } from '../shared/ui/ui-fields';
+import { DatePickerComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
 import { MasterCatalog, MasterField } from './master-schema';
 import { MasterValues } from './master-store';
 
@@ -16,7 +16,7 @@ export type MasterOption = { id: string; label: string };
  */
 @Component({
   selector: 'app-master-form',
-  imports: [FormsModule, NgTemplateOutlet, IconComponent, ButtonDirective, ControlDirective, IconButtonDirective, SelectFieldComponent],
+  imports: [FormsModule, NgTemplateOutlet, IconComponent, ButtonDirective, ControlDirective, IconButtonDirective, DatePickerComponent, SelectFieldComponent],
   templateUrl: './master-form.component.html',
   styleUrl: './master-form.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

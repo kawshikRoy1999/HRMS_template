@@ -93,12 +93,17 @@ app-date-picker { position: relative; z-index: 1; display: block; min-width: 0; 
 .ui-calendar-weekdays, .ui-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
 .ui-calendar-weekdays { margin-top: 6px; color: var(--muted); font-size: 10px; font-weight: 700; line-height: 26px; }
 .ui-calendar-grid { gap: 2px; }
+.ui-calendar-months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin-top: 8px; }
 .ui-calendar-day { display: inline-grid; place-items: center; aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid transparent; border-radius: var(--radius); color: var(--ink); background: transparent; font-size: 12px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ui-calendar-month { min-height: 32px; padding: 0 4px; border: 1px solid transparent; border-radius: var(--radius); color: var(--ink); background: transparent; font-size: 12px; cursor: pointer; }
+.ui-calendar-month:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-hover); }
 .ui-calendar-day:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-hover); }
 .ui-calendar-day.is-outside { color: var(--muted); opacity: .52; }
 .ui-calendar-day.is-today { border-color: var(--accent); font-weight: 700; }
 .ui-calendar-day.is-selected { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.ui-calendar-month.is-selected { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .ui-calendar-day:disabled { cursor: not-allowed; opacity: .3; }
+.ui-calendar-month:disabled { cursor: not-allowed; opacity: .3; }
 .ui-calendar-footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
 .ui-calendar-footer button { padding: 3px 5px; border: 0; border-radius: var(--radius); color: var(--accent); background: transparent; font-size: 12px; font-weight: 600; cursor: pointer; }
 .ui-calendar-footer button:hover { background: var(--accent-soft); }

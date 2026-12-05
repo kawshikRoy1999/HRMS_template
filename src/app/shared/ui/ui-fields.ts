@@ -49,19 +49,28 @@ const parseDate = (value: string) => new Date(`${value}T00:00:00Z`);
     @if (open()) {
       <div class="ui-calendar-popover" role="dialog" [attr.aria-label]="calendarLabel()" (keydown.escape)="close()">
         <div class="ui-calendar-heading">
-          <button type="button" class="ui-calendar-nav" aria-label="Previous month" (click)="moveMonth(-1)"><app-icon name="chevron-left" /></button>
-          <strong>{{ monthLabel() }}</strong>
-          <button type="button" class="ui-calendar-nav" aria-label="Next month" (click)="moveMonth(1)"><app-icon name="chevron-right" /></button>
+          <button type="button" class="ui-calendar-nav" [attr.aria-label]="mode() === 'month' ? 'Previous year' : 'Previous month'" (click)="movePeriod(-1)"><app-icon name="chevron-left" /></button>
+          <strong>{{ periodLabel() }}</strong>
+          <button type="button" class="ui-calendar-nav" [attr.aria-label]="mode() === 'month' ? 'Next year' : 'Next month'" (click)="movePeriod(1)"><app-icon name="chevron-right" /></button>
         </div>
-        <div class="ui-calendar-weekdays" aria-hidden="true">@for (weekday of weekdays; track weekday) { <span>{{ weekday }}</span> }</div>
-        <div class="ui-calendar-grid" role="grid" [attr.aria-label]="monthLabel()">
-          @for (day of calendarDays(); track day.iso) {
-            <button type="button" role="gridcell" class="ui-calendar-day" [class.is-outside]="day.outside"
-              [class.is-today]="day.today" [class.is-selected]="day.iso === value()" [disabled]="day.disabled"
-              [attr.aria-label]="dateLabel(day.iso)" [attr.aria-selected]="day.iso === value()" (click)="select(day.iso)">{{ day.day }}</button>
-          }
-        </div>
-        <div class="ui-calendar-footer"><button type="button" (click)="select(today)">Today</button><button type="button" (click)="close()">Done</button></div>
+        @if (mode() === 'date') {
+          <div class="ui-calendar-weekdays" aria-hidden="true">@for (weekday of weekdays; track weekday) { <span>{{ weekday }}</span> }</div>
+          <div class="ui-calendar-grid" role="grid" [attr.aria-label]="periodLabel()">
+            @for (day of calendarDays(); track day.iso) {
+              <button type="button" role="gridcell" class="ui-calendar-day" [class.is-outside]="day.outside"
+                [class.is-today]="day.today" [class.is-selected]="day.iso === value()" [disabled]="day.disabled"
+                [attr.aria-label]="dateLabel(day.iso)" [attr.aria-selected]="day.iso === value()" (click)="select(day.iso)">{{ day.day }}</button>
+            }
+          </div>
+        } @else {
+          <div class="ui-calendar-months" role="grid" [attr.aria-label]="periodLabel()">
+            @for (month of months(); track month.value) {
+              <button type="button" role="gridcell" class="ui-calendar-month" [class.is-selected]="month.value === value()"
+                [class.is-today]="month.value === today.slice(0, 7)" [disabled]="month.disabled" (click)="select(month.value)">{{ month.label }}</button>
+            }
+          </div>
+        }
+        <div class="ui-calendar-footer"><button type="button" (click)="selectToday()">Today</button><button type="button" (click)="close()">Done</button></div>
       </div>
     }
   `,
@@ -71,22 +80,28 @@ const parseDate = (value: string) => new Date(`${value}T00:00:00Z`);
 })
 export class DatePickerComponent implements ControlValueAccessor {
   readonly id = input<string>();
-  readonly min = input<string>();
-  readonly max = input<string>();
+  readonly mode = input<'date' | 'month'>('date');
+  readonly min = input<string | number>();
+  readonly max = input<string | number>();
   readonly required = input(false);
   readonly ariaLabel = input<string>();
   readonly calendarLabel = input('Open calendar');
   readonly valueChange = output<string>();
   protected readonly weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  protected readonly months = computed(() => Array.from({ length: 12 }, (_, index) => {
+    const value = `${this.activeMonth().slice(0, 4)}-${String(index + 1).padStart(2, '0')}`;
+    return { value, label: new Intl.DateTimeFormat('en-IN', { month: 'short', timeZone: 'UTC' }).format(parseDate(`${value}-01`)), disabled: this.isBlocked(value) };
+  }));
   protected readonly today = isoDate(new Date());
   protected readonly value = signal('');
   protected readonly disabled = signal(false);
   protected readonly open = signal(false);
   private readonly activeMonth = signal(this.today.slice(0, 7));
-  protected readonly monthLabel = computed(() => new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(parseDate(`${this.activeMonth()}-01`)));
+  protected readonly periodLabel = computed(() => new Intl.DateTimeFormat('en-IN', this.mode() === 'month' ? { year: 'numeric', timeZone: 'UTC' } : { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(parseDate(`${this.activeMonth()}-01`)));
   protected readonly displayValue = computed(() => {
     const value = this.value();
-    return value ? new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(parseDate(value)) : '';
+    if (!value) return '';
+    return new Intl.DateTimeFormat('en-IN', this.mode() === 'month' ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(parseDate(this.mode() === 'month' ? `${value}-01` : value));
   });
   protected readonly calendarDays = computed<CalendarDay[]>(() => {
     const month = parseDate(`${this.activeMonth()}-01`);
@@ -122,11 +137,17 @@ export class DatePickerComponent implements ControlValueAccessor {
   }
 
   protected close(): void { this.open.set(false); }
-  protected moveMonth(offset: number): void {
+  protected movePeriod(offset: number): void {
     const date = parseDate(`${this.activeMonth()}-01`);
-    date.setUTCMonth(date.getUTCMonth() + offset);
+    if (this.mode() === 'month') date.setUTCFullYear(date.getUTCFullYear() + offset);
+    else date.setUTCMonth(date.getUTCMonth() + offset);
     this.activeMonth.set(isoDate(date).slice(0, 7));
   }
+  protected selectToday(): void { this.select(this.mode() === 'month' ? this.today.slice(0, 7) : this.today); }
   protected dateLabel(value: string): string { return new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(parseDate(value)); }
-  private isBlocked(value: string): boolean { return (!!this.min() && value < this.min()!) || (!!this.max() && value > this.max()!); }
+  private isBlocked(value: string): boolean {
+    const min = this.min() == null ? '' : String(this.min());
+    const max = this.max() == null ? '' : String(this.max());
+    return (!!min && value < min) || (!!max && value > max);
+  }
 }

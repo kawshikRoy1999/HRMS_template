@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { ReactiveFormsModule } from '@angular/forms';
 import { IconComponent } from '../../shared/icon.component';
 import { ControlDirective, IconButtonDirective } from '../../shared/ui/ui-primitives';
-import { SelectFieldComponent } from '../../shared/ui/ui-fields';
+import { DatePickerComponent, SelectFieldComponent } from '../../shared/ui/ui-fields';
 import { EmployeeField } from './employee-master.schema';
 import { FieldControl, fieldError, MAX_PHOTO_BYTES, readFileAsDataUrl } from './employee-fields';
 
@@ -13,7 +13,7 @@ import { FieldControl, fieldError, MAX_PHOTO_BYTES, readFileAsDataUrl } from './
  */
 @Component({
   selector: 'app-employee-field',
-  imports: [ReactiveFormsModule, IconComponent, ControlDirective, IconButtonDirective, SelectFieldComponent],
+  imports: [ReactiveFormsModule, IconComponent, ControlDirective, IconButtonDirective, DatePickerComponent, SelectFieldComponent],
   host: {
     '[class.ui-field]': "field().type !== 'checkbox'",
     '[class.wide]': "field().wide || field().type === 'checkboxes' || field().type === 'photo'",
@@ -61,6 +61,10 @@ import { FieldControl, fieldError, MAX_PHOTO_BYTES, readFileAsDataUrl } from './
           }
           @case ('textarea') {
             <textarea appControl rows="3" [id]="id()" [formControl]="c" [attr.maxlength]="f.maxLength ?? null" [attr.aria-invalid]="invalid() || null" [attr.aria-describedby]="describedBy()"></textarea>
+          }
+          @case ('date') {
+            <app-date-picker [id]="id()" [formControl]="c" [required]="!!f.required" [min]="f.min" [max]="f.max"
+              [attr.aria-invalid]="invalid() || null" [attr.aria-describedby]="describedBy()"></app-date-picker>
           }
           @default {
             <input appControl [type]="f.type" [id]="id()" [formControl]="c" [readonly]="!!f.readonly"

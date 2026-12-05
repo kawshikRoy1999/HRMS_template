@@ -43,6 +43,10 @@
               </app-select-field>
             } @else if (field.type === 'textarea') {
               <textarea appControl [id]="'field-' + field.key" rows="3" [required]="field.required" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)" [attr.aria-describedby]="field.hint ? 'hint-' + field.key : null"></textarea>
+            } @else if (field.type === 'date' || field.type === 'month') {
+              <app-date-picker [id]="'field-' + field.key" [mode]="field.type === 'month' ? 'month' : 'date'" [required]="field.required" [min]="field.min" [max]="field.max"
+                [attr.aria-describedby]="field.hint || field.patternHint ? 'hint-' + field.key : null"
+                [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)"></app-date-picker>
             } @else if (field.type === 'password') {
               <div class="password-field">
                 <input appControl [id]="'field-' + field.key" [type]="revealed()[field.key] ? 'text' : 'password'" autocomplete="new-password" [required]="field.required" [attr.maxlength]="field.maxLength ?? null" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)">
