@@ -85,6 +85,7 @@ app-date-picker { position: relative; z-index: 1; display: block; min-width: 0; 
 .ui-date-picker-trigger:disabled { cursor: not-allowed; }
 .ui-date-picker-trigger app-icon { font-size: 16px; }
 .ui-calendar-popover { position: absolute; z-index: 8; inset-block-start: calc(100% + 4px); inset-inline-start: 0; width: min(244px, calc(100vw - 24px)); padding: 6px; border: 1px solid var(--panel-border); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-dialog); }
+app-date-picker.ui-date-picker-upward .ui-calendar-popover { inset-block-start: auto; inset-block-end: calc(100% + 4px); }
 .ui-calendar-heading { display: grid; grid-template-columns: 27px 1fr 27px; align-items: center; min-height: 28px; text-align: center; }
 .ui-calendar-heading strong { font-size: 12px; font-weight: 700; }
 .ui-calendar-nav { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: var(--radius); color: var(--ink); background: transparent; cursor: pointer; }

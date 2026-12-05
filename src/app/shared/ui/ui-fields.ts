@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, forwardRef, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, forwardRef, inject, input, output, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IconComponent } from '../icon.component';
 
@@ -74,11 +74,12 @@ const parseDate = (value: string) => new Date(`${value}T00:00:00Z`);
       </div>
     }
   `,
-  host: { class: 'ui-date-picker' },
+  host: { class: 'ui-date-picker', '[class.ui-date-picker-upward]': 'openUpward()' },
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => DatePickerComponent), multi: true }],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DatePickerComponent implements ControlValueAccessor {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly id = input<string>();
   readonly mode = input<'date' | 'month'>('date');
   readonly min = input<string | number>();
@@ -96,6 +97,7 @@ export class DatePickerComponent implements ControlValueAccessor {
   protected readonly value = signal('');
   protected readonly disabled = signal(false);
   protected readonly open = signal(false);
+  protected readonly openUpward = signal(false);
   private readonly activeMonth = signal(this.today.slice(0, 7));
   protected readonly periodLabel = computed(() => new Intl.DateTimeFormat('en-IN', this.mode() === 'month' ? { year: 'numeric', timeZone: 'UTC' } : { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(parseDate(`${this.activeMonth()}-01`)));
   protected readonly displayValue = computed(() => {
@@ -125,7 +127,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     this.value.set(value);
     this.onChange(value);
     this.valueChange.emit(value);
-    this.open.set(false);
+    this.close();
   }
 
   protected toggle(event?: Event): void {
@@ -133,10 +135,13 @@ export class DatePickerComponent implements ControlValueAccessor {
     if (this.disabled()) return;
     const value = this.value();
     this.activeMonth.set((value || this.today).slice(0, 7));
-    this.open.update(open => !open);
+    const next = !this.open();
+    this.open.set(next);
+    if (next) requestAnimationFrame(() => this.positionPopover());
+    else this.openUpward.set(false);
   }
 
-  protected close(): void { this.open.set(false); }
+  protected close(): void { this.open.set(false); this.openUpward.set(false); }
   protected movePeriod(offset: number): void {
     const date = parseDate(`${this.activeMonth()}-01`);
     if (this.mode() === 'month') date.setUTCFullYear(date.getUTCFullYear() + offset);
@@ -145,6 +150,17 @@ export class DatePickerComponent implements ControlValueAccessor {
   }
   protected selectToday(): void { this.select(this.mode() === 'month' ? this.today.slice(0, 7) : this.today); }
   protected dateLabel(value: string): string { return new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(parseDate(value)); }
+  private positionPopover(): void {
+    if (!this.open()) return;
+    const host = this.host.nativeElement;
+    const popover = host.querySelector<HTMLElement>('.ui-calendar-popover');
+    if (!popover) return;
+    const hostRect = host.getBoundingClientRect();
+    const popoverHeight = popover.getBoundingClientRect().height;
+    const below = window.innerHeight - hostRect.bottom;
+    const above = hostRect.top;
+    this.openUpward.set(below < popoverHeight + 8 && above > below);
+  }
   private isBlocked(value: string): boolean {
     const min = this.min() == null ? '' : String(this.min());
     const max = this.max() == null ? '' : String(this.max());
