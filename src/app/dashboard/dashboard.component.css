@@ -141,7 +141,7 @@
   overflow-x: auto;
   margin: 0;
   padding: 10px var(--panel-padding, 14px) 2px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--chart-fill) 7%, var(--surface)) 0%, var(--surface) 82%);
+  background: var(--surface);
 }
 
 .chart-scroll:focus-visible, .activity-scroll:focus-visible { outline-offset: -2px; }
@@ -151,17 +151,15 @@
 .chart-vertical-line { stroke: var(--border); stroke-width: 1; opacity: .42; }
 .chart-axis-label { fill: var(--muted); font-size: 11px; font-weight: 540; }
 .chart-date-label { font-weight: 600; }
-.chart-area { fill: url(#attendance-area); }
+.chart-area { fill: var(--chart-fill); fill-opacity: .12; }
 .chart-line { fill: none; stroke: var(--chart-line); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .chart-marker-line { stroke: var(--chart-marker); stroke-width: 1; stroke-dasharray: 3 4; }
-.chart-dot { fill: var(--surface); stroke: var(--chart-line); stroke-width: 2; transition: r .12s ease, fill .12s ease; }
-.chart-dot.is-active { fill: var(--chart-line); r: 5; }
 .chart-hit-zone { fill: transparent; cursor: crosshair; }
 .chart-hit-zone:focus { outline: none; }
 .chart-indicator { pointer-events: none; }
 .chart-halo { fill: color-mix(in srgb, var(--chart-fill) 22%, transparent); }
 .chart-point { fill: var(--chart-line); stroke: var(--surface); stroke-width: 2; }
-.chart-tooltip-background { fill: var(--ink); filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--ink) 20%, transparent)); }
+.chart-tooltip-background { fill: var(--ink); }
 .chart-tooltip-text { fill: var(--surface); font-size: 11px; font-weight: 650; }
 
 .chart-footer {
@@ -181,6 +179,16 @@
 .chart-stats dt { color: var(--muted); font-size: 10px; font-weight: 600; }
 .chart-stats dd { margin: 0; color: var(--ink); font-size: 12px; font-weight: 650; white-space: nowrap; }
 .attendance-card[data-metric='On leave'] { --chart-line: var(--warning); --chart-fill: var(--warning); --chart-marker: var(--warning); }
+.chart-data { margin: 0 var(--panel-padding, 14px) 12px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+.chart-data summary { padding: 8px 0; color: var(--accent); font-weight: 600; cursor: pointer; }
+.chart-data table { width: 100%; border-collapse: collapse; text-align: start; }
+.chart-data :is(th, td) { padding: 5px 8px; border-top: 1px solid var(--border); }
+.chart-data th { color: var(--ink); font-weight: 600; }
+@container (max-width: 580px) {
+  .chart-footer { align-items: flex-start; flex-direction: column; }
+  .chart-stats { width: 100%; justify-content: space-between; gap: 8px; }
+  .chart-date-optional { display: none; }
+}
 
 .dashboard-empty {
   display: grid;

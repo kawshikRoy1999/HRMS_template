@@ -199,6 +199,21 @@ export class DashboardComponent {
     return { selected: `${selected.value} · ${selected.date}`, average, peak: `${peak.value} · ${peak.date}` };
   });
 
+  /** One keyboard focus target keeps chart navigation quick and avoids tabbing through every data point. */
+  protected moveChartHighlight(event: KeyboardEvent): void {
+    const count = this.chart().points.length;
+    const current = this.highlightedDay() ?? 3;
+    const next = event.key === 'ArrowLeft' ? Math.max(0, current - 1)
+      : event.key === 'ArrowRight' ? Math.min(count - 1, current + 1)
+      : event.key === 'Home' ? 0
+      : event.key === 'End' ? count - 1
+      : event.key === 'Escape' ? null
+      : undefined;
+    if (next === undefined) return;
+    event.preventDefault();
+    this.highlightedDay.set(next);
+  }
+
   protected changePeriod(event: Event): void {
     this.periodIndex.set(Number((event.target as HTMLSelectElement).value));
     this.highlightedDay.set(null);

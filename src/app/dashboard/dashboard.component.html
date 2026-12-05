@@ -75,14 +75,8 @@
         }
       </div>
       @if (hasAttendanceHistory()) {
-        <div class="chart-scroll" tabindex="0" role="region" [attr.aria-label]="chart().label">
-          <svg class="chart" viewBox="0 0 680 230" preserveAspectRatio="xMidYMid meet" role="img" [attr.aria-label]="chart().label" (pointerleave)="highlightedDay.set(null)">
-            <defs>
-              <linearGradient id="attendance-area" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stop-color="var(--chart-fill)" stop-opacity=".28" />
-                <stop offset="100%" stop-color="var(--chart-fill)" stop-opacity=".015" />
-              </linearGradient>
-            </defs>
+        <div class="chart-scroll" tabindex="0" role="region" [attr.aria-label]="'Interactive attendance trend. ' + chart().label" (keydown)="moveChartHighlight($event)">
+          <svg class="chart" viewBox="0 0 680 230" preserveAspectRatio="xMidYMid meet" aria-hidden="true" (pointerleave)="highlightedDay.set(null)">
             <rect class="chart-selected-band" [attr.x]="callout().x - 33" y="18" width="66" height="158" rx="6" />
             @for (point of chart().points; track point.date) {
               <line class="chart-vertical-line" [attr.x1]="point.x" y1="18" [attr.x2]="point.x" y2="176" />
@@ -95,9 +89,8 @@
             <path class="chart-line" [attr.d]="chart().line" />
             <line class="chart-marker-line" [attr.x1]="callout().x" [attr.y1]="callout().y" [attr.x2]="callout().x" [attr.y2]="plot.bottom" />
             @for (point of chart().points; track point.date; let index = $index) {
-              <circle class="chart-dot" [class.is-active]="callout().date === point.date" [attr.cx]="point.x" [attr.cy]="point.y" r="3.7" />
-              <text class="chart-axis-label chart-date-label" [attr.x]="point.x" y="207" text-anchor="middle">{{ point.date }}</text>
-              <rect class="chart-hit-zone" [attr.x]="point.x - 27" y="18" width="54" height="194" tabindex="0" role="button" [attr.aria-label]="point.date + ': ' + point.value + ' ' + chart().legend.toLowerCase()" (pointerenter)="highlightedDay.set(index)" (focus)="highlightedDay.set(index)" />
+              <text class="chart-axis-label chart-date-label" [class.chart-date-optional]="index % 2 === 1" [attr.x]="point.x" y="207" text-anchor="middle">{{ point.date }}</text>
+              <rect class="chart-hit-zone" [attr.x]="point.x - 27" y="18" width="54" height="194" (pointerenter)="highlightedDay.set(index)" />
             }
             <g class="chart-indicator" aria-hidden="true">
               <circle class="chart-halo" [attr.cx]="callout().x" [attr.cy]="callout().y" r="9" />
@@ -115,6 +108,13 @@
             <div><dt>Peak</dt><dd>{{ chartStats().peak }}</dd></div>
           </dl>
         </div>
+        <p class="visually-hidden" aria-live="polite">Selected {{ chartStats().selected }}. Use the left and right arrow keys to inspect each workday.</p>
+        <details class="chart-data">
+          <summary>View daily attendance data</summary>
+          <table><thead><tr><th scope="col">Workday</th><th scope="col">Present</th><th scope="col">On leave</th></tr></thead>
+            <tbody>@for (day of dailyAttendance(); track day.date) { <tr><th scope="row">{{ day.date }}</th><td>{{ day.present }}</td><td>{{ day.onLeave }}</td></tr> }</tbody>
+          </table>
+        </details>
       } @else {
         <div class="dashboard-empty">
                   <strong>No attendance history</strong>
