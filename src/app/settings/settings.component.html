@@ -73,13 +73,14 @@
             <tbody>
               @for (user of state().users; track user.id) {
                 <tr>
-                  <td><div class="person"><span class="avatar" [attr.data-tone]="avatarTone(user.name)" aria-hidden="true">{{ initials(user.name) }}</span><div><strong>{{ user.name }}</strong><small class="sub">{{ user.email }}</small></div></div></td>
+                  <td><div class="person"><span class="avatar" [attr.data-tone]="avatarTone(user.name)" aria-hidden="true">{{ initials(user.name) }}</span><div><strong>{{ user.name }}</strong><small class="sub">{{ user.email }}@if (user.employeeId) { · Employee {{ user.employeeId }} }</small></div></div></td>
                   <td><div class="chips">@for (role of user.roles; track role) { <span class="chip">{{ roleName(role) }}</span> }</div></td>
                   <td>{{ user.scope }}</td>
                   <td>@if (user.signIn === 'Password only') { <span class="warn-text"><app-icon name="triangle-alert" /> Password only</span> } @else { {{ user.signIn }} }</td>
                   <td>{{ user.lastActive }}</td>
                   <td><app-status [tone]="user.status === 'Active' ? 'success' : user.status === 'Invited' ? 'warning' : 'neutral'">{{ user.status }}</app-status></td>
                   <td class="row-actions">
+                    <button type="button" appButton="quiet" [attr.aria-expanded]="editingUser()?.id === user.id" (click)="editUser(user)">Edit access</button>
                     @if (user.status === 'Disabled') { <button type="button" appButton="quiet" (click)="setUserStatus(user, 'Active')">Enable</button> }
                     @else {
                       @if (user.status === 'Invited') { <button type="button" appButton="quiet" (click)="setUserStatus(user, 'Invited')">Resend</button> }
@@ -91,6 +92,37 @@
             </tbody>
           </table>
         </app-table-region>
+
+        @if (editingUser(); as user) {
+          @if (editUserDraft(); as draft) {
+            <section class="edit-user" aria-labelledby="edit-user-title">
+              <div class="edit-user-heading">
+                <div><h3 id="edit-user-title">Edit access for {{ user.name }}</h3><p class="note">Roles add together. Data access narrows the records that this person can open.</p></div>
+                <button type="button" appIconButton="quiet" aria-label="Close edit access" (click)="cancelEditUser()"><app-icon name="x" /></button>
+              </div>
+              <div class="ui-form-grid">
+                <div class="ui-field"><label for="edit-user-employee">Employee record <span class="ui-optional">Optional</span></label>
+                  <app-select-field><select appControl id="edit-user-employee" [ngModel]="draft.employeeId" (ngModelChange)="linkEditEmployee($event)">
+                    <option value="">Not linked to an employee</option>@for (item of employees(); track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+                  </select></app-select-field></div>
+                <div class="ui-field"><label for="edit-user-scope">Data access</label>
+                  <app-select-field><select appControl id="edit-user-scope" [ngModel]="draft.scope" (ngModelChange)="editUserDraft.set({ employeeId: draft.employeeId, roles: draft.roles, scope: $event })">
+                    @for (scope of scopes; track scope) { <option [value]="scope">{{ scope }}</option> }
+                  </select></app-select-field></div>
+              </div>
+              <fieldset class="role-picker">
+                <legend>Assigned roles <span class="note">Pick one or more.</span></legend>
+                @for (role of state().roles; track role.id) {
+                  <label class="role-option" [class.chosen]="draft.roles.includes(role.id)">
+                    <input type="checkbox" [checked]="draft.roles.includes(role.id)" (change)="toggleEditRole(role.id, $any($event.target).checked)">
+                    <span><strong>{{ role.name }}</strong><small>{{ role.description }}</small></span>
+                  </label>
+                }
+              </fieldset>
+              <div class="row-actions-end"><button type="button" appButton="secondary" (click)="cancelEditUser()">Cancel</button><button type="button" appButton="primary" (click)="saveUserAccess()">Save access</button></div>
+            </section>
+          }
+        }
       </section>
     }
 

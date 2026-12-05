@@ -71,6 +71,9 @@ export class SettingsComponent {
   });
   protected readonly adding = signal(false);
   protected readonly draftUser = signal<{ employeeId: string; name: string; email: string; roles: string[]; scope: DataScope }>({ employeeId: '', name: '', email: '', roles: ['employee'], scope: 'Only self' });
+  /** The existing user whose employee link, role assignments, or data scope is being changed. */
+  protected readonly editingUser = signal<WorkspaceUser | null>(null);
+  protected readonly editUserDraft = signal<{ employeeId: string; roles: string[]; scope: DataScope } | null>(null);
   protected readonly employees = computed(() => this.people.list(this.workspace.company().id).map(employee => ({ id: employee.id, label: `${employeeName(employee)} · ${employee.id}`, name: employeeName(employee), email: employee.workEmail })));
 
   protected roleName(id: string): string {
@@ -107,7 +110,10 @@ export class SettingsComponent {
       : '';
     this.error.set(problem);
     if (problem) return;
-    const user: WorkspaceUser = { id: crypto.randomUUID(), name: draft.name.trim(), email, roles: draft.roles, scope: draft.scope, signIn: 'Password only', lastActive: '—', status: 'Invited' };
+    const user: WorkspaceUser = {
+      id: crypto.randomUUID(), employeeId: draft.employeeId || undefined, name: draft.name.trim(), email,
+      roles: draft.roles, scope: draft.scope, signIn: 'Password only', lastActive: '—', status: 'Invited',
+    };
     this.persist(state => ({ ...state, users: [...state.users, user] }), `Invite sent to ${user.name}.`);
     this.adding.set(false);
     this.draftUser.set({ employeeId: '', name: '', email: '', roles: ['employee'], scope: 'Only self' });
@@ -124,6 +130,52 @@ export class SettingsComponent {
 
   protected resendAll(): void {
     this.feedback.set(`Invites resent to ${this.userStats().invited} people.`);
+  }
+
+  protected editUser(user: WorkspaceUser): void {
+    this.error.set('');
+    this.editingUser.set(user);
+    this.editUserDraft.set({ employeeId: user.employeeId ?? '', roles: [...user.roles], scope: user.scope });
+  }
+
+  protected cancelEditUser(): void {
+    this.editingUser.set(null);
+    this.editUserDraft.set(null);
+    this.error.set('');
+  }
+
+  protected linkEditEmployee(employeeId: string): void {
+    this.editUserDraft.update(draft => draft && { ...draft, employeeId });
+  }
+
+  protected toggleEditRole(id: string, on: boolean): void {
+    this.editUserDraft.update(draft => draft && {
+      ...draft,
+      roles: on ? [...new Set([...draft.roles, id])] : draft.roles.filter(role => role !== id),
+    });
+  }
+
+  protected saveUserAccess(): void {
+    const user = this.editingUser();
+    const draft = this.editUserDraft();
+    if (!user || !draft) return;
+    const isOnlyActiveSuperAdmin = user.status === 'Active' && user.roles.includes('super-admin')
+      && this.state().users.filter(item => item.status === 'Active' && item.roles.includes('super-admin')).length <= 1;
+    const problem = !draft.roles.length ? 'Pick at least one role.'
+      : isOnlyActiveSuperAdmin && !draft.roles.includes('super-admin') ? 'Keep at least one active Super Admin.'
+      : draft.employeeId && this.state().users.some(item => item.id !== user.id && item.employeeId === draft.employeeId)
+        ? 'That employee is already linked to another user.'
+        : '';
+    this.error.set(problem);
+    if (problem) return;
+    this.persist(state => ({
+      ...state,
+      users: state.users.map(item => item.id === user.id
+        ? { ...item, employeeId: draft.employeeId || undefined, roles: draft.roles, scope: draft.scope }
+        : item),
+    }), `${user.name}'s access was updated.`);
+    this.editingUser.set(null);
+    this.editUserDraft.set(null);
   }
 
   // ---- Roles ----

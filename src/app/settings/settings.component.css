@@ -20,6 +20,9 @@ h3 { margin: 0; font-size: 14px; font-weight: 600; }
 .bar { display: block; height: 5px; overflow: hidden; border-radius: 99px; background: var(--neutral-bg); }
 .bar span { display: block; height: 100%; border-radius: inherit; background: var(--gradient-brand); }
 .add-user { display: grid; gap: 10px; padding: 14px var(--panel-padding); border-bottom: 1px solid var(--border); background: var(--canvas); }
+.edit-user { display: grid; gap: 12px; padding: 14px var(--panel-padding); border-top: 1px solid var(--border); background: var(--canvas); }
+.edit-user-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.edit-user-heading > div { display: grid; gap: 3px; }
 .role-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .role-picker legend { margin-bottom: 6px; font-size: 13px; font-weight: 600; }
 .role-option { display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm, 6px); background: var(--surface); cursor: pointer; }

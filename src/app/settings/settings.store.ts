@@ -22,7 +22,18 @@ export const permissionModules: readonly { key: string; label: string; detail: s
 ];
 
 export interface Role { id: string; name: string; description: string; builtIn: boolean; scope: DataScope; grants: Record<string, Permission[]> }
-export interface WorkspaceUser { id: string; name: string; email: string; roles: string[]; scope: DataScope; signIn: 'Authenticator app' | 'Mobile OTP' | 'Password only'; lastActive: string; status: 'Active' | 'Invited' | 'Disabled' }
+export interface WorkspaceUser {
+  id: string;
+  /** Optional employee record that this sign-in belongs to. One employee can have one sign-in per company. */
+  employeeId?: string;
+  name: string;
+  email: string;
+  roles: string[];
+  scope: DataScope;
+  signIn: 'Authenticator app' | 'Mobile OTP' | 'Password only';
+  lastActive: string;
+  status: 'Active' | 'Invited' | 'Disabled';
+}
 export interface WorkflowStep { approver: string; escalateAfterHours: number }
 export interface Workflow { id: string; label: string; steps: WorkflowStep[]; autoApprove: boolean }
 export interface SecurityPolicy {
