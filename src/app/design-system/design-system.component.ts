@@ -179,8 +179,7 @@ function tokenUsage(name: string): string {
   if (name.startsWith('--palette-')) return 'Primitive palette';
   if (/^--(?:success|warning|error|info|neutral|tone)-?/.test(name)) return 'Semantic status';
   if (/^--(?:field|checkbox|option|dropdown)-/.test(name)) return 'Form controls';
-  if (name.startsWith('--navigation-')) return 'Workspace navigation';
   if (/^--(?:chart|scrollbar|table)-/.test(name)) return 'Data display';
-  if (/^--(?:brand|accent|highlight|focus|selection|state-selected)-?/.test(name)) return 'Brand and interaction';
+  if (/^--(?:brand|accent|highlight|focus|selection)-?/.test(name)) return 'Brand and interaction';
   return 'Workspace surfaces and text';
 }

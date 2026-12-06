@@ -16,8 +16,6 @@ Create a standalone OnPush component beside the feature's existing routes and st
 
 Keep literal colours inside the primitive palette in `src/styles.css`. Add a semantic alias for its intended use and point the shared component token at the alias. To extend the theme, scope overrides of semantic tokens to a theme root and let descendants inherit them. Adjust the foundation scales for shared typography and spacing. Keep media queries in CSS for this build, since runtime variables cannot substitute query lengths. The shell uses 850px for collapsed navigation and the base layout uses 680px for compact sizing.
 
-Keep work panels on `--surface`, the main background on `--canvas` and the rail on `--navigation-surface`. Use `--state-selected-surface` and `--state-selected-text` for active navigation, tabs and selected records. Use the primary button variant for the main action and pair semantic tones with readable status text.
-
 ## Add a reusable component or showcase example
 
 Check the inventory and existing primitives first. Use typed inputs and outputs, stable tracking, native semantics and documented defaults. Add it under `shared/ui` and migrate a real consumer. Register the example in `src/app/design-system/catalog.ts`; use the actual shared component and local demo records. Include usage, API and keyboard guidance.

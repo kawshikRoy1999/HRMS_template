@@ -62,7 +62,7 @@ The theme in `src/styles.css` has three token layers.
 | Dropdown chrome and search fields | `src/app/shared/ui/ui-fields.ts` |
 | Table, sort buttons and pagination | `src/app/shared/ui/ui-data-table.ts` and `src/app/shared/ui/ui-table.ts` |
 
-The default theme uses a cool navigation rail and canvas, white work surfaces, and solid blue primary actions. Mint, amber and rose distinguish success, attention and errors. Corners (`--radius-sm`, `--radius`, `--radius-panel`), elevation (`--panel-shadow`, `--shadow-*`), type and density use shared tokens.
+The default theme uses warm paper neutrals, ink-blue actions and mint success states. Corners (`--radius-sm`, `--radius`, `--radius-panel`), elevation (`--panel-shadow`, `--shadow-*`), type and density use shared tokens.
 
 Form fields follow one pattern, styled entirely by the `--field-*`, `--dropdown-*`, `--option-*` and `--checkbox-*` tokens in `src/styles.css`. Wrap each field in `.ui-field`: a `<label>` (add `<span class="ui-required">*</span>` for required fields), the control, then an optional `.ui-field-hint` or `.ui-field-error`. Use `.ui-checkbox` for a checkbox with its label. In Chromium 135+ the select dropdown list is styled through `appearance: base-select`; other browsers fall back to the native list with the same styled trigger.
 

@@ -19,10 +19,7 @@
 <section class="metric-grid" aria-label="Workforce summary">
   @for (metric of metrics(); track metric.label) {
     <a appPanel class="metric-card" [routerLink]="metric.route" [queryParams]="metric.query ?? null">
-      <span class="metric-label">
-        <span class="ui-tone feature-icon" [attr.data-tone]="metric.theme"><app-icon [name]="metric.icon" aria-hidden="true" /></span>
-        {{ metric.label }}
-      </span>
+      <span class="metric-label">{{ metric.label }}</span>
       <strong class="metric-value">{{ metric.value }}</strong>
       <span class="metric-detail">{{ metric.detail }}</span>
     </a>
@@ -39,7 +36,7 @@
       @if (queues().length) {
         <ul class="queue-strip" aria-label="Open queues">
           @for (queue of queues(); track queue.label) {
-            <li><a class="ui-tone" [routerLink]="queue.route" [queryParams]="queue.query" [attr.data-tone]="queue.theme"><strong>{{ queue.count }}</strong> {{ queue.label }}</a></li>
+            <li><a [routerLink]="queue.route" [queryParams]="queue.query" [attr.data-theme]="queue.theme"><strong>{{ queue.count }}</strong> {{ queue.label }}</a></li>
           }
         </ul>
       }
