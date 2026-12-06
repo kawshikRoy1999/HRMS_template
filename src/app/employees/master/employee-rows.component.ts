@@ -1,3 +1,4 @@
+import { AlertComponent } from '../../shared/ui/ui-alert';
 import { DataTableComponent } from '../../shared/ui/ui-data-table';
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, input, output, signal, viewChild } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -15,7 +16,7 @@ import { buildFieldForm, displayValue, EmployeeFieldOptions, FieldForm, normaliz
  */
 @Component({
   selector: 'app-employee-rows',
-  imports: [ReactiveFormsModule, IconComponent, ButtonDirective, DialogDirective, PanelDirective, StatusComponent, DataTableComponent, EmployeeFieldComponent],
+  imports: [AlertComponent, ReactiveFormsModule, IconComponent, ButtonDirective, DialogDirective, PanelDirective, StatusComponent, DataTableComponent, EmployeeFieldComponent],
   templateUrl: './employee-rows.component.html',
   styleUrl: './employee-master.css',
 })

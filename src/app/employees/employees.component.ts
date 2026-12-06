@@ -1,3 +1,4 @@
+import { AlertComponent } from '../shared/ui/ui-alert';
 import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { pageCount, pageOffset } from '../shared/ui/pagination';
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
@@ -35,7 +36,7 @@ import { EmployeeRowsComponent } from './master/employee-rows.component';
 
 @Component({
   selector: 'app-employees',
-  imports: [PageHeaderDirective, FormsModule, SelectOptionsComponent, DatePipe, IconComponent, ReactiveFormsModule, RouterLink, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, DatePickerComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, DataTableComponent, EmployeeFieldTabComponent, EmployeeDocumentsComponent, EmployeeRowsComponent, RecordToolbarComponent, SalaryStructureComponent],
+  imports: [AlertComponent, PageHeaderDirective, FormsModule, SelectOptionsComponent, DatePipe, IconComponent, ReactiveFormsModule, RouterLink, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, DatePickerComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, DataTableComponent, EmployeeFieldTabComponent, EmployeeDocumentsComponent, EmployeeRowsComponent, RecordToolbarComponent, SalaryStructureComponent],
   templateUrl: './employees.component.html',
   styleUrl: './employees.component.css',
 })

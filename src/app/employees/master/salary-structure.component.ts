@@ -1,3 +1,4 @@
+import { AlertComponent } from '../../shared/ui/ui-alert';
 import { DataTableComponent } from '../../shared/ui/ui-data-table';
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
@@ -46,7 +47,7 @@ export function salaryTotals(earnings: readonly SalaryHeadAmount[], deductions: 
 /** Employee Master → Salary Structure (figure 21): effective-dated earnings, deductions, CTC and bank payout. */
 @Component({
   selector: 'app-salary-structure',
-  imports: [DecimalPipe, ReactiveFormsModule, IconComponent, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, SelectFieldComponent, DataTableComponent, EmployeeFieldComponent],
+  imports: [AlertComponent, DecimalPipe, ReactiveFormsModule, IconComponent, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, SelectFieldComponent, DataTableComponent, EmployeeFieldComponent],
   templateUrl: './salary-structure.component.html',
   styleUrl: './employee-master.css',
 })

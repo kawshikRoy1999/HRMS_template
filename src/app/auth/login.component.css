@@ -141,7 +141,6 @@ h1 {
 
 .lead { margin: 0; color: var(--muted); font-size: var(--font-size-13); line-height: 1.55; }
 .ui-banner { margin: 0; }
-.ui-banner app-icon { flex: none; }
 .label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .forgot.ui-button { min-height: 20px; padding: 0; font-size: var(--font-size-12); }
 

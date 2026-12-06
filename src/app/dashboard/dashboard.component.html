@@ -3,31 +3,65 @@
     <h1>Overview</h1>
     <p>Workforce snapshot for November 30, 2026.</p>
   </div>
-  @if (hasAttendanceHistory()) {
-    <app-select-field class="date-range" leadingIcon="calendar">
-      <select appControl aria-label="Attendance date range" [value]="periodIndex()" (change)="changePeriod($event)">
-        @for (period of periods; track period.label; let index = $index) {
-          <option [value]="index">{{ period.label }}</option>
-        }
-      </select>
-    </app-select-field>
-  } @else {
-    <time class="snapshot-date" datetime="2026-11-30"><app-icon name="calendar" /> Nov 30, 2026</time>
-  }
 </header>
 
-<section class="metric-grid" aria-label="Workforce summary">
+<section class="ui-analytics-metrics" aria-label="Workforce summary">
   @for (metric of metrics(); track metric.label) {
-    <a appPanel class="metric-card" [routerLink]="metric.route" [queryParams]="metric.query ?? null">
-      <span class="metric-label">{{ metric.label }}</span>
-      <strong class="metric-value">{{ metric.value }}</strong>
-      <span class="metric-detail">{{ metric.detail }}</span>
+    <a appPanel class="ui-metric" [routerLink]="metric.route" [queryParams]="metric.query ?? null">
+      <span class="ui-tone" [attr.data-tone]="metric.theme"><app-icon [name]="metric.icon" /></span>
+      <div><h2>{{ metric.label }}</h2><strong>{{ metric.value }}</strong><p>{{ metric.detail }}</p></div>
+      <app-icon class="ui-metric-arrow" name="arrow-up-right" />
     </a>
   }
 </section>
 
 <div class="overview-layout">
   <div class="main-col">
+    <section appPanel class="content-card attendance-card" [attr.data-metric]="attendanceMetric()" aria-labelledby="attendance-title">
+      <div class="card-heading">
+        <div>
+          <h2 id="attendance-title">Attendance trend</h2>
+          <p>{{ hasAttendanceHistory() ? 'Sample attendance across scheduled workdays.' : 'Attendance across scheduled workdays.' }}</p>
+        </div>
+        @if (hasAttendanceHistory()) {
+          <app-select-field class="date-range" leadingIcon="calendar">
+            <select appControl aria-label="Attendance date range" [value]="periodIndex()" (change)="changePeriod($event)">
+              @for (period of periods; track period.label; let index = $index) {
+                <option [value]="index">{{ period.label }}</option>
+              }
+            </select>
+          </app-select-field>
+        }
+      </div>
+      @if (hasAttendanceHistory()) {
+        <div class="attendance-series" role="group" aria-label="Attendance series">
+          <button type="button" appButton="quiet" [attr.aria-pressed]="attendanceMetric() === 'Present'" (click)="changeAttendanceMetric('Present')"><span data-series="present"></span>Present</button>
+          <button type="button" appButton="quiet" [attr.aria-pressed]="attendanceMetric() === 'On leave'" (click)="changeAttendanceMetric('On leave')"><span data-series="leave"></span>On leave</button>
+        </div>
+        <div class="chart-region" tabindex="0" role="region" aria-label="Interactive attendance trend" aria-describedby="attendance-chart-help" (keydown)="moveChartHighlight($event)">
+          <app-chart [options]="attendanceOptions()" [colorTokens]="attendanceColors" />
+        </div>
+        <div class="chart-footer">
+          <div class="chart-key"><span></span><div><strong>{{ chartLegend() }}</strong><small>Scheduled workdays only</small></div></div>
+          <dl class="chart-stats">
+            <div><dt>Selected</dt><dd>{{ chartStats().selected }}</dd></div>
+            <div><dt>Average</dt><dd>{{ chartStats().average }}</dd></div>
+            <div><dt>Peak</dt><dd>{{ chartStats().peak }}</dd></div>
+          </dl>
+        </div>
+        <p id="attendance-chart-help" class="visually-hidden" aria-live="polite">Selected {{ chartStats().selected }}. Use the left and right arrow keys to inspect each workday.</p>
+        <details class="chart-data">
+          <summary>View daily attendance data</summary>
+          <app-data-table label="Daily attendance data" minWidth="0" [rows]="dailyAttendance()" [columns]="attendanceColumns" [rowKey]="attendanceDayKey" />
+        </details>
+      } @else {
+        <div class="dashboard-empty">
+                  <strong>No attendance history</strong>
+          <p>Daily records will appear here as attendance is recorded.</p>
+        </div>
+      }
+    </section>
+
     <section appPanel class="content-card" aria-labelledby="waiting-title">
       <div class="card-heading">
         <div><h2 id="waiting-title">Needs your decision</h2><p>{{ waiting().length ? 'Approve or decline here without opening each request.' : 'Nothing is waiting for you.' }}</p></div>
@@ -56,68 +90,6 @@
         </ul>
       } @else {
         <div class="dashboard-empty"><strong>All caught up</strong><p>New leave, attendance and expense requests will appear here.</p></div>
-      }
-    </section>
-
-    <section appPanel class="content-card attendance-card" [attr.data-metric]="attendanceMetric()" aria-labelledby="attendance-title">
-      <div class="card-heading">
-        <div>
-          <h2 id="attendance-title">Attendance trend</h2>
-          <p>{{ hasAttendanceHistory() ? 'Sample attendance across scheduled workdays.' : 'Attendance across scheduled workdays.' }}</p>
-        </div>
-        @if (hasAttendanceHistory()) {
-          <app-select-field class="metric-select">
-            <select appControl aria-label="Attendance metric" [value]="attendanceMetric()" (change)="changeAttendanceMetric($event)">
-              <option value="Present">Present</option>
-              <option value="On leave">On leave</option>
-            </select>
-          </app-select-field>
-        }
-      </div>
-      @if (hasAttendanceHistory()) {
-        <div class="chart-scroll" tabindex="0" role="region" [attr.aria-label]="'Interactive attendance trend. ' + chart().label" (keydown)="moveChartHighlight($event)">
-          <svg class="chart" viewBox="0 0 680 230" preserveAspectRatio="xMidYMid meet" aria-hidden="true" (pointerleave)="highlightedDay.set(null)">
-            <rect class="chart-selected-band" [attr.x]="callout().x - 33" y="18" width="66" height="158" rx="6" />
-            @for (point of chart().points; track point.date) {
-              <line class="chart-vertical-line" [attr.x1]="point.x" y1="18" [attr.x2]="point.x" y2="176" />
-            }
-            @for (tick of chart().grid; track tick.value) {
-              <line class="chart-gridline" x1="54" [attr.y1]="tick.y" x2="650" [attr.y2]="tick.y" />
-              <text class="chart-axis-label" x="42" [attr.y]="tick.y + 4" text-anchor="end">{{ tick.value }}</text>
-            }
-            <path class="chart-area" [attr.d]="chart().fill" />
-            <path class="chart-line" [attr.d]="chart().line" />
-            <line class="chart-marker-line" [attr.x1]="callout().x" [attr.y1]="callout().y" [attr.x2]="callout().x" [attr.y2]="plot.bottom" />
-            @for (point of chart().points; track point.date; let index = $index) {
-              <text class="chart-axis-label chart-date-label" [class.chart-date-optional]="index % 2 === 1" [attr.x]="point.x" y="207" text-anchor="middle">{{ point.date }}</text>
-              <rect class="chart-hit-zone" [attr.x]="point.x - 27" y="18" width="54" height="194" (pointerenter)="highlightedDay.set(index)" />
-            }
-            <g class="chart-indicator" aria-hidden="true">
-              <circle class="chart-halo" [attr.cx]="callout().x" [attr.cy]="callout().y" r="9" />
-              <circle class="chart-point" [attr.cx]="callout().x" [attr.cy]="callout().y" r="4.7" />
-              <rect class="chart-tooltip-background" [attr.x]="callout().left" [attr.y]="callout().top" width="84" height="27" rx="4" />
-              <text class="chart-tooltip-text" [attr.x]="callout().left + 42" [attr.y]="callout().top + 18" text-anchor="middle">{{ callout().date }} · {{ callout().value }}</text>
-            </g>
-          </svg>
-        </div>
-        <div class="chart-footer">
-          <div class="chart-key"><span></span><div><strong>{{ chart().legend }}</strong><small>Scheduled workdays only</small></div></div>
-          <dl class="chart-stats">
-            <div><dt>Selected</dt><dd>{{ chartStats().selected }}</dd></div>
-            <div><dt>Average</dt><dd>{{ chartStats().average }}</dd></div>
-            <div><dt>Peak</dt><dd>{{ chartStats().peak }}</dd></div>
-          </dl>
-        </div>
-        <p class="visually-hidden" aria-live="polite">Selected {{ chartStats().selected }}. Use the left and right arrow keys to inspect each workday.</p>
-        <details class="chart-data">
-          <summary>View daily attendance data</summary>
-          <app-data-table label="Daily attendance data" minWidth="0" [rows]="dailyAttendance()" [columns]="attendanceColumns" [rowKey]="attendanceDayKey" />
-        </details>
-      } @else {
-        <div class="dashboard-empty">
-                  <strong>No attendance history</strong>
-          <p>Daily records will appear here as attendance is recorded.</p>
-        </div>
       }
     </section>
   </div>

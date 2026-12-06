@@ -1,3 +1,4 @@
+import { AlertComponent } from '../shared/ui/ui-alert';
 import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -17,7 +18,7 @@ import { downloadCsv, fileSlug, printDocument } from '../shared/record-output';
 
 @Component({
   selector: 'app-masters',
-  imports: [PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SearchFieldComponent, DataTableComponent, RecordToolbarComponent, MasterFormComponent],
+  imports: [AlertComponent, PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SearchFieldComponent, DataTableComponent, RecordToolbarComponent, MasterFormComponent],
   templateUrl: './masters.component.html',
   styleUrl: './masters.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

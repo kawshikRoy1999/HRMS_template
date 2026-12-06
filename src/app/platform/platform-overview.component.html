@@ -4,21 +4,34 @@
 </header>
 
 @let m = metrics();
-<div class="kpis">
-  <article appPanel class="kpi"><div><h2>Monthly recurring revenue</h2><strong>{{ rupees.format(m.mrr) }}</strong><p>Active subscriptions, excl. GST</p></div></article>
-  <article appPanel class="kpi"><div><h2>Paying clients</h2><strong>{{ m.paying }}</strong><p>+ {{ m.trials }} on free trial · {{ m.companies }} companies</p></div></article>
-  <article appPanel class="kpi"><div><h2>Employees on platform</h2><strong>{{ m.employees }}</strong><p>Across all companies</p></div></article>
-  <article appPanel class="kpi"><div><h2>Renewals in 30 days</h2><strong>{{ m.renewals }}</strong><p>{{ rupees.format(m.renewalValue) }} up for renewal</p></div></article>
+<div class="ui-analytics-metrics" aria-label="Platform summary" role="region">
+  <article appPanel class="ui-metric"><span class="ui-tone" data-tone="brand"><app-icon name="wallet" /></span><div><h2>Monthly recurring revenue</h2><strong>{{ rupees.format(m.mrr) }}</strong><p>Active subscriptions, excl. GST</p></div></article>
+  <article appPanel class="ui-metric"><span class="ui-tone" data-tone="success"><app-icon name="building" /></span><div><h2>Paying clients</h2><strong>{{ m.paying }}</strong><p>+ {{ m.trials }} on free trial · {{ m.companies }} companies</p></div></article>
+  <article appPanel class="ui-metric"><span class="ui-tone" data-tone="info"><app-icon name="users" /></span><div><h2>Employees on platform</h2><strong>{{ m.employees }}</strong><p>Across all companies</p></div></article>
+  <article appPanel class="ui-metric"><span class="ui-tone" data-tone="warning"><app-icon name="calendar" /></span><div><h2>Renewals in 30 days</h2><strong>{{ m.renewals }}</strong><p>{{ rupees.format(m.renewalValue) }} up for renewal</p></div></article>
 </div>
 
 <div class="overview-grid">
   <section appPanel class="chart-panel" aria-labelledby="mrr-title">
-    <div class="collection-toolbar"><div><h2 id="mrr-title">Recurring revenue</h2><p class="note">Sample shape until real billing data is connected.</p></div></div>
-    <div class="bars" role="img" [attr.aria-label]="'Monthly recurring revenue for the last 12 months, now ' + rupees.format(m.mrr)">
-      @for (bar of trend(); track bar.label + $index) {
-        <div class="bar-col"><span class="bar-value">{{ bar.current ? rupees.format(bar.value) : '' }}</span><span class="bar" [class.current]="bar.current" [style.height.%]="bar.height" [title]="bar.label + ': ' + rupees.format(bar.value)"></span><span class="bar-label">{{ bar.label }}</span></div>
-      }
+    <div class="collection-toolbar">
+      <div><h2 id="mrr-title">Recurring revenue</h2><p class="note">Estimated trend based on subscription records.</p></div>
+      <app-select-field leadingIcon="calendar">
+        <select appControl aria-label="Revenue date range" [value]="revenueMonths()" (change)="changeRevenueRange($event)">
+          <option value="6">Last 6 months</option>
+          <option value="12">Last 12 months</option>
+        </select>
+      </app-select-field>
     </div>
+    <div class="revenue-value">
+      <strong>{{ rupees.format(activeMonth().value) }}</strong>
+      <app-select-field>
+        <select #revenueMonth appControl aria-label="Inspect revenue month" [value]="activeMonth().key"
+          (change)="selectedMonth.set(revenueMonth.value)">
+          @for (month of trend(); track month.key) { <option [value]="month.key">{{ month.description }}</option> }
+        </select>
+      </app-select-field>
+    </div>
+    <app-chart class="revenue-chart" [options]="revenueOptions()" />
   </section>
 
   <section appPanel aria-labelledby="attention-title">

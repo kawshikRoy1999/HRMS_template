@@ -51,7 +51,7 @@ test('JSON storage reports errors and leaves fallback selection to callers', () 
 
 test('the showcase reuses shared components and its route loads lazily behind both guards', () => {
   const template = readFileSync(new URL('../../src/app/design-system/design-system.component.html', import.meta.url), 'utf8');
-  for (const binding of ['appSelectOptions', 'app-date-picker', 'app-file-picker', 'app-data-table', 'appDialog', 'app-tabs']) {
+  for (const binding of ['appSelectOptions', 'app-date-picker', 'app-file-picker', 'app-data-table', 'appDialog', 'app-tabs', 'appTooltip', 'app-alert', 'app-chart']) {
     assert.ok(template.includes(binding), `Missing shared example for ${binding}`);
   }
   const routes = readFileSync(new URL('../../src/app/app.routes.ts', import.meta.url), 'utf8');

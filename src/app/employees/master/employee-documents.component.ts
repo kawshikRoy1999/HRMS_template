@@ -1,3 +1,4 @@
+import { AlertComponent } from '../../shared/ui/ui-alert';
 import { DataTableComponent } from '../../shared/ui/ui-data-table';
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, input, output, signal, viewChild } from '@angular/core';
 import { IconComponent } from '../../shared/icon.component';
@@ -13,7 +14,7 @@ const ACCEPTED = ['image/png', 'image/jpeg', 'application/pdf'];
 /** Employee Master → Documents (figure 22): file number, document rows, attach, show, print, remove, approve ESS uploads. */
 @Component({
   selector: 'app-employee-documents',
-  imports: [IconComponent, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, DataTableComponent, FilePickerComponent],
+  imports: [AlertComponent, IconComponent, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, DataTableComponent, FilePickerComponent],
   templateUrl: './employee-documents.component.html',
   styleUrl: './employee-master.css',
 })

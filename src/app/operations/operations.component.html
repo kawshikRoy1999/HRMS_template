@@ -27,7 +27,7 @@
   </div>
 
   @if (feedback() && !selected()) {
-    <div class="ui-banner operation-feedback" data-tone="success" role="status"><app-icon name="check-circle" /> {{ feedback() }}</div>
+    <app-alert class="operation-feedback" tone="success" role="status">{{ feedback() }}</app-alert>
   }
 
   <section appPanel class="collection" aria-labelledby="collection-title">
@@ -157,7 +157,7 @@
       </dl>
       @if (record.note) { <p class="record-note">{{ record.note }}</p> }
       @if (feedback().startsWith(record.id + ' ')) {
-        <div class="ui-banner operation-feedback" data-tone="success" role="status" tabindex="-1" data-action-feedback><app-icon name="check-circle" /> {{ feedback() }}</div>
+        <app-alert class="operation-feedback" tone="success" role="status" tabindex="-1" data-action-feedback>{{ feedback() }}</app-alert>
       }
       @if (confirming(); as action) {
         <div class="confirmation">

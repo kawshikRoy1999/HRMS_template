@@ -11,7 +11,7 @@
         <div class="ui-field"><label for="platform-admin-name">Full name <span class="ui-required">*</span></label><input appControl #adminName id="platform-admin-name" required maxlength="80" autocomplete="off"></div>
         <div class="ui-field"><label for="platform-admin-email">Work email <span class="ui-required">*</span></label><input appControl #adminEmail id="platform-admin-email" type="email" required maxlength="120" autocomplete="off"></div>
       </div>
-      @if (error()) { <p class="ui-banner" data-tone="danger" role="alert">{{ error() }}</p> }
+      @if (error()) { <app-alert tone="danger" role="alert">{{ error() }}</app-alert> }
       <div class="collection-toolbar">
         <button appButton="secondary" type="button" [disabled]="busy()" (click)="creating.set(false)">Cancel</button>
         <button appButton="primary" type="submit" [disabled]="busy()">{{ busy() ? 'Creating…' : 'Create super admin' }}</button>

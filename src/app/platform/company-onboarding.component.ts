@@ -1,3 +1,4 @@
+import { AlertComponent } from '../shared/ui/ui-alert';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -46,7 +47,7 @@ const accents: readonly ClientCompany['accent'][] = ['brand', 'info', 'warm'];
  */
 @Component({
   selector: 'app-company-onboarding',
-  imports: [PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SelectFieldComponent, MasterFormComponent, FilePickerComponent],
+  imports: [AlertComponent, PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SelectFieldComponent, MasterFormComponent, FilePickerComponent],
   templateUrl: './company-onboarding.component.html',
   styleUrls: ['./platform.css', './client.component.css', './company-onboarding.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,3 +1,4 @@
+import { AlertComponent } from '../shared/ui/ui-alert';
 import { designSystemPath } from '../core/app-paths';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal } from '@angular/core';
 import { brand } from '../shared/brand';
@@ -29,7 +30,7 @@ const copy = {
 
 @Component({
   selector: 'app-login',
-  imports: [BrandLogoComponent, IconComponent, ButtonDirective, ControlDirective],
+  imports: [AlertComponent, BrandLogoComponent, IconComponent, ButtonDirective, ControlDirective],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,7 +53,7 @@ export class LoginComponent {
   protected readonly error = signal('');
   protected readonly errorField = signal<'email' | 'password' | null>(null);
   protected readonly info = signal(this.reasonMessage());
-  protected readonly infoTone = signal(this.route.snapshot.queryParamMap.get('reason') === 'signed-out' ? 'success' : 'warning');
+  protected readonly infoTone = signal<'success' | 'warning'>(this.route.snapshot.queryParamMap.get('reason') === 'signed-out' ? 'success' : 'warning');
   protected readonly year = new Date().getFullYear();
   protected readonly canSubmit = computed(() => !this.busy());
 

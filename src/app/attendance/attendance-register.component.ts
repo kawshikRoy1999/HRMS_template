@@ -1,3 +1,4 @@
+import { AlertComponent } from '../shared/ui/ui-alert';
 import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { monthAndYear } from '../core/date-format';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
@@ -23,7 +24,7 @@ function hash(text: string): number {
 /** Monthly attendance register: one row per employee, one cell per day. HR corrects cells, then locks the month for payroll. */
 @Component({
   selector: 'app-attendance-register',
-  imports: [PageHeaderDirective, RouterLink, IconComponent, ButtonDirective, PanelDirective, DataTableComponent],
+  imports: [AlertComponent, PageHeaderDirective, RouterLink, IconComponent, ButtonDirective, PanelDirective, DataTableComponent],
   templateUrl: './attendance-register.component.html',
   styleUrl: './attendance-register.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

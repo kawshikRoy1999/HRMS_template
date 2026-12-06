@@ -21,12 +21,12 @@
             @if (selected.table === 'BiometricMachine' && name === 'Device settings') {
               <div class="connection-test">
                 <button type="button" appButton="secondary" (click)="testConnection()"><app-icon name="activity" /> Test connection</button>
-                @if (connection(); as result) { <p class="ui-banner" [attr.data-tone]="result.tone" role="status">{{ result.text }}</p> }
+                @if (connection(); as result) { <app-alert [tone]="result.tone" role="status">{{ result.text }}</app-alert> }
               </div>
             }
         </ng-template>
       </app-master-form>
-      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      @if (error()) { <app-alert tone="danger" role="alert">{{ error() }}</app-alert> }
     </form>
   } @else {
     <header appPageHeader class="page-heading">
@@ -39,8 +39,8 @@
       [position]="position()" [total]="records().length" [findItems]="findItems()" [dirty]="dirty()" [formId]="recordId() ? 'master-editor' : ''"
       [deleteName]="record() ? recordLabel(selected, record()!) : ''" [deleteBlocked]="deleteBlocked()" [helpTitle]="selected.title" [help]="help()"
       (move)="moveTo($event)" (found)="openRecord($event)" (add)="addRecord()" (cancel)="backToList()" (remove)="deleteRecord()" (print)="printRecords()" (excel)="exportExcel()" />
-    @if (recordId()) { <p class="error" role="alert">This record is unavailable in the current workspace.</p> }
-    @if (feedback) { <p class="feedback" role="status">{{ feedback }}</p> }
+    @if (recordId()) { <app-alert tone="danger" role="alert">This record is unavailable in the current workspace.</app-alert> }
+    @if (feedback) { <app-alert tone="success" role="status">{{ feedback }}</app-alert> }
     <section appPanel aria-labelledby="collection-title">
       <div class="section-heading collection-toolbar"><h2 id="collection-title">Records <span class="count">{{ matchingRecords().length }}</span></h2>
         <app-search-field class="catalog-search"><input appControl type="search" aria-label="Search master records" placeholder="Search records" [ngModel]="search()" (ngModelChange)="search.set($event)"></app-search-field>
@@ -65,7 +65,7 @@
     <div><h1>Company setup</h1><p>Manage company settings and shared catalogs.</p></div>
     <app-search-field class="catalog-search"><input appControl type="search" aria-label="Find a catalog" placeholder="Find a catalog" [ngModel]="search()" (ngModelChange)="search.set($event)"></app-search-field>
   </header>
-  @if (catalogSlug()) { <p class="error" role="alert">That catalog is unavailable. Choose a catalog below.</p> }
+  @if (catalogSlug()) { <app-alert tone="danger" role="alert">That catalog is unavailable. Choose a catalog below.</app-alert> }
   <div class="groups">
     @for (group of catalogGroups(); track group.name) {
       <section appPanel class="group" [attr.aria-label]="group.name"><h2>{{ group.name }}</h2>

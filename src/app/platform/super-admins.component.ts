@@ -1,3 +1,4 @@
+import { AlertComponent } from '../shared/ui/ui-alert';
 import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
@@ -7,7 +8,7 @@ import { PlatformAdminStore } from './platform-admin.store';
 
 @Component({
   selector: 'app-super-admins',
-  imports: [PageHeaderDirective, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, DataTableComponent],
+  imports: [AlertComponent, PageHeaderDirective, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, DataTableComponent],
   templateUrl: './super-admins.component.html',
   styleUrl: './platform.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

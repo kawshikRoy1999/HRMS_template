@@ -136,6 +136,7 @@
   --error-border: var(--palette-rose-200);
   --info: var(--palette-blue-700);
   --info-bg: var(--palette-blue-50);
+  --info-border: color-mix(in srgb, var(--info) 24%, var(--info-bg));
   --neutral-text: var(--palette-slate-700);
   --neutral-bg: var(--palette-slate-100);
 

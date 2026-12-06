@@ -15,7 +15,7 @@
   </div>
 </header>
 
-@if (feedback()) { <p class="ui-banner" data-tone="success" role="status"><app-icon name="check-circle" /> {{ feedback() }}</p> }
+@if (feedback()) { <app-alert tone="success" role="status">{{ feedback() }}</app-alert> }
 
 @let s = summary();
 <div class="stat-row">

@@ -22,8 +22,8 @@
         <p class="lead">{{ text.lead }}</p>
       </header>
 
-      @if (info()) { <p class="ui-banner" [attr.data-tone]="infoTone()" role="status"><app-icon [name]="infoTone() === 'success' ? 'check-circle' : 'circle-help'" /> {{ info() }}</p> }
-      @if (error()) { <p class="ui-banner" data-tone="danger" role="alert" id="login-error"><app-icon name="triangle-alert" /> {{ error() }}</p> }
+      @if (info()) { <app-alert [tone]="infoTone()" role="status">{{ info() }}</app-alert> }
+      @if (error()) { <app-alert tone="danger" role="alert" id="login-error">{{ error() }}</app-alert> }
 
       <div class="ui-field">
         <label for="login-email">Work email</label>

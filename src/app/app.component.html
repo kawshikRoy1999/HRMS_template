@@ -80,7 +80,7 @@
         <button #mobileTrigger appButton="quiet" iconOnly class="mobile-trigger" type="button" aria-label="Open navigation" aria-controls="workspace-navigation" [attr.aria-expanded]="sidebarOpen()" (click)="openSidebar()"><app-icon name="menu" /></button>
         <button appButton="quiet" iconOnly class="desktop-navigation-toggle" type="button"
           [attr.aria-label]="navigationCollapsed() ? 'Expand navigation' : 'Collapse navigation'"
-          [attr.title]="navigationCollapsed() ? 'Expand navigation' : 'Collapse navigation'"
+          [appTooltip]="navigationCollapsed() ? 'Expand navigation' : 'Collapse navigation'"
           aria-controls="workspace-navigation" [attr.aria-expanded]="!navigationCollapsed()"
           (click)="toggleDesktopNavigation()"><app-icon name="panel-left" /></button>
         <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -150,13 +150,12 @@
 
   <main #mainContent id="main-content" class="page-content" tabindex="-1">
     @if (supportAccess() && !consoleMode()) {
-      <div class="ui-banner support-banner" role="status"><app-icon name="shield" />
-        <span><strong>Support access.</strong> You’re viewing {{ client().name }}’s workspace as the super admin. Changes are logged on the client.</span>
-        <button type="button" appButton="secondary" (click)="endSupport()"><app-icon name="arrow-left" /> Back to super admin</button>
-      </div>
+      <app-alert class="support-banner" tone="brand" role="status" icon="shield"><strong>Support access.</strong> You’re viewing {{ client().name }}’s workspace as the super admin. Changes are logged on the client.
+        <button alertAction type="button" appButton="secondary" (click)="endSupport()"><app-icon name="arrow-left" /> Back to super admin</button>
+      </app-alert>
     }
     @if (clientNotice(); as notice) {
-      <p class="ui-banner client-notice" [attr.data-tone]="notice.tone" role="status"><app-icon [name]="notice.icon" /> <span>{{ notice.text }}</span></p>
+      <app-alert class="client-notice" [tone]="notice.tone" role="status" [icon]="notice.icon"><span>{{ notice.text }}</span></app-alert>
     }
     <router-outlet />
   </main>

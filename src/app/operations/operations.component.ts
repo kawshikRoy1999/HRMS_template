@@ -1,3 +1,4 @@
+import { AlertComponent } from '../shared/ui/ui-alert';
 import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { pageCount, pageOffset } from '../shared/ui/pagination';
 import { monthAndYear, paddedDay, parseDateOnly } from '../core/date-format';
@@ -21,7 +22,7 @@ const detailLabels: Record<string, string> = {
 
 @Component({
   selector: 'app-operations',
-  imports: [PageHeaderDirective, IconComponent, RouterLink, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, DataTableComponent],
+  imports: [AlertComponent, PageHeaderDirective, IconComponent, RouterLink, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, DataTableComponent],
   templateUrl: './operations.component.html',
   styleUrl: './operations.component.css',
 })

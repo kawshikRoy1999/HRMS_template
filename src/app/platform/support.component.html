@@ -1,8 +1,8 @@
 <header appPageHeader class="page-heading">
   <div><h1>Support and announcements</h1><p>Questions from client companies, and updates you send to them.</p></div>
 </header>
-@if (feedback()) { <p class="ui-banner" data-tone="success" role="status"><app-icon name="check-circle" /> {{ feedback() }}</p> }
-@if (error()) { <p class="ui-banner" data-tone="danger" role="alert"><app-icon name="triangle-alert" /> {{ error() }}</p> }
+@if (feedback()) { <app-alert tone="success" role="status">{{ feedback() }}</app-alert> }
+@if (error()) { <app-alert tone="danger" role="alert">{{ error() }}</app-alert> }
 
 <app-tabs label="Support" idPrefix="support" [tabs]="tabs()" [selected]="tab()" (selectedChange)="tab.set($any($event)); feedback.set('')">
   @if (tab() === 'tickets') {

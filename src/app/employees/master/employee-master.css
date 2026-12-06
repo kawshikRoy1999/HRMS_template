@@ -88,7 +88,6 @@ td .file-name { color: var(--ink); font-size: var(--font-size-13); }
 .confirm-body p { margin-top: 5px; color: var(--muted); font-size: var(--font-size-13); line-height: 1.45; }
 .ui-button.danger-button { background: var(--error); color: var(--on-accent); }
 .ui-button.danger-button:hover:not(:disabled) { background: var(--error); filter: brightness(.9); }
-.ui-banner[data-tone='info'] { border-color: var(--tone-brand-border); background: var(--info-bg); color: var(--info); }
 
 .date-cell { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ui-empty-value { color: var(--muted); font-weight: var(--font-weight-400); }

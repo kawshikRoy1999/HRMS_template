@@ -1,3 +1,5 @@
+import { TooltipDirective } from '../shared/ui/ui-tooltip';
+import { AlertComponent } from '../shared/ui/ui-alert';
 import { FormsModule } from '@angular/forms';
 import { ChangeDetectionStrategy, Component, TemplateRef, computed, inject, signal, viewChild } from '@angular/core';
 import { brand } from '../shared/brand';
@@ -19,7 +21,7 @@ type ActivityRow = ClientActivity & { client: Client };
 
 @Component({
   selector: 'app-platform',
-  imports: [PageHeaderDirective, FormsModule, SelectOptionsComponent, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SearchFieldComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
+  imports: [TooltipDirective, AlertComponent, PageHeaderDirective, FormsModule, SelectOptionsComponent, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SearchFieldComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
   templateUrl: './platform.component.html',
   styleUrl: './platform.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

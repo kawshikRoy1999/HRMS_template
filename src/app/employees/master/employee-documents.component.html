@@ -18,7 +18,7 @@
 </div>
 
 @if (pendingCount()) {
-  <div class="ui-banner" data-tone="warning"><app-icon name="clock" /> {{ pendingCount() }} {{ pendingCount() === 1 ? 'document was' : 'documents were' }} uploaded from ESS and {{ pendingCount() === 1 ? 'is' : 'are' }} waiting for approval.</div>
+  <app-alert tone="warning" icon="clock">{{ pendingCount() }} {{ pendingCount() === 1 ? 'document was' : 'documents were' }} uploaded from ESS and {{ pendingCount() === 1 ? 'is' : 'are' }} waiting for approval.</app-alert>
 }
 
 <section appPanel class="master-section" aria-labelledby="add-document-heading">

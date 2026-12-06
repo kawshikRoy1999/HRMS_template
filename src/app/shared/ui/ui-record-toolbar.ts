@@ -1,3 +1,4 @@
+import { TooltipDirective } from './ui-tooltip';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, input, output, signal, viewChild } from '@angular/core';
 import { IconComponent } from '../icon.component';
 import { ButtonDirective, ControlDirective, DialogDirective } from './ui-primitives';
@@ -20,29 +21,29 @@ export interface FindItem {
  */
 @Component({
   selector: 'app-record-toolbar',
-  imports: [IconComponent, ButtonDirective, ControlDirective, DialogDirective, SearchFieldComponent],
+  imports: [TooltipDirective, IconComponent, ButtonDirective, ControlDirective, DialogDirective, SearchFieldComponent],
   host: { '(document:keydown)': 'onShortcut($event)' },
   template: `
     <div class="ui-record-toolbar" role="toolbar" [attr.aria-label]="noun() + ' toolbar'" (keydown)="onArrow($event)">
       @if (has('navigate') && total() > 0) {
         <div class="ui-toolbar-group" role="group" aria-label="Record navigation">
-          <button type="button" appButton="quiet" iconOnly title="Top (Alt+Home)" aria-label="First record" [disabled]="position() <= 0" (click)="go(0)"><app-icon name="chevrons-left" /></button>
-          <button type="button" appButton="quiet" iconOnly title="Previous (Alt+Page Up)" aria-label="Previous record" [disabled]="position() <= 0" (click)="go(position() - 1)"><app-icon name="chevron-left" /></button>
+          <button type="button" appButton="quiet" iconOnly appTooltip="Top (Alt+Home)" aria-label="First record" [disabled]="position() <= 0" (click)="go(0)"><app-icon name="chevrons-left" /></button>
+          <button type="button" appButton="quiet" iconOnly appTooltip="Previous (Alt+Page Up)" aria-label="Previous record" [disabled]="position() <= 0" (click)="go(position() - 1)"><app-icon name="chevron-left" /></button>
           <span class="ui-toolbar-position" aria-live="polite">{{ position() >= 0 ? position() + 1 : '–' }} <span>of {{ total() }}</span></span>
-          <button type="button" appButton="quiet" iconOnly title="Next (Alt+Page Down)" aria-label="Next record" [disabled]="position() < 0 || position() >= total() - 1" (click)="go(position() + 1)"><app-icon name="chevron-right" /></button>
-          <button type="button" appButton="quiet" iconOnly title="Bottom (Alt+End)" aria-label="Last record" [disabled]="position() < 0 || position() >= total() - 1" (click)="go(total() - 1)"><app-icon name="chevrons-right" /></button>
+          <button type="button" appButton="quiet" iconOnly appTooltip="Next (Alt+Page Down)" aria-label="Next record" [disabled]="position() < 0 || position() >= total() - 1" (click)="go(position() + 1)"><app-icon name="chevron-right" /></button>
+          <button type="button" appButton="quiet" iconOnly appTooltip="Bottom (Alt+End)" aria-label="Last record" [disabled]="position() < 0 || position() >= total() - 1" (click)="go(total() - 1)"><app-icon name="chevrons-right" /></button>
         </div>
       }
       <div class="ui-toolbar-group" role="group" aria-label="Record actions">
-        @if (has('find')) { <button type="button" appButton="quiet" title="Find (Alt+F)" (click)="openFind()"><app-icon name="search" /> Find</button> }
+        @if (has('find')) { <button type="button" appButton="quiet" appTooltip="Find (Alt+F)" (click)="openFind()"><app-icon name="search" /> Find</button> }
         @if (has('add')) { <button type="button" appButton="quiet" (click)="guard(add)"><app-icon name="plus" /> Add</button> }
         @if (has('edit')) { <button type="button" appButton="quiet" (click)="edit.emit()"><app-icon name="pencil" /> Edit</button> }
         @if (has('delete')) { <button type="button" appButton="quiet" class="ui-toolbar-danger" [disabled]="!deleteName()" (click)="openDelete()"><app-icon name="trash" /> Delete</button> }
       </div>
       <div class="ui-toolbar-group" role="group" aria-label="Output">
         @if (has('print')) { <button type="button" appButton="quiet" (click)="print.emit()"><app-icon name="printer" /> Print</button> }
-        @if (has('excel')) { <button type="button" appButton="quiet" title="Export to Excel (CSV)" (click)="excel.emit()"><app-icon name="download" /> Excel</button> }
-        @if (has('help')) { <button type="button" appButton="quiet" iconOnly title="Help" aria-label="Help for this screen" (click)="helpDialog.showModal()"><app-icon name="circle-help" /></button> }
+        @if (has('excel')) { <button type="button" appButton="quiet" appTooltip="Export to Excel (CSV)" (click)="excel.emit()"><app-icon name="download" /> Excel</button> }
+        @if (has('help')) { <button type="button" appButton="quiet" iconOnly appTooltip="Help" aria-label="Help for this screen" (click)="helpDialog.showModal()"><app-icon name="circle-help" /></button> }
       </div>
       @if (has('cancel') || has('save')) {
         <div class="ui-toolbar-group ui-toolbar-commit" role="group" aria-label="Save changes">

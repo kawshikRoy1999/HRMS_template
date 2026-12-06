@@ -6,8 +6,8 @@
   <a appButton="primary" routerLink="/superadmin/companies/new"><app-icon name="plus" /> Onboard company</a>
 </header>
 
-@if (feedback) { <p class="ui-banner" data-tone="success" role="status"><app-icon name="check-circle" /> {{ feedback }}</p> }
-@if (unknownSection()) { <p class="ui-banner" data-tone="danger" role="alert">That page is unavailable. Showing the client list.</p> }
+@if (feedback) { <app-alert tone="success" role="status">{{ feedback }}</app-alert> }
+@if (unknownSection()) { <app-alert tone="danger" role="alert">That page is unavailable. Showing the client list.</app-alert> }
 
 <div appPanel class="ui-metrics" aria-label="Platform summary">
   @let m = metrics();
@@ -32,14 +32,14 @@
         <div class="collection-toolbar clients-toolbar">
           <h2 id="clients-title">Clients <span class="count">{{ filtered().length }}@if (filtered().length !== clientCount()) { <span> of {{ clientCount() }}</span> }</span></h2>
           <div class="filters" role="search" aria-label="Filter clients">
-            <app-search-field class="client-search"><input appControl type="search" aria-label="Search clients" placeholder="Search clients" title="Search by name, code or contact" [value]="search()" (input)="search.set($any($event.target).value)"></app-search-field>
+            <app-search-field class="client-search"><input appControl type="search" aria-label="Search clients" placeholder="Search clients" appTooltip="Search by name, code or contact" [value]="search()" (input)="search.set($any($event.target).value)"></app-search-field>
             <app-select-field><select appControl aria-label="Filter by status" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)" [appSelectOptions]="statuses">
               <option value="">All statuses</option></select></app-select-field>
             <app-select-field><select appControl aria-label="Filter by plan" [value]="planFilter()" (change)="planFilter.set($any($event.target).value)">
               <option value="">All plans</option>@for (plan of plans; track plan.id) { <option [value]="plan.id">{{ plan.name }}</option> }
             </select></app-select-field>
             @if (search() || statusFilter() || planFilter()) { <button type="button" appButton="quiet" (click)="clearFilters()">Clear</button> }
-            <button type="button" appButton="secondary" [disabled]="!filtered().length" (click)="exportClients()" title="Download the list as a CSV file for Excel"><app-icon name="download" /> Excel</button>
+            <button type="button" appButton="secondary" [disabled]="!filtered().length" (click)="exportClients()" appTooltip="Download the list as a CSV file for Excel"><app-icon name="download" /> Excel</button>
           </div>
         </div>
         @if (filtered().length) {

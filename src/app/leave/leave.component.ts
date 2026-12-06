@@ -1,3 +1,4 @@
+import { AlertComponent } from '../shared/ui/ui-alert';
 import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { monthAndYear } from '../core/date-format';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
@@ -47,7 +48,7 @@ function hash(text: string): number {
 /** Leave: decide requests (one at a time or in bulk), see balances and the team calendar, apply on behalf. */
 @Component({
   selector: 'app-leave',
-  imports: [SelectOptionsComponent, PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, DatePickerComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
+  imports: [AlertComponent, SelectOptionsComponent, PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, DatePickerComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
   templateUrl: './leave.component.html',
   styleUrl: './leave.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

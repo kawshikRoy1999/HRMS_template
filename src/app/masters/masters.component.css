@@ -21,9 +21,8 @@ td a:hover { text-decoration: underline; }
 .editor .section-heading { border-bottom: 1px solid var(--border); }
 .editor .section-heading p { font-size: var(--font-size-13); }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 8px var(--panel-padding); border-top: 1px solid var(--border); background: var(--table-heading); }
-.error, .feedback { margin: 0 0 var(--section-gap); padding: 7px 10px; border-inline-start: 2px solid currentColor; background: var(--error-bg); color: var(--error); }
-.editor .error { margin: 0 var(--panel-padding) 10px; }
-.feedback { background: var(--success-bg); color: var(--success); }
+app-alert { margin-bottom: var(--section-gap); }
+.editor > app-alert { margin: 0 var(--panel-padding) 10px; }
 @media (max-width: 1080px) { .groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 580px) {
   .groups { grid-template-columns: 1fr; }

@@ -1,3 +1,5 @@
+import { TooltipDirective } from './shared/ui/ui-tooltip';
+import { AlertComponent } from './shared/ui/ui-alert';
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { brand } from './shared/brand';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -26,7 +28,7 @@ const acmeNotifications = [
 @Component({
   selector: 'app-root',
   host: { '[class.navigation-collapsed]': 'navigationCollapsed()' },
-  imports: [BrandLogoComponent, IconComponent, RouterLink, RouterLinkActive, RouterOutlet, ButtonDirective, ControlDirective, DialogDirective, SearchFieldComponent],
+  imports: [TooltipDirective, AlertComponent, BrandLogoComponent, IconComponent, RouterLink, RouterLinkActive, RouterOutlet, ButtonDirective, ControlDirective, DialogDirective, SearchFieldComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,10 +78,10 @@ export class AppComponent {
   protected readonly clientNotice = computed(() => {
     if (this.consoleMode()) return null;
     const client = this.client();
-    if (client.status === 'Suspended') return { tone: 'warning', icon: 'lock', text: `${client.name}’s subscription is suspended. Its users can’t sign in until it is reactivated.` };
-    if (client.status === 'Cancelled') return { tone: 'danger', icon: 'lock', text: `${client.name}’s subscription is cancelled. Data is kept for 90 days for export.` };
+    if (client.status === 'Suspended') return { tone: 'warning' as const, icon: 'lock', text: `${client.name}’s subscription is suspended. Its users can’t sign in until it is reactivated.` };
+    if (client.status === 'Cancelled') return { tone: 'danger' as const, icon: 'lock', text: `${client.name}’s subscription is cancelled. Data is kept for 90 days for export.` };
     const days = daysUntil(client.trialEndsOn);
-    if (client.status === 'Trial' && days <= 14) return { tone: 'warning', icon: 'calendar', text: `${days < 0 ? `Your trial ended on ${formatDate(client.trialEndsOn)}` : `Your trial ends ${days === 0 ? 'today' : `in ${days} ${days === 1 ? 'day' : 'days'}`} (${formatDate(client.trialEndsOn)})`}. Contact your ${brand.name} account manager to subscribe.` };
+    if (client.status === 'Trial' && days <= 14) return { tone: 'warning' as const, icon: 'calendar', text: `${days < 0 ? `Your trial ended on ${formatDate(client.trialEndsOn)}` : `Your trial ends ${days === 0 ? 'today' : `in ${days} ${days === 1 ? 'day' : 'days'}`} (${formatDate(client.trialEndsOn)})`}. Contact your ${brand.name} account manager to subscribe.` };
     return null;
   });
   protected readonly popover = signal<Popover | null>(null);

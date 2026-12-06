@@ -1,3 +1,4 @@
+import { AlertComponent } from '../shared/ui/ui-alert';
 import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, linkedSignal, signal, viewChild } from '@angular/core';
 import { brand } from '../shared/brand';
@@ -36,7 +37,7 @@ const IP_OR_CIDR = new RegExp(`^${IPV4}(\\.${IPV4}){3}(/(3[0-2]|[12]?\\d))?$`);
 
 @Component({
   selector: 'app-client',
-  imports: [SelectOptionsComponent, PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, DatePickerComponent, SelectFieldComponent, RecordToolbarComponent, DataTableComponent, TabsComponent],
+  imports: [AlertComponent, SelectOptionsComponent, PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, DatePickerComponent, SelectFieldComponent, RecordToolbarComponent, DataTableComponent, TabsComponent],
   templateUrl: './client.component.html',
   styleUrls: ['./platform.css', './client.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,3 +1,4 @@
+import { AlertComponent } from '../shared/ui/ui-alert';
 import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +12,7 @@ import { Announcement, SupportStore, SupportTicket, TicketStatus } from './suppo
 
 @Component({
   selector: 'app-support',
-  imports: [SelectOptionsComponent, PageHeaderDirective, FormsModule, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
+  imports: [AlertComponent, SelectOptionsComponent, PageHeaderDirective, FormsModule, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
   templateUrl: './support.component.html',
   styleUrls: ['./platform.css', './platform-overview.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

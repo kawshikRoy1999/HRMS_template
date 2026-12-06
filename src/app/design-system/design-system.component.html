@@ -19,7 +19,7 @@
   <div class="catalog-main">
     <div role="status" aria-live="polite">
       @if (status()) {
-        <p class="ui-banner catalog-feedback" data-tone="neutral">{{ status() }} <button type="button" appButton="quiet" (click)="status.set('')">Dismiss</button></p>
+        <app-alert class="catalog-feedback" tone="neutral" dismissible dismissLabel="Dismiss notification" (dismissed)="status.set('')" animate.leave="ui-alert-leave">{{ status() }}</app-alert>
       }
     </div>
     @if (example(); as item) {
@@ -107,19 +107,42 @@
           @case ('filter') { <ng-container [ngTemplateOutlet]="table" /> }
           @case ('cards') { <ng-container [ngTemplateOutlet]="metrics" /> }
           @case ('dashboard') { <ng-container [ngTemplateOutlet]="metrics" /><ng-container [ngTemplateOutlet]="table" /> }
+          @case ('charts') {
+            <app-chart [options]="sampleChart" />
+            <p class="ui-field-hint">Sample new hires by month. January 4, February 7, March 5.</p>
+          }
           @case ('tabs') {
             <app-tabs idPrefix="catalog" label="Sample employee" [tabs]="tabs" [selected]="tab()" (selectedChange)="tab.set($event)">
               @if (tab() === 'details') { <p>Details for the sample employee.</p> } @else { <p>No recent activity.</p> }
             </app-tabs>
           }
           @case ('overlays') {
-            <div class="catalog-actions"><button type="button" appButton="primary" (click)="sampleDialog.showModal()">Open modal</button><button type="button" appButton="secondary" (click)="drawer.showModal()">Open drawer</button><button type="button" appButton="quiet" title="Shows how browser tooltips appear">Tooltip example</button></div>
+            <div class="catalog-actions"><button type="button" appButton="primary" (click)="sampleDialog.showModal()">Open modal</button><button type="button" appButton="secondary" (click)="drawer.showModal()">Open drawer</button></div>
             <dialog #sampleDialog appDialog="440px" aria-labelledby="sample-modal-title"><div class="catalog-dialog"><h3 id="sample-modal-title">Sample modal</h3><p>Press Escape or close the dialog.</p><button type="button" appButton="secondary" (click)="sampleDialog.close()">Close</button></div></dialog>
             <dialog #drawer appDialog="400px" class="catalog-drawer" aria-labelledby="sample-drawer-title"><div class="catalog-dialog"><h3 id="sample-drawer-title">Sample drawer</h3><p>Review contextual details here.</p><button type="button" appButton="secondary" (click)="drawer.close()">Close</button></div></dialog>
           }
+          @case ('tooltips') {
+            <div class="catalog-actions">
+              <button type="button" appButton="secondary" appTooltip="Downloads the visible records as a CSV.">Export example</button>
+              <button type="button" appButton="quiet" iconOnly aria-label="About payroll periods" appTooltip="Use a complete month when preparing payroll."><app-icon name="circle-help" /></button>
+            </div>
+          }
+          @case ('alerts') {
+            <div class="catalog-alerts">
+              <app-alert tone="neutral" heading="Payroll workspace" icon="briefcase">Payroll settings are managed at the company level.</app-alert>
+              <app-alert heading="Scheduled maintenance">Reporting will be read-only from 7 to 8 PM.</app-alert>
+              @for (sample of alertSamples; track sample.tone) {
+                @if (!dismissedAlertSamples().includes(sample.tone)) {
+                  <app-alert [tone]="sample.tone" [heading]="sample.heading" dismissible [dismissLabel]="'Dismiss ' + sample.heading"
+                    (dismissed)="dismissedAlertSamples.update(tones => [...tones, sample.tone]); resetAlerts.focus()"
+                    animate.leave="ui-alert-leave">{{ sample.message }}</app-alert>
+                }
+              }
+              <div><button #resetAlerts type="button" appButton="quiet" (click)="dismissedAlertSamples.set([])">Reset examples</button></div>
+            </div>
+          }
           @case ('feedback') {
             <div class="catalog-actions"><button type="button" appButton="primary" (click)="status.set('Sample changes saved.')">Show notification</button></div>
-            <p class="ui-banner" data-tone="warning">Review incomplete records before continuing.</p>
             <label class="preview-field">Import progress <progress value="3" max="5">3 of 5</progress></label>
             <ng-container [ngTemplateOutlet]="table" />
           }
@@ -134,7 +157,7 @@
             <dialog #removeDialog appDialog="440px" aria-labelledby="sample-remove-title"><div class="catalog-dialog"><h3 id="sample-remove-title">Remove the last sample record?</h3><div class="catalog-actions"><button type="button" appButton="secondary" (click)="removeDialog.close()">Cancel</button><button type="button" appButton="danger" (click)="removeSample(removeDialog)">Remove sample</button></div></div></dialog>
           }
           @case ('errors') {
-            <p class="ui-banner" data-tone="danger" role="status">The sample records are temporarily unavailable.</p>
+            <app-alert tone="danger" role="status">The sample records are temporarily unavailable.</app-alert>
             <button type="button" appButton="secondary" (click)="status.set('Sample records reloaded.')">Retry</button>
           }
         }

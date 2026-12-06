@@ -1,9 +1,13 @@
+import { TooltipDirective } from '../shared/ui/ui-tooltip';
+import { AlertComponent } from '../shared/ui/ui-alert';
 import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, signal } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { FormControl, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
 import { IconComponent } from '../shared/icon.component';
 import { DatePickerComponent, SearchFieldComponent, SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
 import { FilePickerComponent } from '../shared/ui/ui-file-picker';
+import { ChartComponent } from '../shared/ui/ui-chart';
+import { type ApexOptions } from 'apexcharts';
 import { ButtonDirective, ButtonVariant, ControlDirective, DialogDirective, PageHeaderDirective, PanelDirective, StatusComponent } from '../shared/ui/ui-primitives';
 import { DataTableColumn, DataTableComponent, TableSortDirection } from '../shared/ui/ui-data-table';
 import { TabsComponent } from '../shared/ui/ui-tabs';
@@ -23,7 +27,7 @@ const sampleRows: readonly SampleRow[] = [
 
 @Component({
   selector: 'app-design-system',
-  imports: [FormsModule, ReactiveFormsModule, NgTemplateOutlet, IconComponent, ControlDirective, ButtonDirective, PageHeaderDirective, PanelDirective, DialogDirective, StatusComponent, SelectFieldComponent, SelectOptionsComponent, SearchFieldComponent, DatePickerComponent, FilePickerComponent, DataTableComponent, TabsComponent],
+  imports: [TooltipDirective, AlertComponent, FormsModule, ReactiveFormsModule, NgTemplateOutlet, IconComponent, ControlDirective, ButtonDirective, PageHeaderDirective, PanelDirective, DialogDirective, StatusComponent, SelectFieldComponent, SelectOptionsComponent, SearchFieldComponent, DatePickerComponent, FilePickerComponent, DataTableComponent, TabsComponent, ChartComponent],
   templateUrl: './design-system.component.html',
   styleUrl: './design-system.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,6 +56,14 @@ export class DesignSystemComponent {
   protected readonly typeTokens = computed(() => this.tokens().filter(token => /^--(?:font|line)-/.test(token.name)));
   protected readonly edges = computed(() => this.tokens().filter(token => /^(?:--stroke-|--radius|--shadow-)/.test(token.name)));
   protected readonly icons = ['grid', 'search', 'calendar', 'building', 'check-circle', 'download'];
+  protected readonly sampleChart: ApexOptions = {
+    chart: { type: 'area', height: 190 },
+    series: [{ name: 'New hires', data: [4, 7, 5] }],
+    xaxis: { categories: ['Jan', 'Feb', 'Mar'] },
+    yaxis: { min: 0, max: 8, tickAmount: 4 },
+    stroke: { curve: 'smooth' },
+    dataLabels: { enabled: false },
+  };
   protected readonly tab = signal('details');
   protected readonly tabs = [{ id: 'details', label: 'Details' }, { id: 'activity', label: 'Activity' }];
   protected readonly variants: readonly ButtonVariant[] = ['primary', 'secondary', 'quiet', 'danger'];
@@ -59,6 +71,12 @@ export class DesignSystemComponent {
   protected readonly disabled = signal(false);
   protected readonly busy = signal(false);
   protected readonly status = signal('');
+  protected readonly alertSamples = [
+    { tone: 'success', heading: 'Changes saved', message: 'The sample payroll settings were updated.' },
+    { tone: 'warning', heading: 'Review incomplete records', message: 'Verify the missing employee details before closing payroll.' },
+    { tone: 'danger', heading: 'Import failed', message: 'The file is missing the Employee ID column.' },
+  ] as const;
+  protected readonly dismissedAlertSamples = signal<readonly string[]>([]);
   protected readonly email = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] });
   protected readonly department = new FormControl('', { nonNullable: true });
   protected readonly departmentSearch = signal('');

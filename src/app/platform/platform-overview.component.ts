@@ -1,19 +1,26 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EmployeeStore } from '../employees/employee.store';
 import { formatDate } from '../core/date-format';
 import { IconComponent } from '../shared/icon.component';
-import { ButtonDirective, PanelDirective, PageHeaderDirective } from '../shared/ui/ui-primitives';
+import { ButtonDirective, ControlDirective, PanelDirective, PageHeaderDirective } from '../shared/ui/ui-primitives';
+import { SelectFieldComponent } from '../shared/ui/ui-fields';
+import { ChartComponent } from '../shared/ui/ui-chart';
+import { type ApexOptions } from 'apexcharts';
 import { monthlyRevenue, rupees } from './platform-catalog';
 import { SupportStore } from './support.store';
 import { TenantStore, daysUntil } from './tenant.store';
 
-const monthLabel = new Intl.DateTimeFormat('en-IN', { month: 'short', timeZone: 'UTC' });
+const monthDescription = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const shortMonthDescription = new Intl.DateTimeFormat('en-IN', { month: 'short', timeZone: 'UTC' });
+const compactRupees = new Intl.NumberFormat('en-IN', {
+  style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1,
+});
 
 /** Platform owner's landing page: revenue, growth and the clients that need attention. */
 @Component({
   selector: 'app-platform-overview',
-  imports: [PageHeaderDirective, RouterLink, IconComponent, ButtonDirective, PanelDirective],
+  imports: [PageHeaderDirective, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SelectFieldComponent, ChartComponent],
   templateUrl: './platform-overview.component.html',
   styleUrls: ['./platform.css', './platform-overview.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +31,8 @@ export class PlatformOverviewComponent {
   private readonly support = inject(SupportStore);
   protected readonly rupees = rupees;
   protected readonly formatDate = formatDate;
+  protected readonly revenueMonths = signal(12);
+  protected readonly selectedMonth = signal<string | null>(null);
 
   private readonly clients = computed(() => this.tenants.clients().map(client => ({
     client,
@@ -55,9 +64,40 @@ export class PlatformOverviewComponent {
       return this.clients().filter(row => row.client.startDate && row.client.startDate.slice(0, 7) <= key && row.client.status !== 'Cancelled')
         .reduce((sum, row) => sum + monthlyRevenue(row.client.planId, row.client.seats, row.client.billingCycle), 0);
     });
-    const max = Math.max(1, ...values);
-    return months.map((month, index) => ({ label: monthLabel.format(month), value: values[index], height: Math.max(3, Math.round(values[index] / max * 100)), current: index === 11 }));
+    return months.map((month, index) => ({
+      key: month.toISOString().slice(0, 7), label: shortMonthDescription.format(month),
+      description: monthDescription.format(month), value: values[index],
+    })).slice(-this.revenueMonths());
   });
+
+  protected readonly activeMonth = computed(() => {
+    const months = this.trend();
+    return months.find(month => month.key === this.selectedMonth()) ?? months[months.length - 1];
+  });
+
+  protected readonly revenueOptions = computed<ApexOptions>(() => {
+    const months = this.trend();
+    return {
+      chart: {
+        type: 'bar', height: 195,
+        events: {
+          dataPointSelection: (_event, _chart, point: { dataPointIndex: number }) =>
+            this.selectedMonth.set(months[point.dataPointIndex]?.key ?? null),
+        },
+      },
+      series: [{ name: 'Estimated revenue', data: months.map(month => month.value) }],
+      xaxis: { categories: months.map(month => month.label), tooltip: { enabled: false } },
+      yaxis: { min: 0, tickAmount: 3, labels: { formatter: value => compactRupees.format(value) } },
+      plotOptions: { bar: { borderRadius: 4, borderRadiusApplication: 'end', columnWidth: '56%' } },
+      tooltip: { y: { formatter: value => this.rupees.format(value) } },
+      dataLabels: { enabled: false },
+    };
+  });
+
+  protected changeRevenueRange(event: Event): void {
+    this.revenueMonths.set((event.target as HTMLSelectElement).value === '6' ? 6 : 12);
+    this.selectedMonth.set(null);
+  }
 
   protected readonly attention = computed(() => this.clients().flatMap(({ client, employees }) => {
     const items: { id: string; name: string; text: string; tone: 'warning' | 'danger' }[] = [];

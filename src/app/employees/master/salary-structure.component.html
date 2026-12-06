@@ -24,7 +24,7 @@
 @if (mode() !== 'view' && form(); as salaryForm) {
   <form class="salary-form" [formGroup]="salaryForm" (ngSubmit)="save()" novalidate>
     @if (mode() === 'add' && structures().length) {
-      <div class="ui-banner" data-tone="info"><app-icon name="sparkles" /> The new structure starts as a copy of the one from {{ formatDate(selectedDate()) }}. Change the date and amounts, then save.</div>
+      <app-alert tone="info" icon="sparkles">The new structure starts as a copy of the one from {{ formatDate(selectedDate()) }}. Change the date and amounts, then save.</app-alert>
     }
     @for (group of groups; track group.id) {
       <section appPanel class="master-section" [attr.aria-labelledby]="'salary-' + group.id + '-heading'">

@@ -7,6 +7,8 @@ import { IconComponent } from '../shared/icon.component';
 import { WorkspaceService } from '../shared/workspace.service';
 import { ButtonDirective, ControlDirective, PanelDirective, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { SelectFieldComponent } from '../shared/ui/ui-fields';
+import { ChartComponent } from '../shared/ui/ui-chart';
+import { type ApexOptions } from 'apexcharts';
 import { DataTableColumn, DataTableComponent } from '../shared/ui/ui-data-table';
 
 
@@ -58,11 +60,9 @@ const activities: Record<'acme' | 'northstar', Activity[]> = {
   ],
 };
 
-const plot = { left: 54, right: 650, top: 18, bottom: 176 };
-
 @Component({
   selector: 'app-dashboard',
-  imports: [PageHeaderDirective, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SelectFieldComponent, DataTableComponent],
+  imports: [PageHeaderDirective, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SelectFieldComponent, DataTableComponent, ChartComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -91,7 +91,6 @@ export class DashboardComponent {
   });
 
   protected readonly periods = periods;
-  protected readonly plot = plot;
   protected readonly periodIndex = signal(0);
   protected readonly attendanceMetric = signal<AttendanceMetric>('Present');
   protected readonly highlightedDay = signal<number | null>(null);
@@ -161,54 +160,38 @@ export class DashboardComponent {
       ? `${name}’s request ${status.toLowerCase()}.` : 'This browser could not save the decision.');
   }
 
-  protected readonly chart = computed(() => {
-    const metric = this.attendanceMetric();
+  protected readonly attendanceColors = ['--chart-line', '--warning'];
+  protected readonly attendanceOptions = computed<ApexOptions>(() => {
     const days = this.dailyAttendance();
-    const values = days.map(day => metric === 'Present' ? day.present : day.onLeave);
-    const step = Math.max(metric === 'Present' ? 3 : 1, Math.ceil(Math.max(...values) / 4));
-    const ticks = [4, 3, 2, 1, 0].map(multiplier => multiplier * step);
-    const yFor = (value: number) => plot.bottom - value / ticks[0] * (plot.bottom - plot.top);
-    const points = days.map((day, index) => {
-      const value = values[index];
-      return { date: day.date, value, x: plot.left + index * (plot.right - plot.left) / (days.length - 1), y: yFor(value) };
-    });
-    const line = points.slice(1).reduce((path, point, index) => {
-      const previous = points[index];
-      const center = (previous.x + point.x) / 2;
-      return `${path} C ${center},${previous.y} ${center},${point.y} ${point.x},${point.y}`;
-    }, `M ${points[0].x},${points[0].y}`);
-    const legend = metric === 'Present' ? 'Employees present' : 'Employees on leave';
+    const present = days.map(day => day.present);
+    const leave = days.map(day => day.onLeave);
+    const max = Math.max(4, Math.ceil(Math.max(...present, ...leave) / 4) * 4);
     return {
-      line,
-      fill: `${line} L ${plot.right},${plot.bottom} L ${plot.left},${plot.bottom} Z`,
-      grid: ticks.map(value => ({ value, y: yFor(value) })),
-      points,
-      legend,
-      label: `${legend} per workday. ${points.map(point => `${point.date}: ${point.value}`).join(', ')}.`,
+      chart: { type: 'area', height: 224 },
+      series: [{ name: 'Present', data: present }, { name: 'On leave', data: leave }],
+      xaxis: { categories: days.map(day => day.date), tooltip: { enabled: false } },
+      yaxis: { min: 0, max, tickAmount: 4 },
+      stroke: { curve: 'smooth', width: this.attendanceMetric() === 'Present' ? [3, 1.75] : [1.75, 3] },
+      fill: { type: 'gradient', gradient: { opacityFrom: .26, opacityTo: .05 } },
+      tooltip: { shared: true, intersect: false },
+      dataLabels: { enabled: false },
+      legend: { show: false },
     };
   });
 
-  protected readonly callout = computed(() => {
-    const points = this.chart().points;
-    const point = points[this.highlightedDay() ?? 3];
-    return {
-      ...point,
-      left: Math.min(Math.max(point.x - 42, plot.left), plot.right - 84),
-      top: point.y < 52 ? point.y + 13 : point.y - 39,
-    };
-  });
-
+  protected readonly chartLegend = computed(() => this.attendanceMetric() === 'Present' ? 'Employees present' : 'Employees on leave');
   protected readonly chartStats = computed(() => {
-    const points = this.chart().points;
-    const selected = this.callout();
-    const peak = points.reduce((highest, point) => point.value > highest.value ? point : highest, points[0]);
-    const average = Math.round(points.reduce((total, point) => total + point.value, 0) / points.length);
-    return { selected: `${selected.value} · ${selected.date}`, average, peak: `${peak.value} · ${peak.date}` };
+    const key = this.attendanceMetric() === 'Present' ? 'present' : 'onLeave';
+    const days = this.dailyAttendance();
+    const selected = days[this.highlightedDay() ?? 3];
+    const peak = days.reduce((highest, day) => day[key] > highest[key] ? day : highest, days[0]);
+    const average = Math.round(days.reduce((total, day) => total + day[key], 0) / days.length);
+    return { selected: `${selected[key]} · ${selected.date}`, average, peak: `${peak[key]} · ${peak.date}` };
   });
 
   /** One keyboard focus target keeps chart navigation quick and avoids tabbing through every data point. */
   protected moveChartHighlight(event: KeyboardEvent): void {
-    const count = this.chart().points.length;
+    const count = this.dailyAttendance().length;
     const current = this.highlightedDay() ?? 3;
     const next = event.key === 'ArrowLeft' ? Math.max(0, current - 1)
       : event.key === 'ArrowRight' ? Math.min(count - 1, current + 1)
@@ -226,9 +209,7 @@ export class DashboardComponent {
     this.highlightedDay.set(null);
   }
 
-  protected changeAttendanceMetric(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.attendanceMetric.set(value === 'On leave' ? value : 'Present');
-    this.highlightedDay.set(null);
+  protected changeAttendanceMetric(metric: AttendanceMetric): void {
+    this.attendanceMetric.set(metric);
   }
 }

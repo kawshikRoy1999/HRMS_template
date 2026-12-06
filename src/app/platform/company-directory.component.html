@@ -3,7 +3,7 @@
   <a appButton="primary" routerLink="/superadmin/companies/new"><app-icon name="plus" /> Onboard company</a>
 </header>
 
-@if (accessMessage()) { <p class="ui-banner" data-tone="warning" role="status">{{ accessMessage() }}</p> }
+@if (accessMessage()) { <app-alert tone="warning" role="status">{{ accessMessage() }}</app-alert> }
 
 @if (drafts().length) {
   <section appPanel aria-labelledby="drafts-title" class="drafts-panel">
