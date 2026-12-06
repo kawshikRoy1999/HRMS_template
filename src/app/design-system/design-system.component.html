@@ -34,7 +34,7 @@
             <div class="swatches">
               @for (token of colours(); track token.name) {
                 <article class="swatch" appPanel>
-                  <div class="swatch-sample" [style.background-color]="token.value" aria-hidden="true"><span>Aa</span><span>Aa</span></div>
+                  <div class="swatch-sample" [style.background]="token.value" aria-hidden="true"><span>Aa</span><span>Aa</span></div>
                   <code>{{ token.name }}</code><small>{{ token.value }}</small><small>{{ token.usage }}</small>
                   <div class="catalog-actions"><button type="button" appButton="quiet" [attr.aria-label]="'Copy token ' + token.name" (click)="copy('var(' + token.name + ')')">Copy token</button><button type="button" appButton="quiet" [attr.aria-label]="'Copy value of ' + token.name" (click)="copy(token.value)">Copy value</button></div>
                 </article>

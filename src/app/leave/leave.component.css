@@ -33,7 +33,12 @@ h2 { margin: 0; font-size: var(--font-size-15); font-weight: var(--font-weight-6
 .who strong, .when strong { font-size: var(--font-size-13); }
 .reason { overflow: hidden; color: var(--muted); font-size: var(--font-size-12); text-overflow: ellipsis; white-space: nowrap; }
 .actions { display: flex; gap: 6px; }
-.avatar { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--tone-brand-bg); color: var(--tone-brand-text); font-size: var(--font-size-11); font-weight: var(--font-weight-700); }
+.avatar { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--avatar-0-bg); color: var(--avatar-0-ink); font-size: var(--font-size-11); font-weight: var(--font-weight-700); }
+li:nth-child(6n + 2) .avatar { background: var(--avatar-1-bg); color: var(--avatar-1-ink); }
+li:nth-child(6n + 3) .avatar { background: var(--avatar-2-bg); color: var(--avatar-2-ink); }
+li:nth-child(6n + 4) .avatar { background: var(--avatar-3-bg); color: var(--avatar-3-ink); }
+li:nth-child(6n + 5) .avatar { background: var(--avatar-4-bg); color: var(--avatar-4-ink); }
+li:nth-child(6n + 6) .avatar { background: var(--avatar-5-bg); color: var(--avatar-5-ink); }
 .person { display: flex; align-items: center; gap: 10px; }
 .pill.ui-tone { display: inline-grid; place-items: center; min-width: 24px; height: 20px; padding: 0 6px; border-radius: var(--radius-sm); font-size: var(--font-size-11); font-weight: var(--font-weight-700); white-space: nowrap; }
 .pill.wide { justify-self: start; }

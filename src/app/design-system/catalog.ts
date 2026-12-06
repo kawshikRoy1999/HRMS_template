@@ -11,7 +11,7 @@ export interface Example {
 }
 
 export const examples: readonly Example[] = [
-  { id: 'colours', name: 'Colours', category: 'Foundations', summary: 'Use semantic colours for text, surfaces, actions and statuses.' },
+  { id: 'colours', name: 'Colours', category: 'Foundations', summary: 'Preview shared colours and gradients for text, surfaces, actions and statuses.' },
   { id: 'typography', name: 'Typography', category: 'Foundations', summary: 'Use the workspace font and shared sizes, weights and line heights.' },
   { id: 'spacing', name: 'Spacing', category: 'Foundations', summary: 'Use the spacing scale for gutters, alignment and component gaps.' },
   { id: 'borders', name: 'Borders & shadows', category: 'Foundations', summary: 'Use elevation to distinguish open overlays from the workspace surface.' },

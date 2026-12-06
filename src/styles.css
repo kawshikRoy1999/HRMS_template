@@ -21,67 +21,81 @@
      script) must use var(--token). `npm run check:colors`
      enforces this and fails the build otherwise.
 
-     Theme: cool workspace neutrals, indigo primary actions
-     and distinct semantic colours for status and feedback.
+     Theme: crisp white navigation frame over a cool slate canvas,
+     global enterprise cobalt primary actions and multi-hue semantic
+     accents for status, charts and people.
      ========================================================== */
 
   /* ---- Layer 1: primitive palette (literal values live only here) ---- */
   /* palette:start */
   --palette-white: #ffffff;
-  /* Midnight and indigo */
-  --palette-navy-950: #101529;
-  --palette-navy-900: #171d36;
-  --palette-navy-800: #232b4a;
-  --palette-indigo-700: #23308a;
-  --palette-indigo-600: #2f3fa8;
-  --palette-indigo-500: #4152c2;
-  --palette-indigo-400: #7f8bd6;
-  --palette-indigo-200: #cdd2ee;
-  --palette-indigo-100: #e6e9f6;
-  --palette-indigo-50: #f2f4fa;
-  /* Mint accents and success states */
-  --palette-mint-300: #65dcc0;
-  --palette-mint-400: #45cdb0;
-  --palette-teal-700: #0c6a55;
-  --palette-mint-200: #aee6d7;
-  --palette-mint-50: #e9f7f4;
-  /* Cool neutrals */
-  --palette-slate-950: #151a2c;
-  --palette-slate-700: #38435b;
-  --palette-slate-600: #546079;
-  --palette-slate-500: #69768d;
-  --palette-slate-400: #8490a6;
-  --palette-slate-300: #adb8cc;
-  --palette-slate-200: #dfe0dc;
-  --palette-slate-100: #ecedea;
-  --palette-slate-50: #f6f6f4;
-  /* Info, warning and error states */
-  --palette-blue-700: #1c5498;
-  --palette-blue-50: #e8f2ff;
-  --palette-amber-700: #8b4d0b;
-  --palette-amber-200: #f3d8ac;
-  --palette-amber-50: #fff3e1;
-  --palette-rose-700: #ac283d;
-  --palette-rose-200: #f2c5ce;
-  --palette-rose-50: #fdf0f3;
+  /* Dark obsidian scale (navigation rail and shadows) */
+  --palette-obsidian-950: #111318;
+  --palette-obsidian-900: #181b22;
+  --palette-obsidian-800: #222630;
+  --palette-obsidian-700: #2d323f;
+  /* Enterprise cobalt (focused primary brand accent) */
+  --palette-cobalt-950: #172554;
+  --palette-cobalt-900: #1e3a8a;
+  --palette-cobalt-800: #1e40af;
+  --palette-cobalt-700: #1d4ed8;
+  --palette-cobalt-600: #2563eb;
+  --palette-cobalt-500: #3b82f6;
+  --palette-cobalt-400: #60a5fa;
+  --palette-cobalt-200: #bfdbfe;
+  --palette-cobalt-100: #dbeafe;
+  --palette-cobalt-50: #eff6ff;
+  /* Emerald / mint accents and success states */
+  --palette-mint-300: #34d399;
+  --palette-mint-400: #10b981;
+  --palette-teal-700: #047857;
+  --palette-mint-200: #a7f3d0;
+  --palette-mint-50: #ecfdf5;
+  /* True neutral zinc scale */
+  --palette-slate-950: #18181b;
+  --palette-slate-700: #3f3f46;
+  --palette-slate-600: #52525b;
+  --palette-slate-500: #71717a;
+  --palette-slate-400: #8a8a93;
+  --palette-slate-300: #d4d4d8;
+  --palette-slate-200: #e4e4e7;
+  --palette-slate-100: #f4f4f5;
+  --palette-slate-50: #fafafa;
+  /* Cool slate surface scale (crisp contrast against white frame and cards) */
+  --palette-cool-200: #e2e8f0;
+  --palette-cool-100: #f1f5f9;
+  --palette-cool-50: #f8fafc;
+  /* Info, warning, error and multi-hue accent states */
+  --palette-sky-700: #0369a1;
+  --palette-sky-200: #bae6fd;
+  --palette-sky-50: #f0f9ff;
+  --palette-amber-700: #92400e;
+  --palette-amber-200: #fde68a;
+  --palette-amber-50: #fffbeb;
+  --palette-rose-700: #be123c;
+  --palette-rose-200: #fecdd3;
+  --palette-rose-50: #fff1f2;
+  --palette-violet-700: #6d28d9;
+  --palette-violet-50: #f5f3ff;
   /* Data series */
-  --palette-chart-mint: #529686;
-  --palette-chart-blue: #718dbc;
+  --palette-chart-mint: #10b981;
+  --palette-chart-blue: #6366f1;
+  --palette-chart-sky: #0284c7;
   /* palette:end */
 
   /* ---- Layer 2: semantic tokens (reference the palette only) ---- */
 
   /* Brand scale */
-  --brand-950: var(--palette-navy-950);
-  --brand-900: var(--palette-navy-900);
-  --brand-800: var(--palette-navy-800);
-  --brand-700: var(--palette-indigo-700);
-  --brand-600: var(--palette-indigo-600);
-  --brand-500: var(--palette-indigo-500);
-  --brand-400: var(--palette-indigo-400);
-  --brand-200: var(--palette-indigo-200);
-  --brand-100: var(--palette-indigo-100);
-  --brand-50: var(--palette-indigo-50);
+  --brand-950: var(--palette-cobalt-950);
+  --brand-900: var(--palette-cobalt-900);
+  --brand-800: var(--palette-cobalt-800);
+  --brand-700: var(--palette-cobalt-700);
+  --brand-600: var(--palette-cobalt-600);
+  --brand-500: var(--palette-cobalt-500);
+  --brand-400: var(--palette-cobalt-400);
+  --brand-200: var(--palette-cobalt-200);
+  --brand-100: var(--palette-cobalt-100);
+  --brand-50: var(--palette-cobalt-50);
   --highlight: var(--palette-mint-300);
   --highlight-strong: var(--palette-teal-700);
   --highlight-soft: var(--palette-mint-50);
@@ -89,36 +103,37 @@
   /* Gradients.
      --gradient-brand carries white text, so it stays in the readable deep range.
      --gradient-highlight is decorative (indicators, logo accent, dots). */
-  --brand-gradient-start: var(--brand-400);
-  --brand-gradient-end: var(--brand-500);
-  --gradient-brand: var(--brand-600);
-  --gradient-brand-hover: var(--brand-700);
-  --gradient-brand-soft: var(--brand-50);
-  --gradient-brand-vertical: var(--brand-600);
+  --brand-gradient-start: var(--brand-600);
+  --brand-gradient-end: var(--brand-700);
+  --gradient-brand: linear-gradient(115deg, var(--brand-gradient-start), var(--brand-gradient-end));
+  --gradient-brand-hover: linear-gradient(115deg, var(--brand-700), var(--brand-800));
+  --gradient-brand-soft: linear-gradient(110deg, var(--brand-100), var(--brand-50));
+  --gradient-brand-vertical: linear-gradient(180deg, var(--brand-gradient-start), var(--brand-gradient-end));
   --gradient-highlight: var(--highlight-strong);
   --gradient-surface: var(--surface);
-  --gradient-hero: var(--surface);
+  --gradient-hero: radial-gradient(ellipse at 0 100%, var(--brand-100), transparent 60%), linear-gradient(150deg, var(--surface), var(--palette-cool-50) 58%, var(--brand-50));
 
   /* Surfaces and text */
-  --canvas: color-mix(in srgb, var(--palette-slate-50) 54%, var(--brand-100));
+  --canvas: var(--palette-cool-100);
   --surface: var(--palette-white);
   --ink: var(--palette-slate-950);
   --text: var(--ink);
   --muted: var(--palette-slate-600);
   --text-muted: var(--muted);
   --on-accent: var(--palette-white);
-  --border: var(--palette-slate-200);
+  --border: var(--palette-cool-200);
   --input-border: var(--palette-slate-400);
-  --panel-inset: var(--palette-slate-50);
-  --panel-border: color-mix(in srgb, var(--border) 68%, var(--brand-200));
-  --surface-hover: var(--brand-50);
+  --panel-inset: var(--palette-cool-50);
+  --panel-border: var(--border);
+  --surface-hover: var(--palette-cool-100);
 
   /* Table surface hierarchy for both projected and configured tables. */
-  --table-heading: var(--brand-100);
-  --table-footer: color-mix(in srgb, var(--brand-50) 45%, var(--surface));
-  --table-divider: color-mix(in srgb, var(--border) 56%, var(--brand-200));
-  --table-row-divider: color-mix(in srgb, var(--brand-200) 38%, var(--surface));
-  --table-row-hover: var(--surface-hover);
+  --table-heading: var(--palette-cool-50);
+  --gradient-table-heading: var(--table-heading);
+  --table-footer: var(--palette-cool-50);
+  --table-divider: var(--border);
+  --table-row-divider: var(--palette-cool-100);
+  --table-row-hover: var(--palette-cool-50);
 
   /* Interaction colour (solid, for text, borders and icons) */
   --accent: var(--brand-600);
@@ -126,7 +141,7 @@
   --accent-soft: var(--brand-50);
   --primary: var(--accent);
   --focus-ring: var(--brand-500);
-  --selection-bg: var(--brand-200);
+  --selection-bg: var(--brand-100);
   --selection-ink: var(--brand-950);
 
   /* Semantic tones: text / background / border */
@@ -142,19 +157,33 @@
   --error: var(--palette-rose-700);
   --error-bg: var(--palette-rose-50);
   --error-border: var(--palette-rose-200);
-  --info: var(--palette-blue-700);
-  --info-bg: var(--palette-blue-50);
-  --info-border: color-mix(in srgb, var(--info) 24%, var(--info-bg));
+  --info: var(--palette-sky-700);
+  --info-bg: var(--palette-sky-50);
+  --info-border: var(--palette-sky-200);
   --neutral-text: var(--palette-slate-700);
   --neutral-bg: var(--palette-slate-100);
 
-  /* Elevation and overlays (alpha derived from the palette) */
-  --overlay: color-mix(in srgb, var(--brand-950) 37%, transparent);
-  --overlay-strong: color-mix(in srgb, var(--brand-950) 40%, transparent);
-  --panel-shadow: none;
-  --shadow-button: 0 1px 2px color-mix(in srgb, var(--brand-950) 17%, transparent);
-  --shadow-popover: 0 4px 10px color-mix(in srgb, var(--brand-950) 12%, transparent);
-  --shadow-dialog: 0 8px 24px color-mix(in srgb, var(--brand-950) 18%, transparent);
+  /* Multi-hue avatar accents */
+  --avatar-0-bg: var(--brand-50);
+  --avatar-0-ink: var(--brand-700);
+  --avatar-1-bg: var(--palette-mint-50);
+  --avatar-1-ink: var(--palette-teal-700);
+  --avatar-2-bg: var(--palette-amber-50);
+  --avatar-2-ink: var(--palette-amber-700);
+  --avatar-3-bg: var(--palette-rose-50);
+  --avatar-3-ink: var(--palette-rose-700);
+  --avatar-4-bg: var(--palette-sky-50);
+  --avatar-4-ink: var(--palette-sky-700);
+  --avatar-5-bg: var(--palette-violet-50);
+  --avatar-5-ink: var(--palette-violet-700);
+
+  /* Elevation and overlays (neutral shadow base derived from the palette) */
+  --overlay: color-mix(in srgb, var(--palette-obsidian-950) 42%, transparent);
+  --overlay-strong: color-mix(in srgb, var(--palette-obsidian-950) 48%, transparent);
+  --panel-shadow: 0 1px 2px color-mix(in srgb, var(--palette-obsidian-950) 5%, transparent), 0 1px 1px color-mix(in srgb, var(--palette-obsidian-950) 3%, transparent);
+  --shadow-button: 0 1px 2px color-mix(in srgb, var(--palette-obsidian-950) 14%, transparent);
+  --shadow-popover: 0 4px 12px color-mix(in srgb, var(--palette-obsidian-950) 10%, transparent);
+  --shadow-dialog: 0 12px 28px color-mix(in srgb, var(--palette-obsidian-950) 16%, transparent);
 
   /* Form fields: inputs, selects, textareas, dates, checkboxes and the dropdown list */
   --field-height: var(--control-height);
@@ -171,20 +200,20 @@
   --field-placeholder: var(--muted);
   --field-icon: var(--palette-slate-500);
   --field-icon-active: var(--accent);
-  --field-disabled-bg: var(--palette-slate-100);
+  --field-disabled-bg: var(--palette-cool-100);
   --field-disabled-text: var(--palette-slate-500);
   --field-label: var(--ink);
   --field-label-size: 12px;
   --field-hint: var(--muted);
   --field-required: var(--error);
-  --field-shadow: inset 0 1px 1px color-mix(in srgb, var(--brand-950) 3%, transparent);
+  --field-shadow: inset 0 1px 1px color-mix(in srgb, var(--palette-obsidian-950) 3%, transparent);
   --dropdown-bg: var(--surface);
   --dropdown-border: var(--border);
   --dropdown-shadow: var(--shadow-popover);
   --dropdown-max-height: 280px;
   --option-height: 34px;
-  --option-hover-bg: var(--accent-soft);
-  --option-selected-bg: var(--brand-100);
+  --option-hover-bg: var(--palette-cool-100);
+  --option-selected-bg: var(--brand-50);
   --option-selected-text: var(--accent-hover);
   --checkbox-size: 16px;
   --checkbox-border: var(--palette-slate-400);
@@ -192,7 +221,7 @@
   --checkbox-mark: var(--on-accent);
 
   /* Charts */
-  --chart-line: var(--brand-400);
+  --chart-line: var(--palette-chart-sky);
   --chart-present: var(--palette-chart-mint);
   --chart-on-leave: var(--palette-chart-blue);
   --chart-fill: var(--brand-500);
@@ -204,6 +233,30 @@
   --scrollbar-thumb-solid: var(--palette-slate-300);
   --scrollbar-thumb: var(--palette-slate-300);
   --scrollbar-thumb-hover: var(--palette-slate-400);
+
+  /* Navigation sidebar (crisp white rail contrasting cool slate canvas) */
+  --sidebar-bg-solid: var(--surface);
+  --sidebar-bg: var(--surface);
+  --sidebar-border: var(--border);
+  --sidebar-divider: var(--border);
+  --sidebar-surface: var(--palette-cool-50);
+  --sidebar-surface-hover: var(--palette-cool-100);
+  --sidebar-surface-border: var(--border);
+  --sidebar-ink: var(--ink);
+  --sidebar-text: var(--palette-slate-700);
+  --sidebar-muted: var(--palette-slate-600);
+  --sidebar-group: var(--palette-slate-500);
+  --sidebar-icon: var(--palette-slate-500);
+  --sidebar-brand-accent: var(--accent-hover);
+  --sidebar-hover-bg: var(--palette-cool-100);
+  --sidebar-active-bg: var(--brand-50);
+  --sidebar-active-border: var(--brand-200);
+  --sidebar-active-text: var(--accent-hover);
+  --sidebar-active-accent: var(--accent);
+  --sidebar-focus-ring: var(--focus-ring);
+  --sidebar-scrollbar-thumb: var(--scrollbar-thumb);
+  --sidebar-scrollbar-thumb-hover: var(--scrollbar-thumb-hover);
+  --sidebar-shadow: var(--shadow-dialog);
 
   /* Foundation scales */
   --font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
@@ -254,9 +307,9 @@
   --space-32: 32px;
 
   /* Shape and density */
-  --radius-sm: 3px;
-  --radius: 5px;
-  --radius-panel: 6px;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-panel: 8px;
   --control-height: 34px;
   --row-height: 40px;
   --panel-padding: var(--space-14);

@@ -20,8 +20,15 @@
   white-space: nowrap;
 }
 .ui-button app-icon { font-size: var(--font-size-16); }
-:is(.ui-button, .ui-icon-button)[data-variant='primary'] { background: var(--accent); color: var(--on-accent); border-color: transparent; box-shadow: var(--shadow-button); }
-:is(.ui-button, .ui-icon-button)[data-variant='primary']:hover:not(:disabled) { background: var(--accent-hover); }
+:is(.ui-button, .ui-icon-button)[data-variant='primary'] {
+  background: var(--gradient-brand);
+  background-size: 160% 100%;
+  color: var(--on-accent);
+  border-color: transparent;
+  box-shadow: var(--shadow-button);
+  transition: background-position var(--transition-fast), transform var(--motion-press);
+}
+:is(.ui-button, .ui-icon-button)[data-variant='primary']:hover:not(:disabled) { background-position: 100% 0; }
 :is(.ui-button, .ui-icon-button)[data-variant='primary']:disabled { box-shadow: none; }
 .ui-button[data-variant='secondary'] { border-color: var(--input-border); background: var(--surface); }
 .ui-button[data-variant='secondary']:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-hover); }
@@ -201,7 +208,7 @@ app-search-field > input[type='search']::-webkit-search-cancel-button { cursor: 
 
 /* Select trigger */
 .ui-select-chevron { inset-inline-end: var(--field-padding-x); }
-app-select-field > select { padding-inline-end: calc(var(--field-padding-x) + 24px); appearance: none; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; }
+app-select-field > .ui-control { padding-inline-end: calc(var(--field-padding-x) + 26px); appearance: none; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; }
 app-select-field:is(:hover, :focus-within):has(select:not(:disabled)) > .ui-select-chevron { color: var(--field-icon-active); }
 app-select-field > select:required:has(option:checked[value='']) { color: var(--field-placeholder); }
 app-select-field > select option { color: var(--field-text); }
@@ -287,7 +294,7 @@ app-data-table { display: block; min-width: 0; }
 .ui-table-region :is(th, td) { padding: 4px 10px; text-align: inherit; vertical-align: middle; }
 .ui-table-region tr > :first-child { padding-inline-start: var(--panel-padding); }
 .ui-table-region tr > :last-child { padding-inline-end: var(--panel-padding); }
-.ui-table-region thead { background: var(--table-heading); color: var(--neutral-text); }
+.ui-table-region thead { background: var(--gradient-table-heading); color: var(--neutral-text); }
 .ui-table-region thead th { height: var(--control-height); border-block: 1px solid var(--table-divider); font-size: var(--font-size-12); font-weight: var(--font-weight-600); letter-spacing: .01em; white-space: nowrap; }
 .ui-table-region tbody th { font-weight: var(--font-weight-400); }
 .ui-table-region tbody tr { height: var(--row-height); transition: background-color var(--transition-fast); }

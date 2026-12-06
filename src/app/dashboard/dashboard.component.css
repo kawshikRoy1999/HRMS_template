@@ -203,11 +203,17 @@
   place-items: center;
   width: 23px;
   height: 23px;
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--avatar-0-ink);
+  background: var(--avatar-0-bg);
   font-size: var(--font-size-10);
   font-weight: var(--font-weight-700);
 }
+
+.people-list li:nth-child(6n + 2) .activity-avatar { background: var(--avatar-1-bg); color: var(--avatar-1-ink); }
+.people-list li:nth-child(6n + 3) .activity-avatar { background: var(--avatar-2-bg); color: var(--avatar-2-ink); }
+.people-list li:nth-child(6n + 4) .activity-avatar { background: var(--avatar-3-bg); color: var(--avatar-3-ink); }
+.people-list li:nth-child(6n + 5) .activity-avatar { background: var(--avatar-4-bg); color: var(--avatar-4-ink); }
+.people-list li:nth-child(6n + 6) .activity-avatar { background: var(--avatar-5-bg); color: var(--avatar-5-ink); }
 
 @container (max-width: 770px) {
   .operations-grid { grid-template-columns: minmax(0, 1fr); }

@@ -160,16 +160,18 @@ thead th:nth-child(5) { width: 16%; }
   width: 27px;
   height: 27px;
   flex: none;
-  background: var(--accent-soft);
-  color: var(--accent);
+  border-radius: 50%;
+  background: var(--avatar-0-bg);
+  color: var(--avatar-0-ink);
   font-size: var(--font-size-10);
   font-weight: var(--font-weight-700);
 }
 
-.avatar[data-tone="1"], .avatar[data-tone="3"], .avatar[data-tone="5"] {
-  background: var(--neutral-bg);
-  color: var(--neutral-text);
-}
+.avatar[data-tone="1"] { background: var(--avatar-1-bg); color: var(--avatar-1-ink); }
+.avatar[data-tone="2"] { background: var(--avatar-2-bg); color: var(--avatar-2-ink); }
+.avatar[data-tone="3"] { background: var(--avatar-3-bg); color: var(--avatar-3-ink); }
+.avatar[data-tone="4"] { background: var(--avatar-4-bg); color: var(--avatar-4-ink); }
+.avatar[data-tone="5"] { background: var(--avatar-5-bg); color: var(--avatar-5-ink); }
 
 .employee-link, .text-link {
   color: var(--accent);

@@ -14,7 +14,7 @@ import { TabsComponent } from '../shared/ui/ui-tabs';
 import { pageCount, pageOffset } from '../shared/ui/pagination';
 import { categories, examples } from './catalog';
 
-interface Token { name: string; value: string; colour: boolean; usage: string; }
+interface Token { name: string; value: string; swatch: boolean; usage: string; }
 interface SampleRow { id: number; name: string; department: string; }
 
 const sampleRows: readonly SampleRow[] = [
@@ -51,7 +51,7 @@ export class DesignSystemComponent {
     category, items: this.matches().filter(item => item.category === category),
   })).filter(group => group.items.length));
   private readonly tokens = signal<readonly Token[]>([]);
-  protected readonly colours = computed(() => this.tokens().filter(token => token.colour));
+  protected readonly colours = computed(() => this.tokens().filter(token => token.swatch));
   protected readonly spacing = computed(() => this.tokens().filter(token => token.name.startsWith('--space-')));
   protected readonly typeTokens = computed(() => this.tokens().filter(token => /^--(?:font|line)-/.test(token.name)));
   protected readonly edges = computed(() => this.tokens().filter(token => /^(?:--stroke-|--radius|--shadow-)/.test(token.name)));
@@ -203,12 +203,14 @@ function readTokens(doc: Document): Token[] {
   }
   return Array.from(names, name => {
     const value = root.getPropertyValue(name).trim();
-    return { name, value, colour: CSS.supports('color', value), usage: tokenUsage(name) };
+    const swatch = CSS.supports('color', value) || (value.includes('gradient(') && CSS.supports('background-image', value));
+    return { name, value, swatch, usage: tokenUsage(name) };
   });
 }
 
 function tokenUsage(name: string): string {
   if (name.startsWith('--palette-')) return 'Primitive palette';
+  if (name.startsWith('--gradient-')) return 'Theme gradients';
   if (/^--(?:success|warning|error|info|neutral|tone)-?/.test(name)) return 'Semantic status';
   if (/^--(?:field|checkbox|option|dropdown)-/.test(name)) return 'Form controls';
   if (/^--(?:chart|scrollbar|table)-/.test(name)) return 'Data display';

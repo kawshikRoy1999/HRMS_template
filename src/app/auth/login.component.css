@@ -15,8 +15,9 @@
   grid-template-rows: auto 1fr auto;
   gap: 34px;
   padding: clamp(28px, 4vw, 56px);
-  background: var(--brand-900);
-  color: var(--on-accent);
+  border-inline-end: 1px solid var(--panel-border);
+  background: var(--gradient-hero);
+  color: var(--brand-950);
 }
 
 .panel-brand, .mobile-brand {
@@ -32,7 +33,7 @@
 }
 
 .panel-brand strong span, .mobile-brand strong span { font-weight: var(--font-weight-500); }
-.panel-brand strong span { color: var(--brand-200); }
+.panel-brand strong span { color: var(--accent); }
 .mobile-brand strong span { color: var(--muted); }
 
 .panel-content {
@@ -63,7 +64,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--brand-200);
+  color: var(--muted);
   font-size: var(--font-size-14);
   line-height: 1.5;
 }
@@ -74,22 +75,22 @@
   gap: 9px;
 }
 
-.panel-copy app-icon { flex: none; color: var(--highlight); }
+.panel-copy app-icon { flex: none; color: var(--accent); }
 
 .panel-tag {
   justify-self: start;
   gap: 6px;
   padding: 5px 8px;
-  border: 1px solid var(--brand-700);
+  border: 1px solid var(--brand-200);
   border-radius: var(--radius);
-  background: transparent;
-  color: var(--brand-200);
+  background: var(--surface);
+  color: var(--brand-700);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-600);
 }
 
 
-.panel-foot { margin: 0; color: var(--brand-400); font-size: var(--font-size-12); }
+.panel-foot { margin: 0; color: var(--muted); font-size: var(--font-size-12); }
 
 .login-form-area {
   display: grid;
@@ -182,4 +183,4 @@ h1 {
   .login-form-area { padding: 20px 12px; }
 }
 
-.panel-copy li::before { content: ""; flex: none; width: 12px; height: 1px; background: var(--highlight); }
+.panel-copy li::before { content: ""; flex: none; width: 12px; height: 1px; background: var(--brand-400); }
