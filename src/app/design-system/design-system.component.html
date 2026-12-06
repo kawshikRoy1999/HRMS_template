@@ -99,7 +99,16 @@
           }
           @case ('tables') { <ng-container [ngTemplateOutlet]="table" /> }
           @case ('filter') { <ng-container [ngTemplateOutlet]="table" /> }
-          @case ('cards') { <ng-container [ngTemplateOutlet]="metrics" /> }
+          @case ('cards') {
+            <ng-container [ngTemplateOutlet]="metrics" />
+            <div class="catalog-actions" role="group" aria-label="Status tones">
+              <app-status tone="brand">In progress</app-status>
+              <app-status tone="success">Approved</app-status>
+              <app-status tone="warning">Needs review</app-status>
+              <app-status tone="danger">Declined</app-status>
+              <app-status tone="neutral">Draft</app-status>
+            </div>
+          }
           @case ('dashboard') { <ng-container [ngTemplateOutlet]="metrics" /><ng-container [ngTemplateOutlet]="table" /> }
           @case ('tabs') {
             <app-tabs idPrefix="catalog" label="Sample employee" [tabs]="tabs" [selected]="tab()" (selectedChange)="tab.set($event)">

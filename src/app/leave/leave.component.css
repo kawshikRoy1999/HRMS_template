@@ -28,7 +28,7 @@ h2 { margin: 0; font-size: var(--font-size-15); font-weight: var(--font-weight-6
 .requests { display: grid; margin: 0; padding: 0; list-style: none; }
 .requests li { display: grid; grid-template-columns: auto auto minmax(150px, 1.2fr) 130px minmax(110px, .8fr) minmax(0, 1.4fr) auto; align-items: center; gap: 12px; padding: 10px var(--panel-padding); border-bottom: 1px solid var(--border); }
 .requests li:not(:has(input[type='checkbox'])) { grid-template-columns: auto minmax(150px, 1.2fr) 130px minmax(110px, .8fr) minmax(0, 1.4fr) auto; }
-.requests li.chosen { background: var(--accent-soft); }
+.requests li.chosen { background: var(--state-selected-surface); }
 .requests li:hover { background: var(--canvas); }
 .who strong, .when strong { font-size: var(--font-size-13); }
 .reason { overflow: hidden; color: var(--muted); font-size: var(--font-size-12); text-overflow: ellipsis; white-space: nowrap; }

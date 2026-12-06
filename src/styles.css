@@ -21,9 +21,8 @@
      script) must use var(--token). `npm run check:colors`
      enforces this and fails the build otherwise.
 
-     Theme: warm paper neutrals, solid ink-blue actions, mint
-     only for success. No gradients: every gradient token is a
-     flat colour so components stay plain.
+     Theme: cool navigation and canvas, white work surfaces,
+     solid blue actions and distinct semantic status colours.
      ========================================================== */
 
   /* ---- Layer 1: primitive palette (literal values live only here) ---- */
@@ -33,19 +32,19 @@
   --palette-navy-950: #101529;
   --palette-navy-900: #171d36;
   --palette-navy-800: #232b4a;
-  --palette-indigo-700: #23308a;
-  --palette-indigo-600: #2f3fa8;
-  --palette-indigo-500: #4152c2;
-  --palette-indigo-400: #7f8bd6;
-  --palette-indigo-200: #cdd2ee;
-  --palette-indigo-100: #e6e9f6;
-  --palette-indigo-50: #f2f4fa;
+  --palette-indigo-700: #1c3e87;
+  --palette-indigo-600: #2654b8;
+  --palette-indigo-500: #3865cc;
+  --palette-indigo-400: #7798e2;
+  --palette-indigo-200: #c0d3fa;
+  --palette-indigo-100: #dce8ff;
+  --palette-indigo-50: #f0f5ff;
   /* Mint accents and success states */
   --palette-mint-300: #65dcc0;
   --palette-mint-400: #45cdb0;
   --palette-teal-700: #0c6a55;
   --palette-mint-200: #aee6d7;
-  --palette-mint-50: #e9f7f4;
+  --palette-mint-50: #def5eb;
   /* Cool neutrals */
   --palette-slate-950: #151a2c;
   --palette-slate-700: #38435b;
@@ -53,18 +52,20 @@
   --palette-slate-500: #69768d;
   --palette-slate-400: #8490a6;
   --palette-slate-300: #adb8cc;
-  --palette-slate-200: #dfe0dc;
-  --palette-slate-100: #ecedea;
-  --palette-slate-50: #f6f6f4;
+  --palette-slate-200: #d2ddeb;
+  --palette-slate-100: #e5edf5;
+  --palette-slate-50: #edf2f8;
+  --palette-blue-30: #e7effb;
+  --palette-blue-20: #eaf1fa;
   /* Info, warning and error states */
   --palette-blue-700: #1c5498;
-  --palette-blue-50: #e8f2ff;
+  --palette-blue-50: #e2f2ff;
   --palette-amber-700: #8b4d0b;
   --palette-amber-200: #f3d8ac;
-  --palette-amber-50: #fff3e1;
+  --palette-amber-50: #fff0d4;
   --palette-rose-700: #ac283d;
   --palette-rose-200: #f2c5ce;
-  --palette-rose-50: #fdf0f3;
+  --palette-rose-50: #ffe8ee;
   /* palette:end */
 
   /* ---- Layer 2: semantic tokens (reference the palette only) ---- */
@@ -107,9 +108,18 @@
   --on-accent: var(--palette-white);
   --border: var(--palette-slate-200);
   --input-border: var(--palette-slate-400);
-  --table-heading: var(--palette-slate-50);
   --panel-border: var(--border);
   --surface-hover: var(--brand-50);
+  --state-selected-surface: var(--brand-100);
+  --state-selected-text: var(--accent-hover);
+
+  /* Navigation and table component tokens */
+  --navigation-surface: var(--palette-blue-30);
+  --navigation-link-hover: var(--surface);
+  --navigation-active-marker: var(--accent);
+  --table-heading: var(--palette-blue-20);
+  --table-heading-text: var(--brand-800);
+  --table-footer: var(--canvas);
   --table-row-hover: var(--surface-hover);
 
   /* Interaction colour (solid, for text, borders and icons) */
@@ -142,7 +152,7 @@
   /* Elevation and overlays (alpha derived from the palette) */
   --overlay: color-mix(in srgb, var(--brand-950) 37%, transparent);
   --overlay-strong: color-mix(in srgb, var(--brand-950) 40%, transparent);
-  --panel-shadow: none;
+  --panel-shadow: 0 1px 2px color-mix(in srgb, var(--brand-950) 6%, transparent);
   --shadow-button: 0 1px 2px color-mix(in srgb, var(--brand-950) 17%, transparent);
   --shadow-popover: 0 4px 10px color-mix(in srgb, var(--brand-950) 12%, transparent);
   --shadow-dialog: 0 8px 24px color-mix(in srgb, var(--brand-950) 18%, transparent);
