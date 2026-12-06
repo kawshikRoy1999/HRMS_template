@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../shared/icon.component';
 import { ButtonDirective, ControlDirective } from '../shared/ui/ui-primitives';
 import { DatePickerComponent, SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
+import { FilePickerComponent } from '../shared/ui/ui-file-picker';
 import { MasterCatalog, MasterField } from './master-schema';
 import { MasterValues } from './master-store';
 
@@ -16,7 +17,7 @@ export type MasterOption = { id: string; label: string };
  */
 @Component({
   selector: 'app-master-form',
-  imports: [SelectOptionsComponent, FormsModule, NgTemplateOutlet, IconComponent, ButtonDirective, ControlDirective, DatePickerComponent, SelectFieldComponent],
+  imports: [SelectOptionsComponent, FormsModule, NgTemplateOutlet, IconComponent, ButtonDirective, ControlDirective, DatePickerComponent, SelectFieldComponent, FilePickerComponent],
   templateUrl: './master-form.component.html',
   styleUrl: './master-form.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,11 +62,7 @@ export class MasterFormComponent {
     this.change(field, (field.options ?? []).filter(item => item === option ? checked : current.includes(item)).join(','));
   }
 
-  protected async pickImage(field: MasterField, event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
+  protected async pickImage(field: MasterField, file: File): Promise<void> {
     if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 200 * 1024) {
       this.problem.emit(`${field.label}: choose a PNG or JPG image under 200 KB.`);
       return;

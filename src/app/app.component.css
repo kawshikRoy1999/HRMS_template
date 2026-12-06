@@ -123,14 +123,51 @@ kbd { padding: 0 4px; border: 1px solid var(--border); background: var(--surface
   :host { --sidebar-width: 195px; --page-gutter: 18px; }
 }
 
+@media (width > 850px) {
+  :host { --navigation-rail-width: 64px; --navigation-offset: var(--sidebar-width); }
+  :host(.navigation-collapsed) { --navigation-offset: var(--navigation-rail-width); }
+
+  .sidebar {
+    width: var(--navigation-offset);
+    overflow-x: hidden;
+    transition: width var(--motion-navigation), box-shadow var(--transition-fast);
+  }
+  .main-shell { margin-inline-start: var(--navigation-offset); transition: margin-inline-start var(--motion-navigation); }
+  :host(.navigation-collapsed) .sidebar:where(:hover, :focus-within, :has(.company-popover)) {
+    width: var(--sidebar-width);
+    box-shadow: var(--shadow-popover);
+  }
+  .sidebar :is(.brand > strong, .company-name, .company-button > app-icon, .console-badge > span:last-child, .nav-link > span, .nav-group > h2) {
+    transition: opacity var(--transition-fast);
+  }
+  :host(.navigation-collapsed) .sidebar:not(:hover, :focus-within, :has(.company-popover)) :is(.brand > strong, .company-name, .company-button > app-icon, .console-badge > span:last-child, .nav-link > span, .nav-group > h2) {
+    opacity: 0;
+    flex: 0 0 0;
+    inline-size: 0;
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  :host(.navigation-collapsed) .sidebar:not(:hover, :focus-within, :has(.company-popover)) :is(.brand, .brand-row, .company-button, .console-badge, .nav-link) {
+    justify-content: center;
+    gap: 0;
+    padding-inline: 0;
+  }
+}
+
 @media (max-width: 850px) {
   :host { --sidebar-width: 226px; }
-  .sidebar { visibility: hidden; transform: translateX(-100%); transition: transform .2s ease; }
-  .sidebar.sidebar-open { visibility: visible; transform: translateX(0); }
+  .desktop-navigation-toggle.ui-icon-button { display: none; }
+  .sidebar { visibility: hidden; transform: translateX(-100%); pointer-events: none; interactivity: inert; transition: transform var(--motion-navigation), visibility var(--motion-navigation); }
+  .sidebar.sidebar-open { visibility: visible; transform: translateX(0); pointer-events: auto; interactivity: auto; }
   .main-shell { margin-inline-start: 0; }
   .mobile-trigger, .mobile-close { display: inline-grid; }
   .mobile-overlay { position: fixed; inset: 0; z-index: 18; display: block; width: 100%; border: 0; background: var(--overlay-strong); }
+  .mobile-overlay-enter { animation: sidebar-overlay var(--motion-navigation); }
+  .mobile-overlay-leave { pointer-events: none; animation: sidebar-overlay var(--motion-navigation) reverse; }
 }
+
+@keyframes sidebar-overlay { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 680px) {
   :host { --page-gutter: 12px; }

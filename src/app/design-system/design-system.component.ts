@@ -3,6 +3,7 @@ import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { FormControl, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
 import { IconComponent } from '../shared/icon.component';
 import { DatePickerComponent, SearchFieldComponent, SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
+import { FilePickerComponent } from '../shared/ui/ui-file-picker';
 import { ButtonDirective, ButtonVariant, ControlDirective, DialogDirective, PageHeaderDirective, PanelDirective, StatusComponent } from '../shared/ui/ui-primitives';
 import { DataTableColumn, DataTableComponent, TableSortDirection } from '../shared/ui/ui-data-table';
 import { TabsComponent } from '../shared/ui/ui-tabs';
@@ -22,7 +23,7 @@ const sampleRows: readonly SampleRow[] = [
 
 @Component({
   selector: 'app-design-system',
-  imports: [FormsModule, ReactiveFormsModule, NgTemplateOutlet, IconComponent, ControlDirective, ButtonDirective, PageHeaderDirective, PanelDirective, DialogDirective, StatusComponent, SelectFieldComponent, SelectOptionsComponent, SearchFieldComponent, DatePickerComponent, DataTableComponent, TabsComponent],
+  imports: [FormsModule, ReactiveFormsModule, NgTemplateOutlet, IconComponent, ControlDirective, ButtonDirective, PageHeaderDirective, PanelDirective, DialogDirective, StatusComponent, SelectFieldComponent, SelectOptionsComponent, SearchFieldComponent, DatePickerComponent, FilePickerComponent, DataTableComponent, TabsComponent],
   templateUrl: './design-system.component.html',
   styleUrl: './design-system.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,6 +67,7 @@ export class DesignSystemComponent {
   protected readonly multiple = signal(false);
   protected readonly multiSelection = new FormControl<string[]>([], { nonNullable: true });
   protected readonly date = new FormControl('', { nonNullable: true });
+  protected readonly sampleFileName = signal('');
   protected readonly monthMode = signal(false);
   protected readonly rows = signal(sampleRows);
   protected readonly query = signal('');

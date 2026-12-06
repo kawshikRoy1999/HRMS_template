@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, ElementRef, forwardRef, i
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { monthAndYear, paddedDay, parseDateOnly } from '../../core/date-format';
 import { IconComponent } from '../icon.component';
+import { ButtonDirective } from './ui-primitives';
 import { SelectOption, matchesOption, normalizeOptions } from './select-options';
 
 @Component({
@@ -65,7 +66,7 @@ const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 /** Shared, locale-aware date picker used by HRMS forms. */
 @Component({
   selector: 'app-date-picker',
-  imports: [IconComponent],
+  imports: [IconComponent, ButtonDirective],
   template: `
     <input class="ui-control ui-date-picker-input" type="text" readonly
       [id]="id()" [required]="required()" [attr.aria-label]="ariaLabel()"
@@ -79,9 +80,9 @@ const isoDate = (date: Date) => date.toISOString().slice(0, 10);
     @if (open()) {
       <div class="ui-calendar-popover" role="dialog" [attr.aria-label]="calendarLabel()" (keydown.escape)="close()">
         <div class="ui-calendar-heading">
-          <button type="button" class="ui-calendar-nav" [attr.aria-label]="mode() === 'month' ? 'Previous year' : 'Previous month'" (click)="movePeriod(-1)"><app-icon name="chevron-left" /></button>
+          <button type="button" appButton="quiet" iconOnly class="ui-calendar-nav" [attr.aria-label]="mode() === 'month' ? 'Previous year' : 'Previous month'" (click)="movePeriod(-1)"><app-icon name="chevron-left" /></button>
           <strong>{{ periodLabel() }}</strong>
-          <button type="button" class="ui-calendar-nav" [attr.aria-label]="mode() === 'month' ? 'Next year' : 'Next month'" (click)="movePeriod(1)"><app-icon name="chevron-right" /></button>
+          <button type="button" appButton="quiet" iconOnly class="ui-calendar-nav" [attr.aria-label]="mode() === 'month' ? 'Next year' : 'Next month'" (click)="movePeriod(1)"><app-icon name="chevron-right" /></button>
         </div>
         @if (mode() === 'date') {
           <div class="ui-calendar-weekdays" aria-hidden="true">@for (weekday of weekdays; track weekday) { <span>{{ weekday }}</span> }</div>
@@ -89,7 +90,7 @@ const isoDate = (date: Date) => date.toISOString().slice(0, 10);
             @for (day of calendarDays(); track day.iso) {
               <button type="button" class="ui-calendar-day" [class.is-outside]="day.outside"
                 [class.is-today]="day.today" [class.is-selected]="day.iso === value()" [disabled]="day.disabled"
-                [attr.aria-label]="dateLabel(day.iso)" [attr.aria-pressed]="day.iso === value()" (click)="select(day.iso)">{{ day.day }}</button>
+                [attr.aria-label]="dateLabel(day.iso)" [attr.aria-current]="day.today ? 'date' : null" [attr.aria-pressed]="day.iso === value()" (click)="select(day.iso)">{{ day.day }}</button>
             }
           </div>
         } @else {
@@ -100,11 +101,14 @@ const isoDate = (date: Date) => date.toISOString().slice(0, 10);
             }
           </div>
         }
-        <div class="ui-calendar-footer"><button type="button" [disabled]="todayBlocked()" (click)="selectToday()">Today</button><button type="button" (click)="close()">Done</button></div>
+        <div class="ui-calendar-footer">
+          <button type="button" appButton="quiet" class="ui-calendar-action" [disabled]="todayBlocked()" (click)="selectToday()">{{ mode() === 'month' ? 'This month' : 'Today' }}</button>
+          <button type="button" appButton="secondary" class="ui-calendar-action" (click)="close()">Done</button>
+        </div>
       </div>
     }
   `,
-  host: { class: 'ui-date-picker', '[class.ui-date-picker-upward]': 'openUpward()' },
+  host: { class: 'ui-date-picker', '[class.ui-date-picker-upward]': 'openUpward()', '[class.ui-date-picker-open]': 'open()' },
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => DatePickerComponent), multi: true }],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

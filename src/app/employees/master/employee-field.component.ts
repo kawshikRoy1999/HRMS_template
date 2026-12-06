@@ -3,6 +3,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { IconComponent } from '../../shared/icon.component';
 import { ControlDirective, ButtonDirective } from '../../shared/ui/ui-primitives';
 import { DatePickerComponent, SelectFieldComponent } from '../../shared/ui/ui-fields';
+import { FilePickerComponent } from '../../shared/ui/ui-file-picker';
 import { EmployeeField } from './employee-master.schema';
 import { FieldControl, fieldError, MAX_PHOTO_BYTES, readFileAsDataUrl } from './employee-fields';
 
@@ -13,7 +14,7 @@ import { FieldControl, fieldError, MAX_PHOTO_BYTES, readFileAsDataUrl } from './
  */
 @Component({
   selector: 'app-employee-field',
-  imports: [ReactiveFormsModule, IconComponent, ControlDirective, ButtonDirective, DatePickerComponent, SelectFieldComponent],
+  imports: [ReactiveFormsModule, IconComponent, ControlDirective, ButtonDirective, DatePickerComponent, SelectFieldComponent, FilePickerComponent],
   host: {
     '[class.ui-field]': "field().type !== 'checkbox'",
     '[class.wide]': "field().wide || field().type === 'checkboxes' || field().type === 'photo'",
@@ -41,8 +42,8 @@ import { FieldControl, fieldError, MAX_PHOTO_BYTES, readFileAsDataUrl } from './
             @if (photo(); as src) { <img [src]="src" alt="Employee photo"> } @else { <app-icon name="user" /> }
           </span>
           <div class="photo-actions">
-            <label class="ui-button photo-upload" data-variant="secondary" [attr.for]="id()"><app-icon name="upload" /> {{ photo() ? 'Replace photo' : 'Upload photo' }}</label>
-            <input class="sr-only" type="file" accept="image/png,image/jpeg" [id]="id()" [attr.aria-describedby]="describedBy()" (change)="pickPhoto($event)">
+            <app-file-picker [buttonId]="id()" [label]="photo() ? 'Replace photo' : 'Upload photo'"
+              accept="image/png,image/jpeg" [describedBy]="describedBy()" [disabled]="c.disabled" (fileSelected)="pickPhoto($event)" />
             @if (photo()) { <button type="button" appButton="quiet" iconOnly aria-label="Remove photo" (click)="c.setValue(''); c.markAsDirty()"><app-icon name="trash" /></button> }
           </div>
         </div>
@@ -89,8 +90,6 @@ import { FieldControl, fieldError, MAX_PHOTO_BYTES, readFileAsDataUrl } from './
     .photo-frame { display: grid; place-items: center; width: 72px; height: 84px; overflow: hidden; border: 1px dashed var(--field-border); background: var(--gradient-brand-soft); color: var(--accent); font-size: 28px; }
     .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
     .photo-actions { display: flex; align-items: center; gap: 6px; }
-    .photo-upload { cursor: pointer; }
-    .photo-upload:focus-within, .photo-actions:has(input:focus-visible) .photo-upload { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
 })
@@ -141,11 +140,7 @@ export class EmployeeFieldComponent {
     control.markAsTouched();
   }
 
-  async pickPhoto(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
+  async pickPhoto(file: File): Promise<void> {
     const control = this.control();
     control.markAsTouched();
     if (!['image/png', 'image/jpeg'].includes(file.type)) { control.setErrors({ fileType: true }); return; }

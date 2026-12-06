@@ -35,6 +35,7 @@ const icons: Readonly<Record<string, string>> = {
   'mail': 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-1 2 9 6 9-6',
   'map-pin': 'M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
   'menu': 'M4 6h16M4 12h16M4 18h16',
+  'panel-left': 'M3 5h18v14H3zM9 5v14',
   'more-horizontal': 'M5 12h.01m6.99 0h.01m6.99 0h.01',
   'pencil': 'm15 5 4 4M4 20l4-.8L20 7l-4-4L4.8 15.2 4 20Z',
   'plus': 'M12 5v14M5 12h14',

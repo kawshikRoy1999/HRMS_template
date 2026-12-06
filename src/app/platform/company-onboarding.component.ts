@@ -8,6 +8,7 @@ import { MasterField, masterCatalogs } from '../masters/master-schema';
 import { MasterStore, MasterValues } from '../masters/master-store';
 import { IconComponent } from '../shared/icon.component';
 import { SelectFieldComponent } from '../shared/ui/ui-fields';
+import { FilePickerComponent } from '../shared/ui/ui-file-picker';
 import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { formatDate } from '../core/date-format';
 import { AdminRole, adminRoles, BillingCycle, billingCycles, invoiceAmount, ModuleKey, monthlyRevenue, planById, platformModules, platformPlans, rupees } from './platform-catalog';
@@ -45,7 +46,7 @@ const accents: readonly ClientCompany['accent'][] = ['brand', 'info', 'warm'];
  */
 @Component({
   selector: 'app-company-onboarding',
-  imports: [PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SelectFieldComponent, MasterFormComponent],
+  imports: [PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SelectFieldComponent, MasterFormComponent, FilePickerComponent],
   templateUrl: './company-onboarding.component.html',
   styleUrls: ['./platform.css', './client.component.css', './company-onboarding.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -249,10 +250,7 @@ export class CompanyOnboardingComponent {
     this.chosenTemplates.update(list => on ? [...list, key] : list.filter(item => item !== key));
   }
 
-  protected async readCsv(input: HTMLInputElement): Promise<void> {
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
+  protected async readCsv(file: File): Promise<void> {
     if (file.size > 1_000_000) return this.fail('Choose a CSV file under 1 MB.', '#import-file');
     this.csv.set(await file.text());
     this.csvName.set(file.name);

@@ -124,10 +124,10 @@
               <h3 id="import-title">Import employees <span class="ui-optional">Optional</span></h3>
               <p class="note">Upload a CSV with the columns <code>{{ importColumns }}</code>. It is checked in your browser; only valid rows are added when you activate.</p>
               <div class="import-actions">
-                <label appButton="secondary" for="import-file"><app-icon name="upload" /> Choose CSV</label>
-                <input id="import-file" class="sr-only" type="file" accept=".csv,text/csv" (change)="readCsv($any($event.target))">
+                <app-file-picker mode="drop" buttonId="import-file" label="Choose CSV" accept=".csv,text/csv"
+                  [fileName]="csvName()" (fileSelected)="readCsv($event)" />
                 <a appButton="quiet" [href]="templateHref" download="employee-import-template.csv"><app-icon name="download" /> Download template</a>
-                @if (csvName()) { <span class="sub">{{ csvName() }}</span><button type="button" appButton="quiet" (click)="clearCsv()"><app-icon name="trash" /> Remove</button> }
+                @if (csvName()) { <button type="button" appButton="quiet" (click)="clearCsv()"><app-icon name="trash" /> Remove</button> }
               </div>
               @if (csv()) {
                 @let result = imported();

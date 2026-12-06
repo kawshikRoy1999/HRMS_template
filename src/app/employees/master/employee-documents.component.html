@@ -38,11 +38,8 @@
     </div>
     <div class="ui-field">
       <span class="ui-field-label">File</span>
-      <div class="file-pick">
-        <label class="ui-button" data-variant="secondary" for="document-file"><app-icon name="paperclip" /> Browse</label>
-        <input class="sr-only" id="document-file" type="file" accept="image/png,image/jpeg,application/pdf" (change)="choose($event)">
-        <span class="file-name">{{ pendingFile()?.name ?? 'No file chosen' }}</span>
-      </div>
+      <app-file-picker mode="drop" label="Choose document" accept="image/png,image/jpeg,application/pdf"
+        [fileName]="pendingFile()?.name ?? ''" (fileSelected)="choose($event)" />
     </div>
     <button type="button" appButton="primary" class="add-document-button" (click)="addDocument()"><app-icon name="plus" /> Add document</button>
   </div>
@@ -74,10 +71,8 @@
                 @else { <app-status>Not attached</app-status> }
               </td>
               <td class="row-actions">
-                <label class="ui-icon-button" data-variant="quiet" [attr.for]="'attach-' + document.id" [attr.title]="'Attach file to ' + document.particulars">
-                  <app-icon name="upload" /><span class="sr-only">Attach file to {{ document.particulars }}</span>
-                </label>
-                <input class="sr-only" type="file" [id]="'attach-' + document.id" accept="image/png,image/jpeg,application/pdf" (change)="attach(document, $event)">
+                <app-file-picker mode="icon" [label]="'Attach file to ' + document.particulars"
+                  accept="image/png,image/jpeg,application/pdf" (fileSelected)="attach(document, $event)" />
                 <button type="button" appButton="quiet" iconOnly [disabled]="!document.dataUrl" [attr.aria-label]="'Show ' + document.particulars" (click)="show(document)"><app-icon name="eye" /></button>
                 <button type="button" appButton="quiet" iconOnly [disabled]="!document.dataUrl" [attr.aria-label]="'Print ' + document.particulars" (click)="print(document)"><app-icon name="printer" /></button>
                 @if (document.pendingApproval) {

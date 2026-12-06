@@ -17,8 +17,8 @@
             <span class="ui-field-label">{{ field.label }}</span>
             <div class="image-field">
               <span class="image-frame">@if (image(field); as src) { <img [src]="src" [alt]="field.label"> } @else { <app-icon name="building" /> }</span>
-              <label class="ui-button" data-variant="secondary" [for]="'field-' + field.key"><app-icon name="upload" /> {{ image(field) ? 'Replace' : 'Upload' }}</label>
-              <input class="sr-only" type="file" accept="image/png,image/jpeg" [id]="'field-' + field.key" [attr.aria-describedby]="field.hint ? 'hint-' + field.key : null" (change)="pickImage(field, $event)">
+              <app-file-picker [buttonId]="'field-' + field.key" [label]="(image(field) ? 'Replace ' : 'Upload ') + field.label"
+                accept="image/png,image/jpeg" [describedBy]="field.hint ? 'hint-' + field.key : null" (fileSelected)="pickImage(field, $event)" />
               @if (image(field)) { <button type="button" appButton="quiet" (click)="change(field, '')">Remove</button> }
             </div>
             @if (field.hint) { <small class="ui-field-hint" [id]="'hint-' + field.key">{{ field.hint }}</small> }

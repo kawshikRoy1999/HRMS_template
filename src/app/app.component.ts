@@ -25,6 +25,7 @@ const acmeNotifications = [
 
 @Component({
   selector: 'app-root',
+  host: { '[class.navigation-collapsed]': 'navigationCollapsed()' },
   imports: [BrandLogoComponent, IconComponent, RouterLink, RouterLinkActive, RouterOutlet, ButtonDirective, ControlDirective, DialogDirective, SearchFieldComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
@@ -83,6 +84,7 @@ export class AppComponent {
   });
   protected readonly popover = signal<Popover | null>(null);
   protected readonly sidebarOpen = signal(false);
+  protected readonly navigationCollapsed = signal(false);
   protected readonly searchQuery = signal('');
   protected readonly scopeAnnouncement = signal('');
 
@@ -188,6 +190,11 @@ export class AppComponent {
     afterNextRender(() => this.mobileTrigger()?.nativeElement.focus(), { injector: this.injector });
   }
 
+  protected toggleDesktopNavigation(): void {
+    this.popover.set(null);
+    this.navigationCollapsed.update(collapsed => !collapsed);
+  }
+
   protected openSidebar(): void {
     this.sidebarOpen.set(true);
     afterNextRender(() => {
@@ -208,7 +215,7 @@ export class AppComponent {
 
   @HostListener('window:resize')
   protected closeMobileNavigationOnDesktop(): void {
-    if (window.matchMedia('(min-width: 851px)').matches) this.sidebarOpen.set(false);
+    if (window.matchMedia('(width > 850px)').matches) this.sidebarOpen.set(false);
   }
 
   @HostListener('document:keydown', ['$event'])

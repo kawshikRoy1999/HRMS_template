@@ -95,7 +95,13 @@
             <div class="ui-field preview-field"><label for="catalog-date">{{ monthMode() ? 'Payroll month' : 'Start date' }}</label><app-date-picker [id]="'catalog-date'" [mode]="monthMode() ? 'month' : 'date'" [formControl]="date" /></div>
           }
           @case ('upload') {
-            <div class="ui-field preview-field"><label for="catalog-upload">Sample CSV</label><input id="catalog-upload" type="file" appControl accept=".csv,text/csv" aria-describedby="catalog-file-hint" /><p class="ui-field-hint" id="catalog-file-hint">The sample never uploads a file.</p></div>
+            <div class="ui-field preview-field">
+              <span class="ui-field-label">Sample CSV</span>
+              <app-file-picker mode="drop" label="Choose sample CSV" accept=".csv,text/csv" describedBy="catalog-file-hint"
+                [fileName]="sampleFileName()" (fileSelected)="sampleFileName.set($event.name)" />
+              <p class="ui-field-hint" id="catalog-file-hint">The demo shows the file name locally.</p>
+              @if (sampleFileName()) { <button type="button" appButton="quiet" (click)="sampleFileName.set('')">Clear selection</button> }
+            </div>
           }
           @case ('tables') { <ng-container [ngTemplateOutlet]="table" /> }
           @case ('filter') { <ng-container [ngTemplateOutlet]="table" /> }

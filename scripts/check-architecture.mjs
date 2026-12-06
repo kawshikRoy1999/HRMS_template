@@ -50,6 +50,9 @@ for (const template of readdirSync('src/app', { recursive: true }).filter(file =
   for (const match of source.matchAll(retiredUi)) {
     problems.push(`${file}: replace retired UI ${match[0]} with app-data-table, app-status or appButton.`);
   }
+  if (file !== normalize('src/app/shared/ui/ui-file-picker.ts') && /<input\b[^>]*\btype\s*=\s*["']file["']/i.test(source)) {
+    problems.push(`${file}: use app-file-picker for native file selection.`);
+  }
   if (!file.endsWith('.html')) continue;
   for (const [, control, attributes] of source.matchAll(/<(select|dialog)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g)) {
     const required = control === 'select' ? /\bappControl\b/ : /\bappDialog\b/;

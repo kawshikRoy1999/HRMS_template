@@ -60,12 +60,8 @@ tfoot td.numeric { text-align: end; font-variant-numeric: tabular-nums; }
 .file-no strong { font-size: var(--font-size-13); font-variant-numeric: tabular-nums; }
 .file-no input { width: 160px; }
 .add-document { display: grid; grid-template-columns: minmax(200px, 1.3fr) minmax(220px, 1fr) auto; align-items: end; gap: 12px var(--section-gap); }
-.file-pick { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.file-pick label { cursor: pointer; }
-.file-pick:has(input:focus-visible) label, label.ui-icon-button:has(+ input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .file-name { overflow: hidden; color: var(--muted); font-size: var(--font-size-12); text-overflow: ellipsis; white-space: nowrap; }
 td .file-name { color: var(--ink); font-size: var(--font-size-13); }
-label.ui-icon-button { cursor: pointer; }
 .sr-col { width: 52px; }
 .actions-col { width: 1%; text-align: end; white-space: nowrap; }
 .row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 2px; min-height: var(--row-height); white-space: nowrap; }

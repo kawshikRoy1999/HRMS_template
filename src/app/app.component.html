@@ -4,7 +4,8 @@
 <a class="skip-link" href="#main-content" [attr.inert]="sidebarOpen() ? '' : null" (click)="skipToMain($event)">Skip to main content</a>
 
 @if (sidebarOpen()) {
-  <button class="mobile-overlay" type="button" tabindex="-1" aria-hidden="true" (click)="closeSidebar()"></button>
+  <button class="mobile-overlay" type="button" tabindex="-1" aria-hidden="true"
+    animate.enter="mobile-overlay-enter" animate.leave="mobile-overlay-leave" (click)="closeSidebar()"></button>
 }
 
 <aside class="sidebar" id="workspace-navigation" [class.sidebar-open]="sidebarOpen()" [attr.role]="sidebarOpen() ? 'dialog' : null" [attr.aria-modal]="sidebarOpen() ? 'true' : null" aria-label="Workspace sidebar">
@@ -77,6 +78,11 @@
     <div class="topbar-inner">
       <div class="topbar-start">
         <button #mobileTrigger appButton="quiet" iconOnly class="mobile-trigger" type="button" aria-label="Open navigation" aria-controls="workspace-navigation" [attr.aria-expanded]="sidebarOpen()" (click)="openSidebar()"><app-icon name="menu" /></button>
+        <button appButton="quiet" iconOnly class="desktop-navigation-toggle" type="button"
+          [attr.aria-label]="navigationCollapsed() ? 'Expand navigation' : 'Collapse navigation'"
+          [attr.title]="navigationCollapsed() ? 'Expand navigation' : 'Collapse navigation'"
+          aria-controls="workspace-navigation" [attr.aria-expanded]="!navigationCollapsed()"
+          (click)="toggleDesktopNavigation()"><app-icon name="panel-left" /></button>
         <nav class="breadcrumbs" aria-label="Breadcrumb">
           @if (consoleMode()) {
             <a class="root-crumb" routerLink="/superadmin" aria-label="Super admin console"><app-icon name="shield" /><span>Super admin</span></a>

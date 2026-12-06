@@ -7,8 +7,6 @@
 .form-section > legend { float: left; width: 100%; padding: 10px var(--panel-padding) 0; color: var(--accent-hover); font-size: var(--font-size-12); font-weight: var(--font-weight-700); letter-spacing: .04em; text-transform: uppercase; }
 .form-section > legend + * { clear: both; }
 .image-field { display: flex; align-items: center; gap: 10px; }
-.image-field label { cursor: pointer; }
-.image-field:has(input:focus-visible) label { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .image-frame { display: grid; place-items: center; width: 96px; height: 56px; overflow: hidden; border: 1px dashed var(--field-border); background: var(--gradient-brand-soft); color: var(--accent); font-size: var(--font-size-22); }
 .image-frame img { width: 100%; height: 100%; object-fit: contain; }
 .password-field { display: flex; align-items: center; gap: 4px; }

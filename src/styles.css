@@ -252,6 +252,9 @@
   --section-gap: var(--space-14);
   --heading-size: var(--font-size-24);
   --transition-fast: 150ms ease;
+  --motion-enter: 160ms cubic-bezier(.2, .7, .3, 1);
+  --motion-offset: 4px;
+  --motion-navigation: 220ms cubic-bezier(.2, .7, .3, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }

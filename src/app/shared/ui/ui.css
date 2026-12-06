@@ -81,34 +81,76 @@ textarea.ui-control { min-height: calc(var(--field-height) * 2.4); padding-block
 app-date-picker { position: relative; z-index: 1; display: block; min-width: 0; }
 .ui-date-picker-input { padding-inline-end: calc(var(--field-padding-x) + 31px); cursor: pointer; font-variant-numeric: tabular-nums; }
 .ui-date-picker-input[readonly] { background: var(--field-bg); }
+.ui-date-picker-open .ui-date-picker-input[readonly] { border-color: var(--field-border-focus); background: var(--accent-soft); box-shadow: var(--field-focus-ring); }
 .ui-date-picker-trigger { position: absolute; inset-block: 1px; inset-inline-end: 1px; display: inline-grid; place-items: center; width: 30px; padding: 0; border: 0; border-radius: calc(var(--field-radius) - 1px); color: var(--field-icon); background: transparent; cursor: pointer; }
 .ui-date-picker-trigger:hover:not(:disabled), app-date-picker:focus-within .ui-date-picker-trigger { color: var(--field-icon-active); background: var(--accent-soft); }
 .ui-date-picker-trigger:disabled { cursor: not-allowed; }
 .ui-date-picker-trigger app-icon { font-size: var(--font-size-16); }
-.ui-calendar-popover { position: absolute; z-index: 8; inset-block-start: calc(100% + 4px); inset-inline-start: 0; width: min(244px, calc(100vw - 24px)); padding: 6px; border: 1px solid var(--panel-border); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-dialog); }
-app-date-picker.ui-date-picker-upward .ui-calendar-popover { inset-block-start: auto; inset-block-end: calc(100% + 4px); }
-.ui-calendar-heading { display: grid; grid-template-columns: 27px 1fr 27px; align-items: center; min-height: 28px; text-align: center; }
+.ui-calendar-popover {
+  --entry-offset: calc(-1 * var(--motion-offset));
+  position: absolute;
+  z-index: 8;
+  inset-block-start: calc(100% + var(--space-4));
+  inset-inline-start: 0;
+  width: min(244px, calc(100vw - var(--space-24)));
+  padding: var(--space-6);
+  border: var(--stroke-width) solid var(--panel-border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow-dialog);
+  animation: ui-popover-enter var(--motion-enter);
+}
+app-date-picker.ui-date-picker-upward .ui-calendar-popover {
+  --entry-offset: var(--motion-offset);
+  inset-block-start: auto;
+  inset-block-end: calc(100% + var(--space-4));
+}
+@keyframes ui-popover-enter {
+  from { opacity: 0; transform: translateY(var(--entry-offset, var(--motion-offset))); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ui-calendar-heading { display: grid; grid-template-columns: 27px 1fr 27px; align-items: center; min-height: 28px; text-align: center; background: var(--accent-soft); border-radius: var(--radius); color: var(--accent-hover); }
 .ui-calendar-heading strong { font-size: var(--font-size-12); font-weight: var(--font-weight-700); }
-.ui-calendar-nav { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: var(--radius); color: var(--ink); background: transparent; cursor: pointer; }
-.ui-calendar-nav:hover { color: var(--accent); background: var(--accent-soft); }
-.ui-calendar-nav app-icon { font-size: var(--font-size-14); }
+.ui-calendar-nav { --icon-control-size: 26px; --icon-control-font-size: var(--font-size-14); }
+.ui-calendar-nav.ui-icon-button:hover:not(:disabled) { background: var(--option-selected-bg); }
 .ui-calendar-weekdays, .ui-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
 .ui-calendar-weekdays { margin-top: 3px; color: var(--muted); font-size: var(--font-size-9); font-weight: var(--font-weight-700); line-height: 21px; }
 .ui-calendar-grid { gap: 1px; }
 .ui-calendar-months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 5px; }
 .ui-calendar-day { display: inline-grid; place-items: center; min-width: 0; min-height: 27px; padding: 0; border: 1px solid transparent; border-radius: var(--radius); color: var(--ink); background: transparent; font-size: var(--font-size-11); font-variant-numeric: tabular-nums; cursor: pointer; }
 .ui-calendar-month { min-height: 27px; padding: 0 3px; border: 1px solid transparent; border-radius: var(--radius); color: var(--ink); background: transparent; font-size: var(--font-size-11); cursor: pointer; }
-.ui-calendar-month:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-hover); }
-.ui-calendar-day:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-hover); }
+:is(.ui-calendar-day, .ui-calendar-month) { transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast); }
+:is(.ui-calendar-day, .ui-calendar-month):hover:not(:disabled, .is-selected) { border-color: var(--tone-brand-border); background: var(--accent-soft); color: var(--accent-hover); }
 .ui-calendar-day.is-outside { color: var(--muted); opacity: .52; }
-.ui-calendar-day.is-today { border-color: var(--accent); font-weight: var(--font-weight-700); }
-.ui-calendar-day.is-selected { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: var(--font-weight-700); }
-.ui-calendar-month.is-selected { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: var(--font-weight-700); }
-.ui-calendar-day:disabled { cursor: not-allowed; opacity: .3; }
-.ui-calendar-month:disabled { cursor: not-allowed; opacity: .3; }
+:is(.ui-calendar-day, .ui-calendar-month).is-today { border-color: var(--accent); color: var(--accent-hover); font-weight: var(--font-weight-700); }
+:is(.ui-calendar-day, .ui-calendar-month).is-selected { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: var(--font-weight-700); opacity: 1; }
+:is(.ui-calendar-day, .ui-calendar-month):disabled { cursor: not-allowed; opacity: .3; }
 .ui-calendar-footer { display: flex; justify-content: space-between; gap: 6px; margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); }
-.ui-calendar-footer button { padding: 2px 4px; border: 0; border-radius: var(--radius); color: var(--accent); background: transparent; font-size: var(--font-size-11); font-weight: var(--font-weight-600); cursor: pointer; }
-.ui-calendar-footer button:hover { background: var(--accent-soft); }
+.ui-calendar-action.ui-button { min-height: 24px; padding: 2px var(--space-6); font-size: var(--font-size-11); }
+
+/* File selection uses the same button, focus and state tokens as native controls. */
+app-file-picker { min-width: 0; max-width: 100%; }
+app-file-picker:has(.ui-file-drop) { display: block; }
+.ui-file-drop.ui-button {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  min-width: 0;
+  gap: var(--space-8);
+  padding-block: var(--space-3);
+  line-height: 1.1;
+  text-align: start;
+  border-style: dashed;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+.ui-file-drop > * { pointer-events: none; }
+.ui-file-drop.ui-button.is-dragging:not(:disabled) { border-color: var(--accent); background: var(--option-selected-bg); }
+.ui-file-drop.has-file { border-style: solid; background: var(--surface); }
+.ui-file-copy { display: grid; min-width: 0; }
+.ui-file-copy strong { overflow: hidden; text-overflow: ellipsis; }
+.ui-file-drop.has-file .ui-file-copy strong { color: var(--ink); }
+.ui-file-copy small { overflow: hidden; color: var(--muted); text-overflow: ellipsis; font-size: var(--font-size-11); font-weight: var(--font-weight-400); }
 
 /* Numbers: no spinner clutter, tabular digits */
 .ui-control[type='number'] { font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
@@ -177,6 +219,7 @@ app-select-field > select option { color: var(--field-text); }
     background: var(--dropdown-bg);
     box-shadow: var(--dropdown-shadow);
     overflow-y: auto;
+    animation: ui-popover-enter var(--motion-enter);
   }
   app-select-field > select option {
     display: flex;
@@ -212,6 +255,7 @@ app-select-field > select option { color: var(--field-text); }
 .ui-panel :is(h2, h3) { text-wrap: balance; }
 .ui-panel :is(p, .ui-field-hint, .ui-field-error) { text-wrap: pretty; }
 .ui-dialog { width: min(var(--dialog-width, 460px), calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: auto; border: 1px solid var(--panel-border); border-radius: var(--radius-panel); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-dialog); }
+.ui-dialog[open] { animation: ui-popover-enter var(--motion-enter); }
 .ui-dialog::backdrop { background: var(--overlay); }
 .ui-dialog-header { display: flex; justify-content: space-between; align-items: start; gap: var(--space-10); padding: var(--space-12) var(--panel-padding); border-bottom: var(--stroke-width) solid var(--border); }
 .ui-dialog-header h2 + p { margin: var(--space-3) 0 0; color: var(--muted); font-size: var(--font-size-12); }

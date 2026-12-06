@@ -2,6 +2,7 @@ import { DataTableComponent } from '../../shared/ui/ui-data-table';
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, input, output, signal, viewChild } from '@angular/core';
 import { IconComponent } from '../../shared/icon.component';
 import { ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent } from '../../shared/ui/ui-primitives';
+import { FilePickerComponent } from '../../shared/ui/ui-file-picker';
 
 import { Employee, EmployeeDocument, EmployeeStore } from '../employee.store';
 import { EmployeeFieldOptions, MAX_DOCUMENT_BYTES, readFileAsDataUrl } from './employee-fields';
@@ -12,7 +13,7 @@ const ACCEPTED = ['image/png', 'image/jpeg', 'application/pdf'];
 /** Employee Master → Documents (figure 22): file number, document rows, attach, show, print, remove, approve ESS uploads. */
 @Component({
   selector: 'app-employee-documents',
-  imports: [IconComponent, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, DataTableComponent],
+  imports: [IconComponent, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, DataTableComponent, FilePickerComponent],
   templateUrl: './employee-documents.component.html',
   styleUrl: './employee-master.css',
 })
@@ -56,12 +57,8 @@ export class EmployeeDocumentsComponent {
     this.saved.emit('File number saved.');
   }
 
-  choose(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
-    input.value = '';
+  choose(file: File): void {
     this.addError.set('');
-    if (!file) return;
     if (!ACCEPTED.includes(file.type)) { this.addError.set('Choose a JPG, PNG or PDF file.'); return; }
     if (file.size > MAX_DOCUMENT_BYTES) { this.addError.set('Choose a file under 1 MB. Browser storage holds a limited amount.'); return; }
     this.pendingFile.set(file);
@@ -92,11 +89,7 @@ export class EmployeeDocumentsComponent {
     this.saved.emit(`${particulars} added.`);
   }
 
-  async attach(document: EmployeeDocument, event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
+  async attach(document: EmployeeDocument, file: File): Promise<void> {
     if (!ACCEPTED.includes(file.type) || file.size > MAX_DOCUMENT_BYTES) {
       this.saved.emit('Choose a JPG, PNG or PDF file under 1 MB.');
       return;
