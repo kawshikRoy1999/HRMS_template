@@ -38,7 +38,10 @@ export class DesignSystemComponent {
     return examples.filter(item => (!this.category() || item.category === this.category())
       && (item.name + ' ' + item.summary).toLowerCase().includes(text));
   });
-  protected readonly example = computed(() => this.matches().find(item => item.id === this.chosen()) ?? this.matches()[0]);
+  protected readonly example = computed(() => {
+    const matches = this.matches();
+    return matches.find(item => item.id === this.chosen()) ?? matches.at(0);
+  });
   protected readonly groups = computed(() => categories.map(category => ({
     category, items: this.matches().filter(item => item.category === category),
   })).filter(group => group.items.length));
