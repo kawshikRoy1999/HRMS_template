@@ -41,6 +41,7 @@ export const mastersDestination: Destination = { label: 'Company setup', path: '
 export const searchDestinations: readonly Destination[] = [
   ...navigation.flatMap((group) => group.items),
   { label: 'Add employee', path: '/employees/new', icon: 'user-plus', keywords: 'create hire onboarding' },
+  { label: 'Attendance register', path: '/attendance/register', icon: 'clock', keywords: 'attendance sheet muster roll monthly closing register' },
   mastersDestination,
   settingsDestination,
   { label: 'Integrations', path: '/integrations', icon: 'building', keywords: 'import biometric sync endpoint' },

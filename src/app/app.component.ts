@@ -90,11 +90,20 @@ export class AppComponent {
   protected readonly searchQuery = signal('');
   protected readonly scopeAnnouncement = signal('');
 
-  protected readonly notifications = computed(() => this.company().id === 'acme' ? acmeNotifications : []);
+  protected readonly notifications = computed(() =>
+    this.company().id === 'acme'
+      ? acmeNotifications.filter(notification => this.workspace.entitled(moduleForRoute(notification.path)?.key))
+      : [],
+  );
   protected readonly unreadCount = computed(() => this.notifications().filter((notification) => !this.readNotifications().has(notification.id)).length);
   protected readonly pageDestination = computed(() => {
     const pages = this.consoleMode() ? this.platformPages() : searchDestinations;
-    return pages.find(page => page.path === this.currentPath()) ?? [...pages].reverse().find(page => this.currentPath().startsWith(`${page.path}/`));
+    const match = pages.find(page => page.path === this.currentPath()) ?? [...pages].reverse().find(page => this.currentPath().startsWith(`${page.path}/`));
+    if (match) return match;
+    if (!this.consoleMode() && this.currentPath().startsWith('/not-included')) {
+      return { label: 'Not in subscription', path: '/overview', icon: 'lock' };
+    }
+    return undefined;
   });
   protected readonly settingsActive = computed(() => ['/settings', '/integrations', '/audit'].includes(this.currentPath()));
   protected readonly searchResults = computed(() => {

@@ -368,7 +368,7 @@ export const masterCatalogs: readonly MasterCatalog[] = [
     { key: 'IsPayslipVisible', label: 'Show on payslip', type: 'boolean', required: false, initial: true, section: 'Inclusion rules' },
     { ...active(), section: 'Inclusion rules' },
   ] },
-  { table: 'OvertimeFormula', slug: 'overtime-formula', title: 'Over time formulas', group: 'Payroll and compliance', primary: 'FormulaName', shared: false, unique: [['FormulaName']],
+  { table: 'OvertimeFormula', slug: 'overtime-formula', title: 'Overtime formulas', group: 'Payroll and compliance', primary: 'FormulaName', shared: false, unique: [['FormulaName']],
     guide: 'Masters → Over Time Formula Master; Heads → Over-time Formula (figure 17)', fields: [
     { key: 'FormulaName', label: 'OT formula name', type: 'text', required: true, maxLength: 200 },
     { key: 'WagesRateHeadId', label: 'Wages rate head', type: 'reference', required: true, reference: 'SalaryHead' },
@@ -376,7 +376,7 @@ export const masterCatalogs: readonly MasterCatalog[] = [
     { key: 'DenominatorBasis', label: 'Field 1 (days)', type: 'select', required: true, options: ['Days in month', '26', '30', 'Working days'], initial: 'Days in month' },
     { key: 'HoursBasis', label: 'Field 2 (hours)', type: 'select', required: true, options: ['Grade working hours', 'Shift hours', '8'], initial: 'Grade working hours' },
     { key: 'Factor', label: 'Factor', type: 'number', required: false, scale: 2, initial: '1' },
-    { key: 'FormulaExpression', label: 'Over time formula', type: 'textarea', required: false, initial: '(WAGES RATE × multiplier) / (Field1 × Field2 × factor)' },
+    { key: 'FormulaExpression', label: 'Overtime formula', type: 'textarea', required: false, initial: '(WAGES RATE × multiplier) / (Field1 × Field2 × factor)' },
     { key: 'RoundingMode', label: 'Rounding', type: 'select', required: false, options: ['Nearest', 'Up', 'Down', 'None'], initial: 'Nearest' },
     { key: 'ApprovalStatus', label: 'Approval status', type: 'select', required: true, options: ['Draft', 'Approved'], initial: 'Draft' },
     active(),

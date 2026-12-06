@@ -106,7 +106,7 @@ export const modules: Record<OperationKey, OperationModule> = {
   attendance: {
     title: 'Attendance', section: 'Workforce', description: 'Review daily time records and identify exceptions before payroll close.', collection: 'Attendance records', identityLabel: 'Employee', dateLabel: 'Work date', search: 'Search employee or ID', icon: 'clock',
     columns: [{ key: 'shift', label: 'Shift' }, { key: 'checkIn', label: 'Check-in' }, { key: 'checkOut', label: 'Check-out' }, { key: 'work', label: 'Worked', numeric: true }],
-    metrics: [{ label: 'Attendance records', icon: 'calendar', hint: 'Across the demo attendance log', tone: 'brand' }, { label: 'Present', icon: 'check-circle', statuses: ['Present'], hint: 'Completed attendance records', tone: 'success' }, { label: 'Exceptions', icon: 'triangle-alert', statuses: ['Late arrival', 'Missing punch'], hint: 'Late arrivals and missing punches', tone: 'warning' }],
+    metrics: [{ label: 'Attendance records', icon: 'calendar', hint: 'Across daily attendance records', tone: 'brand' }, { label: 'Present', icon: 'check-circle', statuses: ['Present'], hint: 'Completed attendance records', tone: 'success' }, { label: 'Exceptions', icon: 'triangle-alert', statuses: ['Late arrival', 'Missing punch'], hint: 'Late arrivals and missing punches', tone: 'warning' }],
     related: [{ label: 'Monthly register', route: '/attendance/register', icon: 'grid' }, { label: 'Review approvals', route: '/approvals', icon: 'clipboard-check' }],
     records: [
       { id: 'AD-5828', name: 'Ananya Sharma', context: 'EMP-1024 · Product', date: '2026-11-30', status: 'Present', fields: { shift: 'General', checkIn: '09:01', checkOut: '18:02', work: '8h 01m' } },
@@ -219,7 +219,7 @@ export const modules: Record<OperationKey, OperationModule> = {
   audit: {
     title: 'Audit log', section: 'Administration', description: 'Inspect recorded changes and their actors across the workspace.', collection: 'Audit events', identityLabel: 'Event', dateLabel: 'Event date', search: 'Search event, actor, or reference', icon: 'shield',
     columns: [{ key: 'actor', label: 'Actor' }, { key: 'record', label: 'Record' }, { key: 'module', label: 'Module' }],
-    metrics: [{ label: 'Audit events', icon: 'shield', hint: 'Across the demo audit log', tone: 'brand' }, { label: 'Succeeded', icon: 'check-circle', statuses: ['Succeeded'], hint: 'Events with a completed outcome', tone: 'success' }, { label: 'Denied', icon: 'triangle-alert', statuses: ['Denied'], hint: 'Events blocked by access controls', tone: 'warning' }],
+    metrics: [{ label: 'Audit events', icon: 'shield', hint: 'Across recorded workspace events', tone: 'brand' }, { label: 'Succeeded', icon: 'check-circle', statuses: ['Succeeded'], hint: 'Events with a completed outcome', tone: 'success' }, { label: 'Denied', icon: 'triangle-alert', statuses: ['Denied'], hint: 'Events blocked by access controls', tone: 'warning' }],
     records: [
       { id: 'AUD-714', name: 'Leave request approved', context: 'Approval decision', date: '2026-11-30', status: 'Succeeded', fields: { actor: 'Neha Kapoor', record: 'LV-1046', module: 'Leave' } },
       { id: 'AUD-713', name: 'Payroll register access', context: 'Report access', date: '2026-11-28', status: 'Denied', fields: { actor: 'Rohan Mehta', record: 'RP-102', module: 'Reports' } },

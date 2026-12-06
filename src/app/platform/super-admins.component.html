@@ -24,8 +24,13 @@
   <section appPanel class="plan-card" aria-labelledby="created-account-title">
     <h2 id="created-account-title">Super admin created</h2>
     <p role="status">{{ account.email }} can sign in to the super admin console using this demo access code. Copy it now.</p>
-    <div class="ui-field"><label for="platform-admin-code">Demo access code</label><input appControl id="platform-admin-code" readonly [value]="account.code"></div>
-    <button appButton="secondary" type="button" (click)="created.set(null)">Done</button>
+    <div class="ui-field"><label for="platform-admin-code">Demo access code</label><input #codeInput appControl id="platform-admin-code" readonly [value]="account.code"></div>
+    <div class="filters">
+      <button appButton="primary" type="button" (click)="copyCode(codeInput)">
+        @if (copied()) { <app-icon name="check" /> Copied } @else { Copy code }
+      </button>
+      <button appButton="secondary" type="button" (click)="created.set(null)">Done</button>
+    </div>
   </section>
 }
 

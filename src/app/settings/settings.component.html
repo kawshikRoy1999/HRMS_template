@@ -151,7 +151,7 @@
               <li><button type="button" [class.current]="role.id === roleId()" [attr.aria-current]="role.id === roleId() ? 'true' : null" (click)="roleId.set(role.id); error.set('')">
                 <span class="pick-title"><strong>{{ role.name }}</strong><span class="chip" [class.muted-chip]="!role.builtIn">{{ role.builtIn ? 'Built-in' : 'Custom' }}</span></span>
                 <small>{{ role.description }}</small>
-                <small class="count-line">{{ roleUsers().get(role.id) ?? 0 }} users · {{ role.scope }}</small>
+                <small class="count-line">{{ roleUsers().get(role.id) ?? 0 }} {{ (roleUsers().get(role.id) ?? 0) === 1 ? 'user' : 'users' }} · {{ role.scope }}</small>
               </button></li>
             }
           </ul>

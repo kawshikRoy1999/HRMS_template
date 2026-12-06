@@ -123,11 +123,12 @@ export class DashboardComponent {
   protected readonly queues = computed(() => {
     const company = this.companyId();
     const payroll = this.novemberPayroll();
-    const pendingLeave = this.operations.records(company, 'leave').filter(record => record.status === 'Pending').length;
-    const missingPunch = this.operations.records(company, 'attendance').filter(record => record.status === 'Missing punch').length;
+    const pendingApprovals = this.operations.records(company, 'approvals').filter(record => record.status === 'Pending');
+    const pendingLeave = pendingApprovals.filter(record => record.id.startsWith('LV-')).length;
+    const pendingAttendance = pendingApprovals.length - pendingLeave;
     return [
-      { label: 'Leave requests', detail: 'Awaiting approval', count: pendingLeave, icon: 'calendar', theme: 'brand', route: '/leave', query: { status: 'Pending' } },
-      { label: 'Attendance corrections', detail: 'Missing punches to review', count: missingPunch, icon: 'clock', theme: 'warning', route: '/attendance', query: { status: 'Missing punch' } },
+      { label: pendingLeave === 1 ? 'Leave request' : 'Leave requests', detail: 'Awaiting approval', count: pendingLeave, icon: 'calendar', theme: 'brand', route: '/leave', query: { status: 'Pending' } },
+      { label: pendingAttendance === 1 ? 'Attendance correction' : 'Attendance corrections', detail: pendingAttendance === 1 ? 'Exception to review' : 'Exceptions to review', count: pendingAttendance, icon: 'clock', theme: 'warning', route: '/approvals', query: { status: 'Pending' } },
       { label: 'Payroll review', detail: 'November 2026 pay run', count: payroll && ['Draft', 'In review'].includes(payroll.status) ? 1 : 0, icon: 'wallet', theme: 'info', route: '/payroll', query: { record: payroll?.id } },
     ].filter(queue => queue.count > 0 && this.workspace.entitled(moduleForRoute(queue.route)?.key));
   });
@@ -148,7 +149,7 @@ export class DashboardComponent {
       ...(anniversaries.length ? [{ icon: 'star', theme: 'brand', title: 'Work anniversary', detail: anniversaries.map(employee => `${employee.firstName} ${employee.lastName}`).join(', ') + ' · this month' }] : []),
       ...(joiners.length ? [{ icon: 'user-plus', theme: 'success', title: `${joiners.length} new ${joiners.length === 1 ? 'joiner' : 'joiners'}`, detail: 'Onboarding in progress' }] : []),
       { icon: 'calendar', theme: 'info', title: 'Christmas holiday', detail: 'Friday, 25 Dec · all branches' },
-      { icon: 'lock', theme: 'warning', title: 'Attendance lock', detail: 'November locks on 2 Dec for payroll' },
+      { icon: 'lock', theme: 'warning', title: 'Attendance lock', detail: 'November attendance closes 2 Dec for December payroll' },
     ];
   });
 

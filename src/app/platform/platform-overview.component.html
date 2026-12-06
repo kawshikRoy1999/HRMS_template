@@ -27,7 +27,7 @@
       <app-select-field>
         <select #revenueMonth appControl aria-label="Inspect revenue month" [value]="activeMonth().key"
           (change)="selectedMonth.set(revenueMonth.value)">
-          @for (month of trend(); track month.key) { <option [value]="month.key">{{ month.description }}</option> }
+          @for (month of trend(); track month.key) { <option [value]="month.key" [selected]="month.key === activeMonth().key">{{ month.description }}</option> }
         </select>
       </app-select-field>
     </div>

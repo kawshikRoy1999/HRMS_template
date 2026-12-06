@@ -61,7 +61,7 @@ export class PlatformOverviewComponent {
     const months = Array.from({ length: 12 }, (_, index) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11 + index, 1)));
     const values = months.map(month => {
       const key = month.toISOString().slice(0, 7);
-      return this.clients().filter(row => row.client.startDate && row.client.startDate.slice(0, 7) <= key && row.client.status !== 'Cancelled')
+      return this.clients().filter(row => row.client.startDate && row.client.startDate.slice(0, 7) <= key && row.client.status === 'Active')
         .reduce((sum, row) => sum + monthlyRevenue(row.client.planId, row.client.seats, row.client.billingCycle), 0);
     });
     return months.map((month, index) => ({

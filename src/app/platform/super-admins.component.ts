@@ -3,12 +3,13 @@ import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
 import { formatDate } from '../core/date-format';
+import { IconComponent } from '../shared/icon.component';
 import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { PlatformAdminStore } from './platform-admin.store';
 
 @Component({
   selector: 'app-super-admins',
-  imports: [AlertComponent, PageHeaderDirective, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, DataTableComponent],
+  imports: [AlertComponent, PageHeaderDirective, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, DataTableComponent],
   templateUrl: './super-admins.component.html',
   styleUrl: './platform.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,12 +21,25 @@ export class SuperAdminsComponent {
   protected readonly creating = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
+  protected readonly copied = signal(false);
   protected readonly created = signal<{ email: string; code: string } | null>(null);
 
   protected start(): void {
     this.created.set(null);
+    this.copied.set(false);
     this.error.set('');
     this.creating.set(true);
+  }
+
+  protected async copyCode(input: HTMLInputElement): Promise<void> {
+    input.focus();
+    input.select();
+    try {
+      await input.ownerDocument.defaultView?.navigator.clipboard?.writeText(input.value);
+    } catch {
+      input.ownerDocument.execCommand?.('copy');
+    }
+    this.copied.set(true);
   }
 
   protected async save(event: Event, name: HTMLInputElement, email: HTMLInputElement): Promise<void> {
@@ -45,6 +59,7 @@ export class SuperAdminsComponent {
         email.focus();
         return;
       }
+      this.copied.set(false);
       this.created.set({ email: email.value.trim().toLowerCase(), code });
       this.creating.set(false);
     } catch {

@@ -26,7 +26,7 @@ export const moduleGuard: CanActivateFn = route => {
           <p>It isn’t available in this version yet. Everything else in your plan works as normal.</p>
         } @else {
           <h1 id="not-included-title">{{ module()?.label ?? 'This module' }} isn’t part of your subscription</h1>
-          <p>{{ client().name }} is on the {{ plan()?.name ?? 'current' }} plan, which doesn’t include {{ module()?.label ?? 'this module' }}. To add it, your client owner can contact the {{ brandName }} account manager.</p>
+          <p>{{ client().name }} is on the {{ plan()?.name ?? 'current' }} plan, which doesn’t include {{ module()?.label ?? 'this module' }}. Contact your {{ brandName }} account manager to add it to your subscription.</p>
         }
         <div class="actions">
           <a appButton="primary" routerLink="/overview"><app-icon name="home" /> Go to overview</a>
@@ -47,6 +47,9 @@ export class ModuleUnavailableComponent {
   private readonly params = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
   protected readonly brandName = brand.name;
   protected readonly client = this.workspace.client;
-  protected readonly module = computed(() => moduleByKey(this.params().get('module') ?? ''));
+  protected readonly module = computed(() => {
+    const key = this.params().get('module') ?? '';
+    return moduleByKey(key) ?? moduleForRoute(key);
+  });
   protected readonly plan = computed(() => planById(this.client().planId));
 }

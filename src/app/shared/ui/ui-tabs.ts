@@ -50,6 +50,14 @@ export class TabsComponent {
     let previous: string | undefined;
     afterRenderEffect(onCleanup => {
       const selected = this.selected();
+      const activeTab = this.host.nativeElement.querySelector<HTMLElement>(`#${CSS.escape(`${this.idPrefix()}-tab-${selected}`)}`);
+      const tablist = activeTab?.parentElement;
+      if (activeTab && tablist && tablist.scrollWidth > tablist.clientWidth) {
+        const listRect = tablist.getBoundingClientRect();
+        const tabRect = activeTab.getBoundingClientRect();
+        if (tabRect.left < listRect.left) tablist.scrollLeft += tabRect.left - listRect.left - 4;
+        else if (tabRect.right > listRect.right) tablist.scrollLeft += tabRect.right - listRect.right + 4;
+      }
       const changed = previous !== undefined && previous !== selected;
       previous = selected;
       if (!changed) return;
