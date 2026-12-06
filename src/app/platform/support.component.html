@@ -22,10 +22,10 @@
                 <tr>
                   <td><strong>{{ ticket.subject }}</strong><small class="sub">{{ ticket.id }} · {{ ticket.raisedBy }}</small></td>
                   <td>{{ ticket.clientName }}</td>
-                  <td><app-status [tone]="ticket.priority === 'Urgent' || ticket.priority === 'High' ? 'danger' : 'neutral'">{{ ticket.priority }}</app-status></td>
+                  <td><app-status [tone]="priorityTone(ticket.priority)">{{ ticket.priority }}</app-status></td>
                   <td>{{ formatDate(ticket.createdAt) }}</td>
                   <td>{{ ticket.assignee || 'Unassigned' }}</td>
-                  <td><app-select-field><select appControl [attr.aria-label]="'Status of ' + ticket.id" [ngModel]="ticket.status" (ngModelChange)="setStatus(ticket, $event)" [appSelectOptions]="statuses"></select></app-select-field></td>
+                  <td><app-select-field><select appControl class="ui-status-select" [attr.data-tone]="statusTone(ticket.status)" [attr.aria-label]="'Status of ' + ticket.id" [ngModel]="ticket.status" (ngModelChange)="setStatus(ticket, $event)" [appSelectOptions]="statuses"></select></app-select-field></td>
                 </tr>
               }
             </tbody>

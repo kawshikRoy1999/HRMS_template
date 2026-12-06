@@ -37,7 +37,7 @@ export class AttendanceRegisterComponent {
   protected readonly month = signal(Number(TODAY.slice(8, 10)) <= 5
     ? new Date(Date.UTC(Number(TODAY.slice(0, 4)), Number(TODAY.slice(5, 7)) - 2, 1)).toISOString().slice(0, 7)
     : TODAY.slice(0, 7));
-  protected readonly feedback = signal('');
+  protected readonly feedback = signal<{ text: string; tone: 'success' | 'danger' } | null>(null);
   private readonly revision = signal(0);
 
   private readonly storeKey = computed(() => `hr-xpert.attendance-register.v1.${this.workspace.company().id}`);
@@ -101,7 +101,7 @@ export class AttendanceRegisterComponent {
     const next = new Date(Date.UTC(year, month - 1 + by, 1)).toISOString().slice(0, 7);
     if (next > TODAY.slice(0, 7)) return;
     this.month.set(next);
-    this.feedback.set('');
+    this.feedback.set(null);
   }
 
   /** Cycles a working-day cell through present, late, absent and leave. Locked months can't change. */
@@ -133,9 +133,9 @@ export class AttendanceRegisterComponent {
     try {
       localStorage.setItem(this.storeKey(), JSON.stringify(value));
       this.revision.update(current => current + 1);
-      this.feedback.set(message);
+      this.feedback.set({ text: message, tone: 'success' });
     } catch {
-      this.feedback.set('This browser could not save the change.');
+      this.feedback.set({ text: 'This browser could not save the change.', tone: 'danger' });
     }
   }
 }

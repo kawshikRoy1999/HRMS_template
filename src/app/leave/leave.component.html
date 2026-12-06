@@ -53,8 +53,8 @@
       @if (tab() === 'Pending' && visible().length) {
         <label class="select-all"><input type="checkbox" [checked]="allSelected()" (change)="toggleAll($any($event.target).checked)"> Select all</label>
         <span class="spacer"></span>
-        <button type="button" appButton="secondary" [disabled]="!selected().size" (click)="decide([...selected()], 'Declined')">Decline selected</button>
-        <button type="button" appButton="primary" [disabled]="!selected().size" (click)="decide([...selected()], 'Approved')">Approve selected @if (selected().size) { ({{ selected().size }}) }</button>
+        <button type="button" appButton="danger" [disabled]="!selected().size" (click)="decide([...selected()], 'Declined')">Decline selected</button>
+        <button type="button" appButton="success" [disabled]="!selected().size" (click)="decide([...selected()], 'Approved')">Approve selected @if (selected().size) { ({{ selected().size }}) }</button>
       }
       @if (tab() === 'balances') { <span class="spacer"></span><button type="button" appButton="secondary" (click)="export()"><app-icon name="download" /> Export</button> }
       @if (tab() === 'calendar') {
@@ -94,14 +94,14 @@
                 @for (row of calendarRows(); track row.name) {
                   <tr><th scope="row" class="who">{{ row.name }}</th>
                     @for (cell of row.cells; track cell.date) {
-                      <td class="day" [class.off]="cell.off || cell.holiday" [class.today]="cell.today">@if (cell.request) { <span class="pill" [attr.data-code]="cell.code" [class.pending]="cell.request.status === 'Pending'" [title]="cell.request.type + ' · ' + cell.request.status">{{ cell.code }}</span> }</td>
+                      <td class="day" [class.off]="cell.off || cell.holiday" [class.today]="cell.today">@if (cell.request) { <span class="pill ui-tone" [attr.data-tone]="cell.request.status === 'Pending' ? 'warning' : 'info'" [class.pending]="cell.request.status === 'Pending'" [title]="cell.request.type + ' · ' + cell.request.status">{{ cell.code }}</span> }</td>
                     }
                   </tr>
                 }
               </tbody>
             </table>
           </app-data-table>
-          <p class="legend">@for (type of types; track type.code) { <span><span class="pill" [attr.data-code]="type.code">{{ type.code }}</span> {{ type.name }}</span> } <span><span class="pill pending">CL</span> Pending</span></p>
+          <p class="legend">@for (type of types; track type.code) { <span><span class="pill ui-tone" data-tone="info">{{ type.code }}</span> {{ type.name }}</span> } <span><span class="pill ui-tone pending" data-tone="warning">CL</span> Pending</span></p>
         } @else { <p class="empty">Nobody has leave in {{ calendarTitle() }}.</p> }
       }
       @default {
@@ -112,15 +112,15 @@
                 @if (tab() === 'Pending') { <input type="checkbox" [attr.aria-label]="'Select ' + request.name" [checked]="selected().has(request.id)" (change)="toggle(request.id, $any($event.target).checked)"> }
                 <span class="avatar" aria-hidden="true">{{ initials(request.name) }}</span>
                 <span class="who"><strong>{{ request.name }}</strong><small class="sub">{{ request.team }}@if (request.byHr) { · applied by HR }</small></span>
-                <span class="pill wide" [attr.data-code]="code(request.type)">{{ request.type }}</span>
+                <span class="pill ui-tone wide" data-tone="info">{{ request.type }}</span>
                 <span class="when"><strong>{{ range(request) }}</strong><small class="sub">{{ request.session === 'Full day' ? request.days + (request.days === 1 ? ' day' : ' days') : request.session }}</small></span>
                 <span class="reason" [title]="request.reason">{{ request.reason || '—' }}</span>
                 @if (tab() === 'Pending') {
                   <span class="actions">
-                    <button type="button" appButton="secondary" (click)="decide([request.id], 'Declined')">Decline</button>
-                    <button type="button" appButton="primary" (click)="decide([request.id], 'Approved')">Approve</button>
+                    <button type="button" appButton="danger" (click)="decide([request.id], 'Declined')">Decline</button>
+                    <button type="button" appButton="success" (click)="decide([request.id], 'Approved')">Approve</button>
                   </span>
-                } @else { <app-status [tone]="request.status === 'Approved' ? 'success' : 'neutral'">{{ request.status }}</app-status> }
+                } @else { <app-status [status]="request.status" /> }
               </li>
             }
           </ul>

@@ -5,6 +5,20 @@ import { monthAndYear, paddedDay, parseDateOnly, formatDate } from '../../src/ap
 import { readStoredJson, writeStoredJson } from '../../src/app/core/browser-storage.ts';
 import { pageCount, pageOffset } from '../../src/app/shared/ui/pagination.ts';
 import { matchesOption, normalizeOptions } from '../../src/app/shared/ui/select-options.ts';
+import { recordStatusTone } from '../../src/app/shared/ui/status-tone.ts';
+
+test('record statuses carry the same meaning across modules', () => {
+  const examples = {
+    Active: 'success', Approved: 'success', Present: 'success', Resolved: 'success',
+    Pending: 'warning', 'In review': 'warning', 'Late arrival': 'warning', 'Waiting on client': 'warning',
+    Declined: 'danger', Rejected: 'danger', Failed: 'danger', Suspended: 'danger',
+    Scheduled: 'info', 'On leave': 'info', 'In progress': 'info', Trial: 'info',
+    Draft: 'neutral', Disabled: 'neutral', 'Custom status': 'neutral', constructor: 'neutral',
+  };
+  for (const [label, tone] of Object.entries(examples)) {
+    assert.equal(recordStatusTone(` ${label.toUpperCase()} `), tone);
+  }
+});
 
 test('legacy workspace formatting still uses en-IN and UTC', () => {
   const date = parseDateOnly('2026-01-02');

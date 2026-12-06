@@ -35,7 +35,7 @@ export interface DataTableColumn<Row> {
           </tr></thead>
           <tbody>
             @if (loading() || error()) {
-              <tr><td [attr.colspan]="tableColumns.length"><span role="status">{{ error() || 'Loading records…' }}</span></td></tr>
+              <tr><td [attr.colspan]="tableColumns.length"><span role="status" [class.ui-table-loading]="loading() && !error()">{{ error() || 'Loading records…' }}</span></td></tr>
             } @else {
               @for (row of rows(); track identify(row)) {
                 <tr>

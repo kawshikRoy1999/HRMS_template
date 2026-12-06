@@ -21,13 +21,12 @@
     <div class="console-badge"><span class="console-icon"><app-icon name="shield" /></span><span><strong>{{ isPlatformOwner() ? 'Platform owner' : 'Super admin' }}</strong><small>{{ isPlatformOwner() ? 'All companies' : 'Your companies' }}</small></span></div>
   } @else {
   <div class="company-control" data-shell-popover="company">
-    <button class="company-button" type="button" aria-label="Switch company" [attr.aria-description]="'Current company: ' + company().name" [attr.aria-controls]="popover() === 'company' ? 'company-options' : null" [attr.aria-expanded]="popover() === 'company'" (click)="togglePopover('company')">
+    <button class="company-button" type="button" aria-label="Switch company" [attr.aria-description]="'Current company: ' + company().name" aria-controls="company-options" [attr.aria-expanded]="popover() === 'company'" (click)="togglePopover('company')">
       <span class="company-icon" [attr.data-accent]="company().accent">{{ company().initials }}</span>
       <span class="company-name"><strong [title]="company().name">{{ company().name }}</strong><small [title]="client().name">{{ client().name }}</small></span>
       <app-icon name="chevrons-up-down" />
     </button>
-    @if (popover() === 'company') {
-      <div class="popover company-popover" id="company-options" role="group" [attr.aria-label]="client().name + ' companies'">
+      <div class="popover company-popover" id="company-options" role="group" [attr.aria-label]="client().name + ' companies'" [inert]="popover() !== 'company'">
         <p class="popover-caption">{{ client().name }} · {{ planName() }} plan</p>
         @for (option of companies(); track option.id) {
           <button type="button" [class.selected]="option.id === company().id" [attr.aria-pressed]="option.id === company().id" (click)="switchCompany(option)">
@@ -37,7 +36,6 @@
           </button>
         }
       </div>
-    }
   </div>
   }
 
@@ -101,36 +99,38 @@
 
         @if (!consoleMode()) {
         <div class="topbar-popover" data-shell-popover="notifications">
-          <button appButton="quiet" iconOnly class="notification-button" type="button" [attr.aria-label]="unreadCount() ? 'Notifications, ' + unreadCount() + ' unread' : 'Notifications'" [attr.aria-controls]="popover() === 'notifications' ? 'notification-panel' : null" [attr.aria-expanded]="popover() === 'notifications'" (click)="togglePopover('notifications')">
+          <button appButton="quiet" iconOnly class="notification-button" type="button" [attr.aria-label]="unreadCount() ? 'Notifications, ' + unreadCount() + ' unread' : 'Notifications'" aria-controls="notification-panel" [attr.aria-expanded]="popover() === 'notifications'" (click)="togglePopover('notifications')">
             <app-icon name="bell" />
-            @if (unreadCount()) { <span class="notification-dot"></span> }
+            <span class="notification-dot" [class.is-unread]="unreadCount() > 0" aria-hidden="true"></span>
           </button>
-          @if (popover() === 'notifications') {
-            <section class="popover notifications-popover" id="notification-panel" aria-label="Notifications">
-              <div class="popover-heading"><h2>Notifications</h2>@if (unreadCount()) { <button type="button" (click)="markAllRead()">Mark all read</button> }</div>
+          <section class="popover notifications-popover" id="notification-panel" aria-labelledby="notification-heading" [inert]="popover() !== 'notifications'">
+            <div class="popover-heading">
+              <h2 id="notification-heading">Notifications</h2>
+              @if (notifications().length) { <button type="button" appButton="quiet" [attr.aria-disabled]="!unreadCount()" (click)="markAllRead()">Mark all read</button> }
+            </div>
+            <div class="notification-list">
               @for (notification of notifications(); track notification.id) {
                 <a [routerLink]="notification.path" [queryParams]="notification.query" class="notification" (click)="markRead(notification.id)">
-                  <span class="notification-icon" [attr.data-tone]="notification.tone"><app-icon [name]="notification.icon" /></span>
+                  <span class="notification-icon ui-tone" [attr.data-tone]="notification.tone"><app-icon [name]="notification.icon" /></span>
                   <span><strong>{{ notification.title }}</strong><small>{{ notification.detail }}</small></span>
-                  @if (!isRead(notification.id)) { <span class="unread-indicator" aria-label="Unread"></span> }
+                  <span class="unread-indicator" [class.is-unread]="!isRead(notification.id)" [attr.aria-hidden]="isRead(notification.id) ? 'true' : null"><span class="visually-hidden">Unread</span></span>
                 </a>
               } @empty {
                 <p class="popover-empty">No notifications for {{ company().name }}.</p>
               }
-            </section>
-          }
+            </div>
+          </section>
         </div>
 
         }
 
         <div class="topbar-popover profile-control" data-shell-popover="profile">
-          <button class="profile-button" type="button" [attr.aria-label]="user().name + ', account menu'" [attr.aria-controls]="popover() === 'profile' ? 'account-panel' : null" [attr.aria-expanded]="popover() === 'profile'" (click)="togglePopover('profile')">
+          <button class="profile-button" type="button" [attr.aria-label]="user().name + ', account menu'" aria-controls="account-panel" [attr.aria-expanded]="popover() === 'profile'" (click)="togglePopover('profile')">
             <span class="profile-avatar" aria-hidden="true">{{ user().initials }}</span>
             <span class="profile-copy"><strong>{{ user().name }}</strong><small>{{ user().role }}</small></span>
             <app-icon name="chevron-down" />
           </button>
-          @if (popover() === 'profile') {
-            <div class="popover profile-popover" id="account-panel">
+            <div class="popover profile-popover" id="account-panel" [inert]="popover() !== 'profile'">
               <div class="profile-menu-heading"><strong>{{ user().name }}</strong><small>{{ user().email }}</small>@if (!consoleMode()) { <small>{{ client().name }} · {{ company().shortName }}</small> }</div>
               @if (consoleMode()) {
                 <button type="button" (click)="signOut('superadmin')"><app-icon name="log-in" /> Sign out</button>
@@ -142,7 +142,6 @@
                 <button type="button" (click)="signOut('client')"><app-icon name="log-in" /> Sign out</button>
               }
             </div>
-          }
         </div>
       </div>
     </div>

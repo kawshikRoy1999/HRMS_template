@@ -9,7 +9,8 @@ import { IconComponent } from '../shared/icon.component';
 import { WorkspaceService } from '../shared/workspace.service';
 import { OperationAction, OperationKey, OperationRecord, modules } from './operation-data';
 import { OperationStatusService } from './operation-status.service';
-import { ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, StatusTone, PageHeaderDirective } from '../shared/ui/ui-primitives';
+import { ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
+import { recordStatusTone, type StatusTone } from '../shared/ui/status-tone';
 import { SearchFieldComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
 import { PaginationComponent, SortButtonComponent, TableFooterDirective } from '../shared/ui/ui-table';
 
@@ -41,6 +42,7 @@ export class OperationsComponent {
   readonly module = modules[this.moduleKey];
   readonly confirming = signal<OperationAction | null>(null);
   readonly feedback = signal('');
+  readonly feedbackTone = signal<StatusTone>('success');
   readonly records = computed(() => this.operations.records(this.workspace.company().id, this.moduleKey));
   readonly statuses = computed(() => this.records().length
     ? Array.from(new Set([
@@ -123,13 +125,6 @@ export class OperationsComponent {
     }));
   }
 
-  statusTone(status: string): StatusTone {
-    if (['Active', 'Acknowledged', 'Approved', 'Available', 'Completed', 'Generated', 'Paid', 'Passed', 'Present', 'Settled', 'Succeeded'].includes(status)) return 'success';
-    if (['Draft', 'Late arrival', 'Pending', 'Ready'].includes(status)) return 'warning';
-    if (['Declined', 'Denied', 'Failed', 'Missing punch'].includes(status)) return 'danger';
-    if (['In review', 'Issued', 'Locked', 'On leave'].includes(status)) return 'brand';
-    return 'neutral';
-  }
 
   filter(key: 'search' | 'status' | 'period', value: string): void {
     this.updateQuery({ [key]: value || null, page: null });
@@ -178,6 +173,7 @@ export class OperationsComponent {
     if (record.status !== action.from) return;
     const saved = this.operations.update(this.workspace.company().id, record.id, action.to);
     this.confirming.set(null);
+    this.feedbackTone.set(saved ? recordStatusTone(action.to) : 'warning');
     this.feedback.set(`${record.id} was marked ${action.to.toLowerCase()}.${saved ? '' : ' This change is saved until the workspace is refreshed.'}`);
     this.focusDetail('[data-action-feedback]');
   }

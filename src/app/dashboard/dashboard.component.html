@@ -74,7 +74,7 @@
           }
         </ul>
       }
-      @if (decisionNote()) { <p class="decision-note" role="status">{{ decisionNote() }}</p> }
+      @if (decisionNote(); as note) { <p class="decision-note ui-tone" [attr.data-tone]="note.tone" role="status">{{ note.text }}</p> }
       @if (waiting().length) {
         <ul class="people-list decision-list">
           @for (item of waiting(); track item.id) {
@@ -82,8 +82,8 @@
               <span class="activity-avatar" aria-hidden="true">{{ initials(item.name) }}</span>
               <span class="person-copy"><strong>{{ item.name }}</strong><small>{{ item.fields['type'] }}@if (item.fields['days']) { · {{ item.fields['days'] }} }@if (item.fields['amount']) { · {{ item.fields['amount'] }} }</small></span>
               <span class="row-buttons">
-                <button type="button" appButton="secondary" (click)="decide(item.id, item.name, 'Declined')" [attr.aria-label]="'Decline ' + item.name">Decline</button>
-                <button type="button" appButton="primary" (click)="decide(item.id, item.name, 'Approved')" [attr.aria-label]="'Approve ' + item.name">Approve</button>
+                <button type="button" appButton="danger" (click)="decide(item.id, item.name, 'Declined')" [attr.aria-label]="'Decline ' + item.name">Decline</button>
+                <button type="button" appButton="success" (click)="decide(item.id, item.name, 'Approved')" [attr.aria-label]="'Approve ' + item.name">Approve</button>
               </span>
             </li>
           }
@@ -105,7 +105,7 @@
       @if (outToday().length) {
         <ul class="people-list">
           @for (item of outToday(); track item.name) {
-            <li><span class="activity-avatar" aria-hidden="true">{{ initials(item.name) }}</span><span class="person-copy"><strong>{{ item.name }}</strong><small>{{ item.team }}</small></span><span class="leave-chip" [attr.data-type]="item.type">{{ item.type }}</span></li>
+            <li><span class="activity-avatar" aria-hidden="true">{{ initials(item.name) }}</span><span class="person-copy"><strong>{{ item.name }}</strong><small>{{ item.team }}</small></span><span class="leave-chip ui-tone" data-tone="info">{{ item.type }}</span></li>
           }
         </ul>
       } @else { <div class="dashboard-empty"><strong>Everyone is in</strong><p>No approved leave today.</p></div> }

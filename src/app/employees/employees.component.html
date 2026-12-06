@@ -144,7 +144,7 @@
             <app-status tone="danger">Employee left</app-status>
             <span class="left-date">Left on {{ leavingDate() | date:'d MMM y' }}</span>
           } @else {
-            <app-status [tone]="statusTone(person.status)">{{ person.status }}</app-status>
+            <app-status [status]="person.status" />
             @if (leavingDate()) { <span class="left-date">Leaving on {{ leavingDate() | date:'d MMM y' }}</span> }
           }
         </div>
@@ -215,7 +215,7 @@
                             <td>{{ assignment.department }}</td>
                             <td>{{ assignment.designation }}</td>
                             <td>{{ reportingName(assignment.reportingTo) || '—' }}</td>
-                            <td><app-status [tone]="assignmentTone(assignmentState(assignment))">{{ assignmentState(assignment) }}</app-status></td>
+                            <td><app-status [status]="assignmentState(assignment)" /></td>
                           </tr>
                         }
                       </tbody>
@@ -334,7 +334,7 @@
                   <td>{{ person.department }}</td>
                   <td>{{ person.branch }}</td>
                   <td class="date-cell">{{ person.dateOfJoining | date:'d MMM y' }}</td>
-                  <td><app-status [tone]="statusTone(person.status)">{{ person.status }}</app-status></td>
+                  <td><app-status [status]="person.status" /></td>
                 </tr>
               }
             </tbody>

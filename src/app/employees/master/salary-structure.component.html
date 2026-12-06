@@ -101,7 +101,7 @@
         <section appPanel class="heads-panel" [attr.aria-labelledby]="'salary-view-' + list.key">
           <header class="heads-header">
             <h3 [id]="'salary-view-' + list.key">{{ list.title }}</h3>
-            <app-status [tone]="structureState(structure) === 'Current' ? 'success' : structureState(structure) === 'Scheduled' ? 'brand' : 'neutral'">{{ structureState(structure) }}</app-status>
+            <app-status [status]="structureState(structure)" />
           </header>
           <app-data-table [label]="list.title" minWidth="260px">
             <table>

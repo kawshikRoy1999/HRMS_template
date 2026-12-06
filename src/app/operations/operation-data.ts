@@ -1,4 +1,5 @@
 import { GuideOperationKey, guideModules } from './operation-guide-data';
+import type { ButtonVariant } from '../shared/ui/ui-primitives';
 
 export type OperationKey = 'attendance' | 'leave' | 'payroll' | 'approvals' | 'compliance' | 'finance' | 'assets' | 'people' | 'reports' | 'settings' | 'integrations' | 'audit' | 'self-service' | 'shifts' | 'onboarding' | 'documents' | 'exit' | 'helpdesk' | 'recruitment' | GuideOperationKey;
 
@@ -31,7 +32,7 @@ export interface OperationAction {
   from: string;
   to: string;
   description: string;
-  tone?: 'secondary';
+  tone?: ButtonVariant;
 }
 
 export interface OperationModule {
@@ -51,8 +52,8 @@ export interface OperationModule {
 }
 
 const decisions: OperationAction[] = [
-  { label: 'Decline request', from: 'Pending', to: 'Declined', description: 'The request will leave the pending queue and be marked declined.', tone: 'secondary' },
-  { label: 'Approve request', from: 'Pending', to: 'Approved', description: 'The request will leave the pending queue and be marked approved.' },
+  { label: 'Decline request', from: 'Pending', to: 'Declined', description: 'The request will leave the pending queue and be marked declined.', tone: 'danger' },
+  { label: 'Approve request', from: 'Pending', to: 'Approved', description: 'The request will leave the pending queue and be marked approved.', tone: 'success' },
 ];
 
 const leaveRequests: OperationRecord[] = [
@@ -98,7 +99,7 @@ export const modules: Record<OperationKey, OperationModule> = {
       { label: 'Move to screening', from: 'Applied', to: 'Screening', description: 'The candidate is shortlisted for a screening call.' },
       { label: 'Schedule interview', from: 'Screening', to: 'Interview', description: 'The candidate moves to the interview stage.' },
       { label: 'Send offer', from: 'Interview', to: 'Offer sent', description: 'An offer letter is generated from the Documents templates.' },
-      { label: 'Reject', from: 'Interview', to: 'Rejected', description: 'The candidate is closed with a regret email.', tone: 'secondary' },
+      { label: 'Reject', from: 'Interview', to: 'Rejected', description: 'The candidate is closed with a regret email.', tone: 'danger' },
     ],
     related: [{ label: 'Onboarding', route: '/onboarding', icon: 'user-plus' }],
   },
@@ -280,7 +281,12 @@ export const modules: Record<OperationKey, OperationModule> = {
       { id: 'EX-068', name: 'Neha Gupta', context: 'Finance · Ahmedabad', date: '2026-12-05', status: 'Clearance', fields: { reason: 'Career change', clearance: '5 / 6', reviewer: 'Neha Kapoor' } },
       { id: 'EX-064', name: 'Kavya Bose', context: 'Finance · Ahmedabad', date: '2026-11-15', status: 'Settled', fields: { reason: 'Personal', clearance: '6 / 6', reviewer: 'Neha Kapoor' } },
     ],
-    actions: [{ label: 'Decline resignation', from: 'Pending', to: 'Withdrawn', description: 'The resignation is withdrawn after discussion.', tone: 'secondary' }, { label: 'Accept resignation', from: 'Pending', to: 'Notice period', description: 'The notice period starts and clearance tasks are created.' }, { label: 'Start clearance', from: 'Notice period', to: 'Clearance', description: 'IT, finance, admin and manager clearances are requested.' }, { label: 'Hand off to payroll', from: 'Clearance', to: 'Settled', description: 'Full and final settlement is sent to payroll.' }],
+    actions: [
+      { label: 'Decline resignation', from: 'Pending', to: 'Withdrawn', description: 'The resignation is withdrawn after discussion.', tone: 'danger' },
+      { label: 'Accept resignation', from: 'Pending', to: 'Notice period', description: 'The notice period starts and clearance tasks are created.', tone: 'success' },
+      { label: 'Start clearance', from: 'Notice period', to: 'Clearance', description: 'IT, finance, admin and manager clearances are requested.' },
+      { label: 'Hand off to payroll', from: 'Clearance', to: 'Settled', description: 'Full and final settlement is sent to payroll.' },
+    ],
     related: [{ label: 'Assets to recover', route: '/assets', icon: 'box' }],
   },
   helpdesk: {

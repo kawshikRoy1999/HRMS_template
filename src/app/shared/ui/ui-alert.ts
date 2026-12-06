@@ -2,9 +2,7 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, 
 import { IconComponent } from '../icon.component';
 import { ButtonDirective, StatusTone } from './ui-primitives';
 
-type AlertTone = StatusTone | 'info';
-
-const toneIcons: Record<AlertTone, string> = {
+const toneIcons: Record<StatusTone, string> = {
   neutral: 'info-mark',
   brand: 'info-mark',
   info: 'info-mark',
@@ -32,7 +30,7 @@ const toneIcons: Record<AlertTone, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AlertComponent {
-  readonly tone = input<AlertTone>('info');
+  readonly tone = input<StatusTone>('info');
   readonly heading = input('');
   readonly icon = input('');
   readonly dismissible = input(false, { transform: booleanAttribute });

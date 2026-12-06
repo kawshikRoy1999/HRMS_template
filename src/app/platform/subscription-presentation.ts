@@ -1,11 +1,5 @@
 import { formatDate } from '../core/date-format';
-import type { StatusTone } from '../shared/ui/ui-primitives';
-import type { ClientStatus } from './platform-catalog';
 import { daysUntil, type Client } from './tenant.store';
-
-export function statusTone(status: ClientStatus): StatusTone {
-  return status === 'Active' ? 'success' : status === 'Trial' ? 'brand' : status === 'Suspended' ? 'warning' : 'danger';
-}
 
 /** Days left before a trial ends or a subscription renews, as a short phrase. */
 export function dueLabel(client: Client): { date: string; detail: string; urgent: boolean } {

@@ -24,11 +24,6 @@
 .record-link:hover { text-decoration: underline; }
 .record-context { display: block; color: var(--muted); font-size: var(--font-size-11); font-weight: 450; line-height: 1.25; }
 .record-date { white-space: nowrap; }
-[data-tone='brand'] { color: var(--tone-brand-text); background: var(--gradient-brand-soft); }
-[data-tone='success'] { color: var(--success); background: var(--success-bg); }
-[data-tone='warning'] { color: var(--warning); background: var(--warning-bg); }
-[data-tone='danger'] { color: var(--error); background: var(--error-bg); }
-[data-tone='neutral'] { color: var(--muted); background: var(--canvas); }
 
 .empty-state { display: grid; justify-items: center; padding: 22px var(--panel-padding, 14px); border-top: 1px solid var(--border); text-align: center; }
 .empty-state h3 { margin: 6px 0 2px; font-size: var(--font-size-14); }

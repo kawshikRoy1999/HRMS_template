@@ -76,7 +76,7 @@
                 <button type="button" appButton="quiet" iconOnly [disabled]="!document.dataUrl" [attr.aria-label]="'Show ' + document.particulars" (click)="show(document)"><app-icon name="eye" /></button>
                 <button type="button" appButton="quiet" iconOnly [disabled]="!document.dataUrl" [attr.aria-label]="'Print ' + document.particulars" (click)="print(document)"><app-icon name="printer" /></button>
                 @if (document.pendingApproval) {
-                  <button type="button" appButton="secondary" (click)="approve(document)"><app-icon name="check" /> Approve</button>
+                  <button type="button" appButton="success" (click)="approve(document)"><app-icon name="check" /> Approve</button>
                 }
                 <button type="button" appButton="quiet" iconOnly [attr.aria-label]="'Remove ' + document.particulars" (click)="confirmRemove(document)"><app-icon name="trash" /></button>
               </td>

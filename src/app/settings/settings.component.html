@@ -78,7 +78,7 @@
                   <td>{{ user.scope }}</td>
                   <td>@if (user.signIn === 'Password only') { <span class="warn-text"><app-icon name="triangle-alert" /> Password only</span> } @else { {{ user.signIn }} }</td>
                   <td>{{ user.lastActive }}</td>
-                  <td><app-status [tone]="user.status === 'Active' ? 'success' : user.status === 'Invited' ? 'warning' : 'neutral'">{{ user.status }}</app-status></td>
+                  <td><app-status [status]="user.status" /></td>
                   <td class="row-actions">
                     <button type="button" appButton="quiet" [attr.aria-expanded]="editingUser()?.id === user.id" (click)="editUser(user)">Edit access</button>
                     @if (user.status === 'Disabled') { <button type="button" appButton="quiet" (click)="setUserStatus(user, 'Active')">Enable</button> }

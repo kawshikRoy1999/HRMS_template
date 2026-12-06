@@ -132,7 +132,7 @@ export class DashboardComponent {
   });
 
   // ---- People widgets (approve in place, out today, coming up) ----
-  protected readonly decisionNote = signal('');
+  protected readonly decisionNote = signal<{ text: string; tone: 'success' | 'danger' } | null>(null);
   protected readonly waiting = computed(() => this.workspace.entitled('leave')
     ? this.operations.records(this.companyId(), 'approvals').filter(record => record.status === 'Pending').slice(0, 4)
     : []);
@@ -156,11 +156,14 @@ export class DashboardComponent {
   }
 
   protected decide(id: string, name: string, status: 'Approved' | 'Declined'): void {
-    this.decisionNote.set(this.operations.update(this.companyId(), id, status)
-      ? `${name}’s request ${status.toLowerCase()}.` : 'This browser could not save the decision.');
+    const saved = this.operations.update(this.companyId(), id, status);
+    this.decisionNote.set({
+      text: saved ? `${name}’s request ${status.toLowerCase()}.` : 'This browser could not save the decision.',
+      tone: saved && status === 'Approved' ? 'success' : 'danger',
+    });
   }
 
-  protected readonly attendanceColors = ['--chart-line', '--warning'];
+  protected readonly attendanceColors = ['--chart-present', '--chart-on-leave'];
   protected readonly attendanceOptions = computed<ApexOptions>(() => {
     const days = this.dailyAttendance();
     const present = days.map(day => day.present);
@@ -171,8 +174,8 @@ export class DashboardComponent {
       series: [{ name: 'Present', data: present }, { name: 'On leave', data: leave }],
       xaxis: { categories: days.map(day => day.date), tooltip: { enabled: false } },
       yaxis: { min: 0, max, tickAmount: 4 },
-      stroke: { curve: 'smooth', width: this.attendanceMetric() === 'Present' ? [3, 1.75] : [1.75, 3] },
-      fill: { type: 'gradient', gradient: { opacityFrom: .26, opacityTo: .05 } },
+      stroke: { curve: 'smooth', width: this.attendanceMetric() === 'Present' ? [2.5, 2] : [2, 2.5], dashArray: [0, 4] },
+      fill: { type: 'gradient', gradient: { opacityFrom: .24, opacityTo: .03 } },
       tooltip: { shared: true, intersect: false },
       dataLabels: { enabled: false },
       legend: { show: false },

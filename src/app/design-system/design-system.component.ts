@@ -66,11 +66,12 @@ export class DesignSystemComponent {
   };
   protected readonly tab = signal('details');
   protected readonly tabs = [{ id: 'details', label: 'Details' }, { id: 'activity', label: 'Activity' }];
-  protected readonly variants: readonly ButtonVariant[] = ['primary', 'secondary', 'quiet', 'danger'];
+  protected readonly variants: readonly ButtonVariant[] = ['primary', 'secondary', 'quiet', 'success', 'danger'];
   protected readonly variant = signal<ButtonVariant>('primary');
   protected readonly disabled = signal(false);
   protected readonly busy = signal(false);
   protected readonly status = signal('');
+  private notificationOrigin?: HTMLElement;
   protected readonly alertSamples = [
     { tone: 'success', heading: 'Changes saved', message: 'The sample payroll settings were updated.' },
     { tone: 'warning', heading: 'Review incomplete records', message: 'Verify the missing employee details before closing payroll.' },
@@ -147,7 +148,7 @@ export class DesignSystemComponent {
     }
     this.editing.set(null);
     this.draft.reset();
-    this.status.set(editing === null ? 'Sample record added.' : 'Sample record updated.');
+    this.notify(editing === null ? 'Sample record added.' : 'Sample record updated.');
   }
 
   protected editLastSample(): void {
@@ -163,16 +164,27 @@ export class DesignSystemComponent {
     this.draft.reset();
     this.page.set(1);
     dialog.close();
-    this.status.set('Last sample record removed.');
+    this.notify('Last sample record removed.');
   }
 
   protected async copy(value: string): Promise<void> {
     try {
       await this.doc.defaultView?.navigator.clipboard.writeText(value);
-      this.status.set('Copied to clipboard.');
+      this.notify('Copied to clipboard.');
     } catch {
-      this.status.set('Clipboard unavailable. Select the displayed text to copy it.');
+      this.notify('Clipboard unavailable. Select the displayed text to copy it.');
     }
+  }
+
+  protected notify(message: string): void {
+    const origin = this.doc.activeElement;
+    if (origin instanceof HTMLElement && !origin.closest('.ui-notification-viewport')) this.notificationOrigin = origin;
+    this.status.set(message);
+  }
+
+  protected dismissNotification(): void {
+    this.status.set('');
+    if (this.notificationOrigin?.isConnected) this.notificationOrigin.focus();
   }
 }
 

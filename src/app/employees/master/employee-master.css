@@ -43,7 +43,7 @@ app-icon { font-size: var(--font-size-16); }
 .row-action { width: 40px; text-align: end; }
 .computed-row td { color: var(--muted); }
 .computed-row small { margin-left: 4px; padding: 1px 4px; background: var(--info-bg); color: var(--info); font-size: var(--font-size-10); font-weight: var(--font-weight-600); }
-tfoot th, tfoot td { height: var(--row-height); padding: 4px 10px; border-top: 1px solid var(--border); background: var(--table-heading); font-weight: var(--font-weight-700); text-align: start; }
+tfoot th, tfoot td { height: var(--row-height); padding: 4px 10px; border-top: 1px solid var(--table-divider); background: var(--table-footer); font-weight: var(--font-weight-700); text-align: start; }
 tfoot th { padding-inline-start: var(--panel-padding); }
 tfoot td.numeric { text-align: end; font-variant-numeric: tabular-nums; }
 

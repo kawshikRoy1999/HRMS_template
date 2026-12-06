@@ -27,7 +27,7 @@
   </div>
 
   @if (feedback() && !selected()) {
-    <app-alert class="operation-feedback" tone="success" role="status">{{ feedback() }}</app-alert>
+    <app-alert class="operation-feedback" [tone]="feedbackTone()" role="status">{{ feedback() }}</app-alert>
   }
 
   <section appPanel class="collection" aria-labelledby="collection-title">
@@ -109,7 +109,7 @@
                   <td [class.numeric]="column.numeric">{{ record.fields[column.key] || '—' }}</td>
                 }
                 <td class="record-date"><time [attr.datetime]="record.date">{{ formatDate(record.date) }}</time></td>
-                <td><app-status [tone]="statusTone(record.status)">{{ record.status }}</app-status></td>
+                <td><app-status [status]="record.status" /></td>
               </tr>
             }
           </tbody>
@@ -151,13 +151,13 @@
     </header>
     <div class="detail-body">
       <dl class="detail-fields">
-        <div><dt>Status</dt><dd><app-status [tone]="statusTone(record.status)">{{ record.status }}</app-status></dd></div>
+        <div><dt>Status</dt><dd><app-status [status]="record.status" /></dd></div>
         <div><dt>{{ module.dateLabel }}</dt><dd>{{ formatDate(record.date) }}</dd></div>
         @for (field of details(record); track field.label) { <div><dt>{{ field.label }}</dt><dd>{{ field.value }}</dd></div> }
       </dl>
       @if (record.note) { <p class="record-note">{{ record.note }}</p> }
       @if (feedback().startsWith(record.id + ' ')) {
-        <app-alert class="operation-feedback" tone="success" role="status" tabindex="-1" data-action-feedback>{{ feedback() }}</app-alert>
+        <app-alert class="operation-feedback" [tone]="feedbackTone()" role="status" tabindex="-1" data-action-feedback>{{ feedback() }}</app-alert>
       }
       @if (confirming(); as action) {
         <div class="confirmation">
@@ -165,7 +165,7 @@
           <p>{{ action.description }}</p>
           <div class="detail-actions">
             <button type="button" appButton="secondary" (click)="cancelAction()">Cancel</button>
-            <button type="button" appButton="primary" (click)="applyAction(record, action)">{{ action.label }}</button>
+            <button type="button" [appButton]="action.tone === 'success' || action.tone === 'danger' ? action.tone : 'primary'" (click)="applyAction(record, action)">{{ action.label }}</button>
           </div>
         </div>
       }
@@ -174,7 +174,7 @@
       <footer class="detail-footer">
         <button type="button" appButton="secondary" (click)="dismissDetail()">Close</button>
         @for (action of detailActions(); track action.label) {
-          <button type="button" [appButton]="action.tone === 'secondary' ? 'secondary' : 'primary'" [attr.data-action]="action.label" (click)="stageAction(action)">{{ action.label }}</button>
+          <button type="button" [appButton]="action.tone ?? 'primary'" [attr.data-action]="action.label" (click)="stageAction(action)">{{ action.label }}</button>
         }
       </footer>
     }

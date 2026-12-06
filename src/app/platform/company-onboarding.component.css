@@ -27,7 +27,7 @@
 .step-grid { padding: 12px var(--panel-padding) 0; }
 .step-intro { padding: 12px var(--panel-padding) 0; }
 .step-error { margin: 0 var(--panel-padding) 12px; }
-.step-actions { display: flex; align-items: center; gap: 8px; padding: 10px var(--panel-padding); border-top: 1px solid var(--border); background: var(--table-heading); }
+.step-actions { display: flex; align-items: center; gap: 8px; padding: 10px var(--panel-padding); border-top: 1px solid var(--border); background: var(--panel-inset); }
 .spacer { flex: 1; }
 .admin-list { display: grid; gap: 0; margin: 12px var(--panel-padding) 0; padding: 0; border: 1px solid var(--border); list-style: none; }
 .admin-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 10px; }

@@ -7,7 +7,7 @@
         <h1>{{ isNew() ? 'Add client' : saved()!.name }}</h1>
         @if (saved(); as current) {
           <p>
-            <app-status [tone]="statusTone(current.status)">{{ current.status }}</app-status>
+            <app-status [status]="current.status" />
             {{ current.code }} · {{ current.subdomain }}.{{ brand.domain }}
             @if (due().detail) { · <span [class.urgent]="due().urgent">{{ due().detail }}</span> }
           </p>
@@ -33,7 +33,7 @@
   @if (feedback()) { <app-alert tone="success" role="status">{{ feedback() }}</app-alert> }
   @if (saved(); as current) {
     @if (current.status === 'Suspended' || current.status === 'Cancelled') {
-      <app-alert [tone]="current.status === 'Cancelled' ? 'danger' : 'warning'" role="status" icon="lock">{{ current.status === 'Cancelled' ? 'Cancelled' : 'Suspended' }}: {{ current.statusReason || 'no reason recorded' }}. The client’s users can’t sign in.</app-alert>
+      <app-alert tone="danger" role="status" icon="lock">{{ current.status === 'Cancelled' ? 'Cancelled' : 'Suspended' }}: {{ current.statusReason || 'no reason recorded' }}. The client’s users can’t sign in.</app-alert>
     }
     <div appPanel class="status-bar" role="group" aria-label="Subscription status actions">
       <span class="status-copy"><strong>Subscription status</strong>
@@ -162,9 +162,9 @@
                     <span class="module-tags">
                       @if (module.locked) { <app-status tone="neutral">Always on</app-status> }
                       @else if (!module.available) { <app-status tone="neutral">Planned</app-status> }
-                      @else if (enabled(module.key) && !inPlan(module.key)) { <app-status tone="warning">Add-on</app-status> }
+                      @else if (enabled(module.key) && !inPlan(module.key)) { <app-status tone="info">Add-on</app-status> }
                       @else if (!enabled(module.key) && inPlan(module.key)) { <app-status tone="neutral">In plan, off</app-status> }
-                      @else if (enabled(module.key)) { <app-status tone="brand">In plan</app-status> }
+                      @else if (enabled(module.key)) { <app-status tone="info">In plan</app-status> }
                     </span>
                   </label>
                 }
@@ -192,7 +192,7 @@
                         <td>{{ company.shortName }}</td>
                         <td class="numeric">{{ employees }}</td>
                         <td>
-                          <app-status [tone]="steps.done === 3 ? 'success' : steps.info ? 'warning' : 'danger'">{{ steps.done === 3 ? 'Complete' : steps.done + ' of 3' }}</app-status>
+                          <app-status [tone]="steps.done === 3 ? 'success' : 'warning'">{{ steps.done === 3 ? 'Complete' : steps.done + ' of 3' }}</app-status>
                           <small class="sub">{{ steps.info ? 'Info complete' : 'Info missing' }} · {{ steps.active ? 'Admin active' : steps.invited ? 'Admin invited' : 'No company admin' }}</small>
                         </td>
                         <td>{{ formatDate(company.createdOn) }}</td>

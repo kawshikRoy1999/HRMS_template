@@ -7,6 +7,7 @@ import { formatDate } from '../core/date-format';
 import { IconComponent } from '../shared/icon.component';
 import { SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
 import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent, StatusTone, PageHeaderDirective } from '../shared/ui/ui-primitives';
+import { recordStatusTone } from '../shared/ui/status-tone';
 import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
 import { Announcement, SupportStore, SupportTicket, TicketStatus } from './support.store';
 
@@ -38,8 +39,10 @@ export class SupportComponent {
     { id: 'announcements', label: 'Announcements', icon: 'mail', badge: String(this.announcements().length) },
   ]);
 
-  protected tone(ticket: SupportTicket): StatusTone {
-    return ticket.status === 'Resolved' ? 'success' : ticket.priority === 'Urgent' || ticket.priority === 'High' ? 'danger' : ticket.status === 'Waiting on client' ? 'neutral' : 'warning';
+  protected readonly statusTone = recordStatusTone;
+
+  protected priorityTone(priority: SupportTicket['priority']): StatusTone {
+    return priority === 'Urgent' ? 'danger' : priority === 'High' ? 'warning' : 'neutral';
   }
 
   protected setStatus(ticket: SupportTicket, status: TicketStatus): void {

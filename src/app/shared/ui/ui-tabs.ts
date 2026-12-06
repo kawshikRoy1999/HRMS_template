@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, inject, input, model, viewChild } from '@angular/core';
 import { IconComponent } from '../icon.component';
 
 export interface UiTab {
@@ -32,7 +32,7 @@ export interface UiTab {
         </button>
       }
     </div>
-    <div class="ui-tabpanel" role="tabpanel" tabindex="0" [id]="idPrefix() + '-panel'" [attr.aria-labelledby]="idPrefix() + '-tab-' + selected()">
+    <div #panel class="ui-tabpanel" role="tabpanel" tabindex="0" [id]="idPrefix() + '-panel'" [attr.aria-labelledby]="idPrefix() + '-tab-' + selected()">
       <ng-content />
     </div>
   `,
@@ -40,10 +40,28 @@ export interface UiTab {
 })
 export class TabsComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly panel = viewChild.required<ElementRef<HTMLDivElement>>('panel');
   readonly tabs = input.required<readonly UiTab[]>();
   readonly label = input.required<string>();
   readonly idPrefix = input('tabs');
   readonly selected = model.required<string>();
+
+  constructor() {
+    let previous: string | undefined;
+    afterRenderEffect(onCleanup => {
+      const selected = this.selected();
+      const changed = previous !== undefined && previous !== selected;
+      previous = selected;
+      if (!changed) return;
+      const panel = this.panel().nativeElement;
+      const view = panel.ownerDocument.defaultView;
+      if (!view || view.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const duration = Number.parseFloat(view.getComputedStyle(panel).getPropertyValue('--motion-content-duration'));
+      if (!Number.isFinite(duration) || duration <= 0) return;
+      const animation = panel.animate([{ opacity: .76 }, { opacity: 1 }], { duration, easing: 'ease-out' });
+      onCleanup(() => animation.cancel());
+    });
+  }
 
   onKeydown(event: KeyboardEvent): void {
     const tabs = this.tabs();

@@ -15,7 +15,7 @@
   </div>
 </header>
 
-@if (feedback()) { <app-alert tone="success" role="status">{{ feedback() }}</app-alert> }
+@if (feedback(); as message) { <app-alert [tone]="message.tone" [attr.role]="message.tone === 'danger' ? 'alert' : 'status'">{{ message.text }}</app-alert> }
 
 @let s = summary();
 <div class="stat-row">

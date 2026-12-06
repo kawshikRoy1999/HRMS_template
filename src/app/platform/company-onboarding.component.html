@@ -66,7 +66,7 @@
               <ul class="admin-list">
                 @for (admin of admins(); track admin.id) {
                   <li><span class="client-avatar ui-tone" aria-hidden="true">{{ admin.name.charAt(0) }}</span><div><strong>{{ admin.name }}</strong><small class="sub">{{ admin.email }} · {{ admin.role }}</small></div>
-                    <app-status [tone]="admin.status === 'Active' ? 'success' : admin.status === 'Invited' ? 'warning' : 'neutral'">{{ admin.status }}</app-status>
+                    <app-status [status]="admin.status" />
                     @if (admin.status === 'Invited') { <button appButton="secondary" type="button" [attr.aria-label]="'Activate demo access for ' + admin.name" (click)="activateAdministrator(admin.id)">Activate demo access</button> }
                   </li>
                 }

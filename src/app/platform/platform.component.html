@@ -59,7 +59,7 @@
                       </div>
                     </td>
                     <td>{{ row.plan }}<small class="sub">{{ row.client.billingCycle }}</small></td>
-                    <td><app-status [tone]="statusTone(row.client.status)">{{ row.client.status }}</app-status></td>
+                    <td><app-status [status]="row.client.status" /></td>
                     <td class="numeric">{{ row.client.companies.length }}</td>
                     <td class="numeric">
                       <span [class.over]="row.overSeats">{{ row.used }} <span class="muted">/ {{ row.client.seats }}</span></span>

@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, Directive, booleanAttribute, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, booleanAttribute, computed, input } from '@angular/core';
+import { recordStatusTone, type StatusTone } from './status-tone';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger';
-export type StatusTone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger';
+export type { StatusTone } from './status-tone';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'success' | 'danger';
 
 @Directive({
   selector: 'button[appButton], a[appButton]',
@@ -43,10 +45,12 @@ export class DialogDirective {
 
 @Component({
   selector: 'app-status',
-  template: '<ng-content />',
-  host: { class: 'ui-status-chip', '[attr.data-tone]': 'tone()' },
+  template: '@if (status(); as label) { {{ label }} } @else { <ng-content /> }',
+  host: { class: 'ui-status-chip', '[attr.data-tone]': 'resolvedTone()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusComponent {
-  readonly tone = input<StatusTone>('neutral');
+  readonly status = input('');
+  readonly tone = input<StatusTone>();
+  protected readonly resolvedTone = computed(() => this.tone() ?? recordStatusTone(this.status()));
 }

@@ -20,8 +20,8 @@ import { designSystemPath } from './core/app-paths';
 type Popover = 'company' | 'notifications' | 'profile';
 
 const acmeNotifications = [
-  { id: 'payroll', icon: 'wallet', tone: 'brand', title: 'November payroll was prepared for review', detail: 'Nov 30 · 10:42 AM', path: '/payroll', query: { record: 'PR-2026-11' } },
-  { id: 'leave', icon: 'calendar', tone: 'success', title: 'New leave requests were submitted', detail: 'Nov 30 · 9:28 AM', path: '/leave', query: { status: 'Pending' } },
+  { id: 'payroll', icon: 'wallet', tone: 'warning', title: 'November payroll was prepared for review', detail: 'Nov 30 · 10:42 AM', path: '/payroll', query: { record: 'PR-2026-11' } },
+  { id: 'leave', icon: 'calendar', tone: 'warning', title: 'New leave requests were submitted', detail: 'Nov 30 · 9:28 AM', path: '/leave', query: { status: 'Pending' } },
   { id: 'attendance', icon: 'clock', tone: 'warning', title: 'An attendance exception was flagged', detail: 'Nov 30 · 8:55 AM', path: '/attendance', query: { status: 'Missing punch' } },
 ] as const;
 
@@ -78,7 +78,7 @@ export class AppComponent {
   protected readonly clientNotice = computed(() => {
     if (this.consoleMode()) return null;
     const client = this.client();
-    if (client.status === 'Suspended') return { tone: 'warning' as const, icon: 'lock', text: `${client.name}’s subscription is suspended. Its users can’t sign in until it is reactivated.` };
+    if (client.status === 'Suspended') return { tone: 'danger' as const, icon: 'lock', text: `${client.name}’s subscription is suspended. Its users can’t sign in until it is reactivated.` };
     if (client.status === 'Cancelled') return { tone: 'danger' as const, icon: 'lock', text: `${client.name}’s subscription is cancelled. Data is kept for 90 days for export.` };
     const days = daysUntil(client.trialEndsOn);
     if (client.status === 'Trial' && days <= 14) return { tone: 'warning' as const, icon: 'calendar', text: `${days < 0 ? `Your trial ended on ${formatDate(client.trialEndsOn)}` : `Your trial ends ${days === 0 ? 'today' : `in ${days} ${days === 1 ? 'day' : 'days'}`} (${formatDate(client.trialEndsOn)})`}. Contact your ${brand.name} account manager to subscribe.` };
@@ -161,6 +161,7 @@ export class AppComponent {
   }
 
   protected markAllRead(): void {
+    if (!this.unreadCount()) return;
     this.readNotifications.set(new Set(this.notifications().map((notification) => notification.id)));
   }
 

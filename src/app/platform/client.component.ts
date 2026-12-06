@@ -18,7 +18,7 @@ import {
   AdminRole, AdminStatus, BillingCycle, ClientStatus, ModuleKey, adminRoles, backupFrequencies, billingCycles, companySizes, countries, dataRegions, industries,
   invoiceAmount, isolationModels, moduleReleases, monthlyRevenue, paymentMethods, planById, platformModules, platformPlans, rupees, ssoProviders, timeZones,
 } from './platform-catalog';
-import { dueLabel, statusTone } from './subscription-presentation';
+import { dueLabel } from './subscription-presentation';
 import { OnboardingStatus, onboardingStatus } from './company-onboarding';
 import { MasterStore } from '../masters/master-store';
 import { Client, ClientAdmin, ClientCompany, ClientSecurity, TenantStore, addDays, adminCompanyIds, addMonths, blankClient, initialsOf, planModules, today } from './tenant.store';
@@ -103,7 +103,6 @@ export class ClientComponent {
   protected readonly adminRoles = adminRoles;
   protected readonly adminStatuses: readonly AdminStatus[] = ['Invited', 'Active', 'Disabled'];
   protected readonly rupees = rupees;
-  protected readonly statusTone = statusTone;
   protected readonly formatDate = formatDate;
   protected readonly releases = moduleReleases.map(release => ({ release, modules: platformModules.filter(module => module.release === release) }));
 

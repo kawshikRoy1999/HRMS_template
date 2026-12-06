@@ -21,9 +21,8 @@
      script) must use var(--token). `npm run check:colors`
      enforces this and fails the build otherwise.
 
-     Theme: warm paper neutrals, solid ink-blue actions, mint
-     only for success. No gradients: every gradient token is a
-     flat colour so components stay plain.
+     Theme: cool workspace neutrals, indigo primary actions
+     and distinct semantic colours for status and feedback.
      ========================================================== */
 
   /* ---- Layer 1: primitive palette (literal values live only here) ---- */
@@ -65,6 +64,9 @@
   --palette-rose-700: #ac283d;
   --palette-rose-200: #f2c5ce;
   --palette-rose-50: #fdf0f3;
+  /* Data series */
+  --palette-chart-mint: #529686;
+  --palette-chart-blue: #718dbc;
   /* palette:end */
 
   /* ---- Layer 2: semantic tokens (reference the palette only) ---- */
@@ -98,7 +100,7 @@
   --gradient-hero: var(--surface);
 
   /* Surfaces and text */
-  --canvas: var(--palette-slate-50);
+  --canvas: color-mix(in srgb, var(--palette-slate-50) 54%, var(--brand-100));
   --surface: var(--palette-white);
   --ink: var(--palette-slate-950);
   --text: var(--ink);
@@ -107,9 +109,15 @@
   --on-accent: var(--palette-white);
   --border: var(--palette-slate-200);
   --input-border: var(--palette-slate-400);
-  --table-heading: var(--palette-slate-50);
-  --panel-border: var(--border);
+  --panel-inset: var(--palette-slate-50);
+  --panel-border: color-mix(in srgb, var(--border) 68%, var(--brand-200));
   --surface-hover: var(--brand-50);
+
+  /* Table surface hierarchy for both projected and configured tables. */
+  --table-heading: var(--brand-100);
+  --table-footer: color-mix(in srgb, var(--brand-50) 45%, var(--surface));
+  --table-divider: color-mix(in srgb, var(--border) 56%, var(--brand-200));
+  --table-row-divider: color-mix(in srgb, var(--brand-200) 38%, var(--surface));
   --table-row-hover: var(--surface-hover);
 
   /* Interaction colour (solid, for text, borders and icons) */
@@ -184,7 +192,9 @@
   --checkbox-mark: var(--on-accent);
 
   /* Charts */
-  --chart-line: var(--brand-600);
+  --chart-line: var(--brand-400);
+  --chart-present: var(--palette-chart-mint);
+  --chart-on-leave: var(--palette-chart-blue);
   --chart-fill: var(--brand-500);
   --chart-marker: var(--highlight-strong);
 
@@ -253,9 +263,12 @@
   --section-gap: var(--space-14);
   --heading-size: var(--font-size-24);
   --transition-fast: 150ms ease;
+  --motion-press: 90ms ease-out;
+  --motion-content-duration: 150ms;
   --motion-enter: 160ms cubic-bezier(.2, .7, .3, 1);
   --motion-offset: 4px;
   --motion-navigation: 220ms cubic-bezier(.2, .7, .3, 1);
+  --motion-notification: 260ms cubic-bezier(.2, .75, .25, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }

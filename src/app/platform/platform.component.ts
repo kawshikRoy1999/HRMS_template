@@ -13,7 +13,7 @@ import { SearchFieldComponent, SelectFieldComponent, SelectOptionsComponent } fr
 import { DataTableColumn, DataTableComponent } from '../shared/ui/ui-data-table';
 import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
 import { clientStatuses, moduleReleases, monthlyRevenue, planById, platformModules, platformPlans, rupees } from './platform-catalog';
-import { dueLabel, statusTone } from './subscription-presentation';
+import { dueLabel } from './subscription-presentation';
 import { Client, ClientActivity, TenantStore, initialsOf } from './tenant.store';
 
 type Section = 'clients' | 'plans' | 'activity';
@@ -97,7 +97,6 @@ export class PlatformComponent {
   ]);
 
   protected readonly rupees = rupees;
-  protected readonly statusTone = statusTone;
 
   protected includes(planId: string, key: string): boolean {
     return !!planById(planId)?.modules.some(module => module === key);

@@ -21,7 +21,7 @@ import {
   EmployeeRow,
   OrganizationAssignment,
 } from './employee.store';
-import { ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, StatusTone, PageHeaderDirective } from '../shared/ui/ui-primitives';
+import { ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { DatePickerComponent, SearchFieldComponent, SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
 import { PaginationComponent, SortButtonComponent, TableFooterDirective } from '../shared/ui/ui-table';
 import { EmployeeFieldGroup, EmployeeRowSchema, EmployeeTabId, employeeTabs, familySchema, organizationGroups, personalGroups, previousEmployerSchema, requiredFields } from './master/employee-master.schema';
@@ -340,9 +340,6 @@ export class EmployeesComponent {
     return current === assignment ? 'Current' : 'Previous';
   }
 
-  assignmentTone(state: 'Scheduled' | 'Current' | 'Previous'): StatusTone {
-    return state === 'Current' ? 'success' : state === 'Scheduled' ? 'brand' : 'neutral';
-  }
 
   search(event: Event): void {
     this.directory.updateFilters({ query: (event.target as HTMLInputElement).value });
@@ -371,10 +368,6 @@ export class EmployeesComponent {
     return current.direction === 'asc' ? 'ascending' : 'descending';
   }
 
-  statusTone(status: Employee['status']): StatusTone {
-    if (status === 'Active') return 'success';
-    return status === 'On leave' ? 'warning' : 'brand';
-  }
 
   goToPage(page: number): void {
     this.directory.updateFilters({ page: Math.min(this.pageCount(), Math.max(1, page)) });
