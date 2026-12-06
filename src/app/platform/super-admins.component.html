@@ -1,4 +1,4 @@
-<header class="workspace-page-header page-heading">
+<header appPageHeader class="page-heading">
   <div><h1>Super admins</h1><p>Add platform staff who can onboard and manage their own companies.</p></div>
   @if (!creating()) { <button appButton="primary" type="button" (click)="start()">Add super admin</button> }
 </header>
@@ -32,13 +32,13 @@
 <section appPanel aria-labelledby="superadmin-list-title">
   <div class="collection-toolbar"><h2 id="superadmin-list-title">Delegated super admins <span class="count">{{ admins().length }}</span></h2></div>
   @if (admins().length) {
-    <app-table-region label="Delegated super admins" minWidth="510px">
+    <app-data-table label="Delegated super admins" minWidth="510px">
       <table>
         <thead><tr><th scope="col">Name</th><th scope="col">Work email</th><th scope="col">Status</th><th scope="col">Added</th></tr></thead>
         <tbody>@for (admin of admins(); track admin.email) {
           <tr><th scope="row">{{ admin.name }}</th><td>{{ admin.email }}</td><td><app-status tone="success">Active</app-status></td><td>{{ admin.createdOn ? formatDate(admin.createdOn.slice(0, 10)) : 'Built-in demo' }}</td></tr>
         }</tbody>
       </table>
-    </app-table-region>
+    </app-data-table>
   } @else { <div class="empty"><strong>No delegated super admins yet</strong></div> }
 </section>

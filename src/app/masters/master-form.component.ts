@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, TemplateRef, computed, contentChild
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../shared/icon.component';
-import { ButtonDirective, ControlDirective, IconButtonDirective } from '../shared/ui/ui-primitives';
-import { DatePickerComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
+import { ButtonDirective, ControlDirective } from '../shared/ui/ui-primitives';
+import { DatePickerComponent, SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
 import { MasterCatalog, MasterField } from './master-schema';
 import { MasterValues } from './master-store';
 
@@ -16,7 +16,7 @@ export type MasterOption = { id: string; label: string };
  */
 @Component({
   selector: 'app-master-form',
-  imports: [FormsModule, NgTemplateOutlet, IconComponent, ButtonDirective, ControlDirective, IconButtonDirective, DatePickerComponent, SelectFieldComponent],
+  imports: [SelectOptionsComponent, FormsModule, NgTemplateOutlet, IconComponent, ButtonDirective, ControlDirective, DatePickerComponent, SelectFieldComponent],
   templateUrl: './master-form.component.html',
   styleUrl: './master-form.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

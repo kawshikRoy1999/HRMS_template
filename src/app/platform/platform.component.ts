@@ -1,37 +1,25 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, TemplateRef, computed, inject, signal, viewChild } from '@angular/core';
 import { brand } from '../shared/brand';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EmployeeStore } from '../employees/employee.store';
 import { IconComponent } from '../shared/icon.component';
 import { downloadCsv } from '../shared/record-output';
-import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent, StatusTone } from '../shared/ui/ui-primitives';
-import { SearchFieldComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
-import { TableRegionComponent } from '../shared/ui/ui-table';
+import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
+import { SearchFieldComponent, SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
+import { DataTableColumn, DataTableComponent } from '../shared/ui/ui-data-table';
 import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
-import { formatDate } from '../employees/master/employee-fields';
-import { ClientStatus, clientStatuses, moduleReleases, monthlyRevenue, planById, platformModules, platformPlans, rupees } from './platform-catalog';
-import { Client, TenantStore, daysUntil, initialsOf } from './tenant.store';
+import { clientStatuses, moduleReleases, monthlyRevenue, planById, platformModules, platformPlans, rupees } from './platform-catalog';
+import { dueLabel, statusTone } from './subscription-presentation';
+import { Client, ClientActivity, TenantStore, initialsOf } from './tenant.store';
 
 type Section = 'clients' | 'plans' | 'activity';
-
-export function statusTone(status: ClientStatus): StatusTone {
-  return status === 'Active' ? 'success' : status === 'Trial' ? 'brand' : status === 'Suspended' ? 'warning' : 'danger';
-}
-
-/** Days left before a trial ends or a subscription renews, as a short phrase. */
-export function dueLabel(client: Client): { date: string; detail: string; urgent: boolean } {
-  const date = client.status === 'Trial' ? client.trialEndsOn : client.renewalDate;
-  const days = daysUntil(date);
-  if (!date || Number.isNaN(days) || client.status === 'Cancelled') return { date: date ? formatDate(date) : '—', detail: '', urgent: false };
-  const what = client.status === 'Trial' ? 'Trial ends' : 'Renews';
-  const detail = days < 0 ? `${client.status === 'Trial' ? 'Trial ended' : 'Renewal overdue'} ${-days} d ago` : days === 0 ? `${what} today` : `${what} in ${days} d`;
-  return { date: formatDate(date), detail, urgent: days <= 14 };
-}
+type ActivityRow = ClientActivity & { client: Client };
 
 @Component({
   selector: 'app-platform',
-  imports: [RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SearchFieldComponent, SelectFieldComponent, TableRegionComponent, TabsComponent],
+  imports: [PageHeaderDirective, FormsModule, SelectOptionsComponent, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SearchFieldComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
   templateUrl: './platform.component.html',
   styleUrl: './platform.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -96,6 +84,15 @@ export class PlatformComponent {
   protected readonly activity = computed(() => this.tenants.clients()
     .flatMap(client => client.activity.map(entry => ({ ...entry, client })))
     .sort((first, second) => second.at.localeCompare(first.at)));
+  private readonly activityClient = viewChild<TemplateRef<{ $implicit: ActivityRow }>>('activityClient');
+  private readonly activityDate = viewChild<TemplateRef<{ $implicit: ActivityRow }>>('activityDate');
+  protected readonly activityKey = (row: ActivityRow) => `${row.client.id}:${row.id}`;
+  protected readonly activityColumns = computed<readonly DataTableColumn<ActivityRow>[]>(() => [
+    { key: 'when', label: 'When', cell: this.activityDate() },
+    { key: 'client', label: 'Client', cell: this.activityClient() },
+    { key: 'event', label: 'Event', value: row => row.text },
+    { key: 'actor', label: 'By', value: row => row.actor },
+  ]);
 
   protected readonly rupees = rupees;
   protected readonly statusTone = statusTone;

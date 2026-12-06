@@ -8,8 +8,8 @@ import { MasterField, masterCatalogs } from '../masters/master-schema';
 import { MasterStore, MasterValues } from '../masters/master-store';
 import { IconComponent } from '../shared/icon.component';
 import { SelectFieldComponent } from '../shared/ui/ui-fields';
-import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent } from '../shared/ui/ui-primitives';
-import { formatDate } from '../employees/master/employee-fields';
+import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
+import { formatDate } from '../core/date-format';
 import { AdminRole, adminRoles, BillingCycle, billingCycles, invoiceAmount, ModuleKey, monthlyRevenue, planById, platformModules, platformPlans, rupees } from './platform-catalog';
 import { EmployeeStore } from '../employees/employee.store';
 import { importColumns, importTemplate, OnboardingDraftStore, OnboardingPlan, parseEmployeeCsv, saveCompanySetup, SetupTemplate, setupTemplates } from './onboarding-drafts';
@@ -45,7 +45,7 @@ const accents: readonly ClientCompany['accent'][] = ['brand', 'info', 'warm'];
  */
 @Component({
   selector: 'app-company-onboarding',
-  imports: [FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SelectFieldComponent, MasterFormComponent],
+  imports: [PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SelectFieldComponent, MasterFormComponent],
   templateUrl: './company-onboarding.component.html',
   styleUrls: ['./platform.css', './client.component.css', './company-onboarding.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

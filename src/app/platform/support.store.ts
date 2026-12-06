@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { readStoredJson, writeStoredJson } from '../core/browser-storage';
 
 export type TicketStatus = 'Open' | 'In progress' | 'Waiting on client' | 'Resolved';
 export type TicketPriority = 'Low' | 'Normal' | 'High' | 'Urgent';
@@ -16,10 +17,10 @@ const seed = { tickets: [
 ] as Announcement[] };
 
 function read(): typeof seed {
-  try {
-    const value = JSON.parse(localStorage.getItem(key) ?? 'null');
-    if (value && Array.isArray(value.tickets) && Array.isArray(value.announcements)) return value;
-  } catch { /* demo data */ }
+  const value = readStoredJson(key) as Partial<typeof seed> | null;
+  if (Array.isArray(value?.tickets) && Array.isArray(value.announcements)) {
+    return { tickets: value.tickets, announcements: value.announcements };
+  }
   return structuredClone(seed);
 }
 
@@ -44,12 +45,8 @@ export class SupportStore {
   }
 
   private write(next: typeof seed): boolean {
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-      this.state.set(next);
-      return true;
-    } catch {
-      return false;
-    }
+    if (!writeStoredJson(key, next)) return false;
+    this.state.set(next);
+    return true;
   }
 }

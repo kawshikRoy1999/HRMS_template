@@ -1,3 +1,5 @@
+import { DataTableComponent } from '../shared/ui/ui-data-table';
+import { monthAndYear } from '../core/date-format';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -7,9 +9,8 @@ import { OperationStatusService } from '../operations/operation-status.service';
 import { IconComponent } from '../shared/icon.component';
 import { downloadCsv } from '../shared/record-output';
 import { WorkspaceService } from '../shared/workspace.service';
-import { DatePickerComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
-import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent } from '../shared/ui/ui-primitives';
-import { TableRegionComponent } from '../shared/ui/ui-table';
+import { DatePickerComponent, SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
+import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
 
 type TabId = 'Pending' | 'Approved' | 'Declined' | 'balances' | 'calendar';
@@ -27,7 +28,6 @@ export const leaveTypes = [
 
 const TODAY = new Date().toISOString().slice(0, 10);
 const day = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const month = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const iso = (date: Date) => date.toISOString().slice(0, 10);
 const parse = (text: string) => new Date(`${text}T00:00:00Z`);
 const seedDates = (text: string) => { const value = Date.parse(`${text} UTC`); return Number.isNaN(value) ? TODAY : iso(new Date(value)); };
@@ -47,7 +47,7 @@ function hash(text: string): number {
 /** Leave: decide requests (one at a time or in bulk), see balances and the team calendar, apply on behalf. */
 @Component({
   selector: 'app-leave',
-  imports: [FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, DatePickerComponent, SelectFieldComponent, TableRegionComponent, TabsComponent],
+  imports: [SelectOptionsComponent, PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, DatePickerComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
   templateUrl: './leave.component.html',
   styleUrl: './leave.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -137,7 +137,7 @@ export class LeaveComponent {
 
   // ---- Team calendar ----
   protected readonly calendarMonth = signal(TODAY.slice(0, 7));
-  protected readonly calendarTitle = computed(() => month.format(parse(`${this.calendarMonth()}-01`)));
+  protected readonly calendarTitle = computed(() => monthAndYear.format(parse(`${this.calendarMonth()}-01`)));
   protected readonly calendarDays = computed(() => {
     const [year, monthIndex] = this.calendarMonth().split('-').map(Number);
     const count = new Date(Date.UTC(year, monthIndex, 0)).getUTCDate();

@@ -1,3 +1,4 @@
+import { designSystemPath } from './core/app-paths';
 export interface Destination {
   readonly label: string;
   readonly path: string;
@@ -63,6 +64,7 @@ export const platformNavigation: ReadonlyArray<{ label: string; items: readonly 
       { label: 'Plans & modules', path: '/superadmin/plans', icon: 'layers', keywords: 'pricing subscription plan module matrix', ownerOnly: true },
       { label: 'Support & announcements', path: '/superadmin/support', icon: 'circle-help', keywords: 'tickets help announcements broadcast', ownerOnly: true },
       { label: 'Platform activity', path: '/superadmin/activity', icon: 'activity', keywords: 'audit log changes support access', ownerOnly: true },
+      { label: 'Design system', path: designSystemPath, icon: 'layers', keywords: 'components tokens colors patterns', ownerOnly: true },
     ],
   },
 ];

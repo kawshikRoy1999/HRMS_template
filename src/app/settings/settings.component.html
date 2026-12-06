@@ -1,4 +1,4 @@
-<header class="workspace-page-header page-heading">
+<header appPageHeader class="page-heading">
   <div>
     <h1>Settings</h1>
     <p>Who can sign in to {{ workspace.client().name }}, what they can do, who approves what and how sign-in is protected.</p>
@@ -47,8 +47,8 @@
               <div class="ui-field"><label for="user-name">Full name</label><input appControl id="user-name" maxlength="80" [ngModel]="draft.name" (ngModelChange)="draftUser.set({ employeeId: draft.employeeId, name: $event, email: draft.email, roles: draft.roles, scope: draft.scope })"></div>
               <div class="ui-field"><label for="user-email">Work email (sign-in ID)</label><input appControl id="user-email" type="email" maxlength="120" [ngModel]="draft.email" (ngModelChange)="draftUser.set({ employeeId: draft.employeeId, name: draft.name, email: $event, roles: draft.roles, scope: draft.scope })"></div>
               <div class="ui-field"><label for="user-scope">Data access</label>
-                <app-select-field><select appControl id="user-scope" [ngModel]="draft.scope" (ngModelChange)="draftUser.set({ employeeId: draft.employeeId, name: draft.name, email: draft.email, roles: draft.roles, scope: $event })">
-                  @for (scope of scopes; track scope) { <option [value]="scope">{{ scope }}</option> }
+                <app-select-field><select appControl id="user-scope" [ngModel]="draft.scope" (ngModelChange)="draftUser.set({ employeeId: draft.employeeId, name: draft.name, email: draft.email, roles: draft.roles, scope: $event })" [appSelectOptions]="scopes">
+
                 </select></app-select-field></div>
             </div>
             <fieldset class="role-picker">
@@ -67,7 +67,7 @@
           </div>
         }
 
-        <app-table-region label="Users" minWidth="860px">
+        <app-data-table label="Users" minWidth="860px">
           <table>
             <thead><tr><th scope="col">User</th><th scope="col">Roles</th><th scope="col">Data access</th><th scope="col">Sign-in</th><th scope="col">Last active</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
             <tbody>
@@ -91,14 +91,14 @@
               }
             </tbody>
           </table>
-        </app-table-region>
+        </app-data-table>
 
         @if (editingUser(); as user) {
           @if (editUserDraft(); as draft) {
             <section class="edit-user" aria-labelledby="edit-user-title">
               <div class="edit-user-heading">
                 <div><h3 id="edit-user-title">Edit access for {{ user.name }}</h3><p class="note">Roles add together. Data access narrows the records that this person can open.</p></div>
-                <button type="button" appIconButton="quiet" aria-label="Close edit access" (click)="cancelEditUser()"><app-icon name="x" /></button>
+                <button type="button" appButton="quiet" iconOnly aria-label="Close edit access" (click)="cancelEditUser()"><app-icon name="x" /></button>
               </div>
               <div class="ui-form-grid">
                 <div class="ui-field"><label for="edit-user-employee">Employee record <span class="ui-optional">Optional</span></label>
@@ -106,8 +106,8 @@
                     <option value="">Not linked to an employee</option>@for (item of employees(); track item.id) { <option [value]="item.id">{{ item.label }}</option> }
                   </select></app-select-field></div>
                 <div class="ui-field"><label for="edit-user-scope">Data access</label>
-                  <app-select-field><select appControl id="edit-user-scope" [ngModel]="draft.scope" (ngModelChange)="editUserDraft.set({ employeeId: draft.employeeId, roles: draft.roles, scope: $event })">
-                    @for (scope of scopes; track scope) { <option [value]="scope">{{ scope }}</option> }
+                  <app-select-field><select appControl id="edit-user-scope" [ngModel]="draft.scope" (ngModelChange)="editUserDraft.set({ employeeId: draft.employeeId, roles: draft.roles, scope: $event })" [appSelectOptions]="scopes">
+
                   </select></app-select-field></div>
               </div>
               <fieldset class="role-picker">
@@ -159,10 +159,10 @@
                 <div class="ui-field"><label for="role-name">Role name</label><input appControl id="role-name" maxlength="40" [ngModel]="role.name" (ngModelChange)="patchRole({ name: $event })"></div>
                 <div class="ui-field"><label for="role-desc">Description</label><input appControl id="role-desc" maxlength="120" [ngModel]="role.description" (ngModelChange)="patchRole({ description: $event })"></div>
                 <div class="ui-field"><label for="role-scope">Default data scope</label>
-                  <app-select-field><select appControl id="role-scope" [ngModel]="role.scope" (ngModelChange)="patchRole({ scope: $event })">@for (scope of scopes; track scope) { <option [value]="scope">{{ scope }}</option> }</select></app-select-field></div>
+                  <app-select-field><select appControl id="role-scope" [ngModel]="role.scope" (ngModelChange)="patchRole({ scope: $event })" [appSelectOptions]="scopes"></select></app-select-field></div>
               </div>
             }
-            <app-table-region label="Permissions" minWidth="720px">
+            <app-data-table label="Permissions" minWidth="720px">
               <table class="matrix">
                 <thead><tr><th scope="col">Module</th>@for (permission of permissions; track permission) { <th scope="col" class="center">{{ permission | titlecase }}</th> }</tr></thead>
                 <tbody>
@@ -180,7 +180,7 @@
                   }
                 </tbody>
               </table>
-            </app-table-region>
+            </app-data-table>
           </section>
         }
       </div>
@@ -212,12 +212,12 @@
                   <span class="flow-dot number" aria-hidden="true">{{ i + 1 }}</span>
                   <div class="flow-step">
                     <div class="ui-field"><label [for]="'approver-' + i">{{ flow.autoApprove ? 'Assigned to' : 'Approver' }}</label>
-                      <app-select-field><select appControl [id]="'approver-' + i" [ngModel]="step.approver" (ngModelChange)="patchStep(i, { approver: $event })">@for (item of approvers; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></div>
+                      <app-select-field><select appControl [id]="'approver-' + i" [ngModel]="step.approver" (ngModelChange)="patchStep(i, { approver: $event })" [appSelectOptions]="approvers"></select></app-select-field></div>
                     <div class="ui-field"><label [for]="'escalate-' + i">Escalate after (hours)</label><input appControl type="number" min="1" max="240" [id]="'escalate-' + i" [ngModel]="step.escalateAfterHours" (ngModelChange)="patchStep(i, { escalateAfterHours: +$event })"></div>
                     <div class="step-tools">
-                      <button type="button" appIconButton="quiet" [disabled]="i === 0" [attr.aria-label]="'Move step ' + (i + 1) + ' up'" (click)="moveStep(i, -1)"><app-icon name="chevron-up" /></button>
-                      <button type="button" appIconButton="quiet" [disabled]="last" [attr.aria-label]="'Move step ' + (i + 1) + ' down'" (click)="moveStep(i, 1)"><app-icon name="chevron-down" /></button>
-                      <button type="button" appIconButton="quiet" [disabled]="flow.steps.length === 1" [attr.aria-label]="'Remove step ' + (i + 1)" (click)="removeStep(i)"><app-icon name="trash" /></button>
+                      <button type="button" appButton="quiet" iconOnly [disabled]="i === 0" [attr.aria-label]="'Move step ' + (i + 1) + ' up'" (click)="moveStep(i, -1)"><app-icon name="chevron-up" /></button>
+                      <button type="button" appButton="quiet" iconOnly [disabled]="last" [attr.aria-label]="'Move step ' + (i + 1) + ' down'" (click)="moveStep(i, 1)"><app-icon name="chevron-down" /></button>
+                      <button type="button" appButton="quiet" iconOnly [disabled]="flow.steps.length === 1" [attr.aria-label]="'Remove step ' + (i + 1)" (click)="removeStep(i)"><app-icon name="trash" /></button>
                     </div>
                   </div>
                 </li>

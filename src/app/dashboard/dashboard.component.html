@@ -1,4 +1,4 @@
-<header class="workspace-page-header page-heading">
+<header appPageHeader class="page-heading">
   <div>
     <h1>Overview</h1>
     <p>Workforce snapshot for November 30, 2026.</p>
@@ -111,9 +111,7 @@
         <p class="visually-hidden" aria-live="polite">Selected {{ chartStats().selected }}. Use the left and right arrow keys to inspect each workday.</p>
         <details class="chart-data">
           <summary>View daily attendance data</summary>
-          <table><thead><tr><th scope="col">Workday</th><th scope="col">Present</th><th scope="col">On leave</th></tr></thead>
-            <tbody>@for (day of dailyAttendance(); track day.date) { <tr><th scope="row">{{ day.date }}</th><td>{{ day.present }}</td><td>{{ day.onLeave }}</td></tr> }</tbody>
-          </table>
+          <app-data-table label="Daily attendance data" minWidth="0" [rows]="dailyAttendance()" [columns]="attendanceColumns" [rowKey]="attendanceDayKey" />
         </details>
       } @else {
         <div class="dashboard-empty">

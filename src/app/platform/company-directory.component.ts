@@ -1,13 +1,13 @@
+import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
-import { formatDate } from '../employees/master/employee-fields';
+import { formatDate } from '../core/date-format';
 import { MasterStore } from '../masters/master-store';
 import { IconComponent } from '../shared/icon.component';
 import { SearchFieldComponent } from '../shared/ui/ui-fields';
-import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent } from '../shared/ui/ui-primitives';
-import { TableRegionComponent } from '../shared/ui/ui-table';
+import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { WorkspaceService } from '../shared/workspace.service';
 import { onboardingStatus } from './company-onboarding';
 import { OnboardingDraftStore } from './onboarding-drafts';
@@ -16,7 +16,7 @@ import { Client, ClientCompany, TenantStore } from './tenant.store';
 
 @Component({
   selector: 'app-company-directory',
-  imports: [RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SearchFieldComponent, TableRegionComponent],
+  imports: [PageHeaderDirective, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SearchFieldComponent, DataTableComponent],
   templateUrl: './company-directory.component.html',
   styleUrl: './platform.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

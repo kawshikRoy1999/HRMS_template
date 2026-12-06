@@ -1,8 +1,8 @@
+import { DataTableComponent } from '../../shared/ui/ui-data-table';
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, input, output, signal, viewChild } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { IconComponent } from '../../shared/icon.component';
-import { ButtonDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent } from '../../shared/ui/ui-primitives';
-import { TableRegionComponent } from '../../shared/ui/ui-table';
+import { ButtonDirective, DialogDirective, PanelDirective, StatusComponent } from '../../shared/ui/ui-primitives';
 import { Employee, EmployeeDetails, EmployeePatch, EmployeeRow, EmployeeStore } from '../employee.store';
 import { EmployeeRowSchema, nominationSchemes } from './employee-master.schema';
 import { EmployeeFieldComponent } from './employee-field.component';
@@ -15,7 +15,7 @@ import { buildFieldForm, displayValue, EmployeeFieldOptions, FieldForm, normaliz
  */
 @Component({
   selector: 'app-employee-rows',
-  imports: [ReactiveFormsModule, IconComponent, ButtonDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, TableRegionComponent, EmployeeFieldComponent],
+  imports: [ReactiveFormsModule, IconComponent, ButtonDirective, DialogDirective, PanelDirective, StatusComponent, DataTableComponent, EmployeeFieldComponent],
   templateUrl: './employee-rows.component.html',
   styleUrl: './employee-master.css',
 })

@@ -1,3 +1,4 @@
+import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -8,16 +9,15 @@ import { brand } from '../shared/brand';
 import { WorkspaceService } from '../shared/workspace.service';
 import { MasterCatalog, MasterField, masterCatalogs, reservedAttendanceCodes } from './master-schema';
 import { MasterRecord, MasterStore, MasterValues } from './master-store';
-import { ButtonDirective, ControlDirective, PanelDirective } from '../shared/ui/ui-primitives';
+import { ButtonDirective, ControlDirective, PanelDirective, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { SearchFieldComponent } from '../shared/ui/ui-fields';
 import { MasterFormComponent } from './master-form.component';
-import { TableRegionComponent } from '../shared/ui/ui-table';
 import { FindItem, RecordAction, RecordToolbarComponent } from '../shared/ui/ui-record-toolbar';
 import { downloadCsv, fileSlug, printDocument } from '../shared/record-output';
 
 @Component({
   selector: 'app-masters',
-  imports: [FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SearchFieldComponent, TableRegionComponent, RecordToolbarComponent, MasterFormComponent],
+  imports: [PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SearchFieldComponent, DataTableComponent, RecordToolbarComponent, MasterFormComponent],
   templateUrl: './masters.component.html',
   styleUrl: './masters.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

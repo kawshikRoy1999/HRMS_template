@@ -36,9 +36,9 @@
               @if (field.required && !options()(field).length) { <small class="ui-field-hint">Add the related {{ field.label.toLowerCase() }} record before saving.</small> }
             } @else if (field.type === 'select') {
               <app-select-field>
-                <select appControl [id]="'field-' + field.key" [required]="field.required" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)" [attr.aria-describedby]="field.hint ? 'hint-' + field.key : null">
+                <select appControl [id]="'field-' + field.key" [required]="field.required" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)" [attr.aria-describedby]="field.hint ? 'hint-' + field.key : null" [appSelectOptions]="field.options ?? []">
                   <option value="">{{ field.required ? 'Select' : 'None' }}</option>
-                  @for (option of field.options; track option) { <option [value]="option">{{ option }}</option> }
+
                 </select>
               </app-select-field>
             } @else if (field.type === 'textarea') {
@@ -50,7 +50,7 @@
             } @else if (field.type === 'password') {
               <div class="password-field">
                 <input appControl [id]="'field-' + field.key" [type]="revealed()[field.key] ? 'text' : 'password'" autocomplete="new-password" [required]="field.required" [attr.maxlength]="field.maxLength ?? null" [ngModel]="values()[field.key]" (ngModelChange)="change(field, $event)">
-                <button type="button" appIconButton="quiet" [attr.aria-label]="(revealed()[field.key] ? 'Hide ' : 'Show ') + field.label" [attr.aria-pressed]="!!revealed()[field.key]" (click)="toggleReveal(field.key)"><app-icon name="eye" /></button>
+                <button type="button" appButton="quiet" iconOnly [attr.aria-label]="(revealed()[field.key] ? 'Hide ' : 'Show ') + field.label" [attr.aria-pressed]="!!revealed()[field.key]" (click)="toggleReveal(field.key)"><app-icon name="eye" /></button>
               </div>
             } @else {
               <input appControl [id]="'field-' + field.key" [type]="field.type" [required]="field.required" [attr.maxlength]="field.maxLength ?? null" [attr.step]="step(field)"

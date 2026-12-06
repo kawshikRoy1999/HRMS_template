@@ -1,14 +1,15 @@
+import { DataTableComponent } from '../../shared/ui/ui-data-table';
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { IconComponent } from '../../shared/icon.component';
-import { ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent } from '../../shared/ui/ui-primitives';
+import { ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent } from '../../shared/ui/ui-primitives';
 import { SelectFieldComponent } from '../../shared/ui/ui-fields';
-import { TableRegionComponent } from '../../shared/ui/ui-table';
 import { Employee, EmployeeDetails, EmployeeStore, SalaryHeadAmount, SalaryStructure } from '../employee.store';
 import { defaultDeductionHeads, defaultEarningHeads, salaryGroups } from './employee-master.schema';
 import { EmployeeFieldComponent } from './employee-field.component';
-import { buildFieldForm, displayValue, EmployeeFieldOptions, FieldForm, formatDate, groupFields, normalizeValue, readValues } from './employee-fields';
+import { buildFieldForm, displayValue, EmployeeFieldOptions, FieldForm, groupFields, normalizeValue, readValues } from './employee-fields';
+import { formatDate } from '../../core/date-format';
 
 /** Statutory constants used by the CTC preview. Payroll processing remains the source of truth. */
 const PF_RATE = 0.12;
@@ -45,7 +46,7 @@ export function salaryTotals(earnings: readonly SalaryHeadAmount[], deductions: 
 /** Employee Master → Salary Structure (figure 21): effective-dated earnings, deductions, CTC and bank payout. */
 @Component({
   selector: 'app-salary-structure',
-  imports: [DecimalPipe, ReactiveFormsModule, IconComponent, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, SelectFieldComponent, TableRegionComponent, EmployeeFieldComponent],
+  imports: [DecimalPipe, ReactiveFormsModule, IconComponent, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, SelectFieldComponent, DataTableComponent, EmployeeFieldComponent],
   templateUrl: './salary-structure.component.html',
   styleUrl: './employee-master.css',
 })

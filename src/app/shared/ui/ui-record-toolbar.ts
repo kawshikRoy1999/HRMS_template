@@ -1,6 +1,6 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, input, output, signal, viewChild } from '@angular/core';
 import { IconComponent } from '../icon.component';
-import { ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective } from './ui-primitives';
+import { ButtonDirective, ControlDirective, DialogDirective } from './ui-primitives';
 import { SearchFieldComponent } from './ui-fields';
 
 /** The standard master toolbar from the guide (7.2). Each screen picks the actions it supports. */
@@ -20,17 +20,17 @@ export interface FindItem {
  */
 @Component({
   selector: 'app-record-toolbar',
-  imports: [IconComponent, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, SearchFieldComponent],
+  imports: [IconComponent, ButtonDirective, ControlDirective, DialogDirective, SearchFieldComponent],
   host: { '(document:keydown)': 'onShortcut($event)' },
   template: `
     <div class="ui-record-toolbar" role="toolbar" [attr.aria-label]="noun() + ' toolbar'" (keydown)="onArrow($event)">
       @if (has('navigate') && total() > 0) {
         <div class="ui-toolbar-group" role="group" aria-label="Record navigation">
-          <button type="button" appIconButton="quiet" title="Top (Alt+Home)" aria-label="First record" [disabled]="position() <= 0" (click)="go(0)"><app-icon name="chevrons-left" /></button>
-          <button type="button" appIconButton="quiet" title="Previous (Alt+Page Up)" aria-label="Previous record" [disabled]="position() <= 0" (click)="go(position() - 1)"><app-icon name="chevron-left" /></button>
+          <button type="button" appButton="quiet" iconOnly title="Top (Alt+Home)" aria-label="First record" [disabled]="position() <= 0" (click)="go(0)"><app-icon name="chevrons-left" /></button>
+          <button type="button" appButton="quiet" iconOnly title="Previous (Alt+Page Up)" aria-label="Previous record" [disabled]="position() <= 0" (click)="go(position() - 1)"><app-icon name="chevron-left" /></button>
           <span class="ui-toolbar-position" aria-live="polite">{{ position() >= 0 ? position() + 1 : '–' }} <span>of {{ total() }}</span></span>
-          <button type="button" appIconButton="quiet" title="Next (Alt+Page Down)" aria-label="Next record" [disabled]="position() < 0 || position() >= total() - 1" (click)="go(position() + 1)"><app-icon name="chevron-right" /></button>
-          <button type="button" appIconButton="quiet" title="Bottom (Alt+End)" aria-label="Last record" [disabled]="position() < 0 || position() >= total() - 1" (click)="go(total() - 1)"><app-icon name="chevrons-right" /></button>
+          <button type="button" appButton="quiet" iconOnly title="Next (Alt+Page Down)" aria-label="Next record" [disabled]="position() < 0 || position() >= total() - 1" (click)="go(position() + 1)"><app-icon name="chevron-right" /></button>
+          <button type="button" appButton="quiet" iconOnly title="Bottom (Alt+End)" aria-label="Last record" [disabled]="position() < 0 || position() >= total() - 1" (click)="go(total() - 1)"><app-icon name="chevrons-right" /></button>
         </div>
       }
       <div class="ui-toolbar-group" role="group" aria-label="Record actions">
@@ -42,7 +42,7 @@ export interface FindItem {
       <div class="ui-toolbar-group" role="group" aria-label="Output">
         @if (has('print')) { <button type="button" appButton="quiet" (click)="print.emit()"><app-icon name="printer" /> Print</button> }
         @if (has('excel')) { <button type="button" appButton="quiet" title="Export to Excel (CSV)" (click)="excel.emit()"><app-icon name="download" /> Excel</button> }
-        @if (has('help')) { <button type="button" appIconButton="quiet" title="Help" aria-label="Help for this screen" (click)="helpDialog.showModal()"><app-icon name="circle-help" /></button> }
+        @if (has('help')) { <button type="button" appButton="quiet" iconOnly title="Help" aria-label="Help for this screen" (click)="helpDialog.showModal()"><app-icon name="circle-help" /></button> }
       </div>
       @if (has('cancel') || has('save')) {
         <div class="ui-toolbar-group ui-toolbar-commit" role="group" aria-label="Save changes">
@@ -56,7 +56,7 @@ export interface FindItem {
     <dialog #findDialog appDialog="480px" aria-labelledby="find-title" (close)="query.set('')">
       <header class="ui-toolbar-dialog-header">
         <h2 id="find-title">Find {{ noun() }}</h2>
-        <button type="button" appIconButton="outline" aria-label="Close find" (click)="findDialog.close()"><app-icon name="x" /></button>
+        <button type="button" appButton="secondary" iconOnly aria-label="Close find" (click)="findDialog.close()"><app-icon name="x" /></button>
       </header>
       <div class="ui-toolbar-dialog-body">
         <app-search-field>
@@ -92,7 +92,7 @@ export interface FindItem {
           <button type="button" appButton="primary" (click)="deleteDialog.close()">OK</button>
         } @else {
           <button type="button" appButton="secondary" (click)="deleteDialog.close()">Cancel</button>
-          <button type="button" appButton="primary" class="ui-button-danger" (click)="deleteDialog.close(); remove.emit()"><app-icon name="trash" /> Delete</button>
+          <button type="button" appButton="danger" (click)="deleteDialog.close(); remove.emit()"><app-icon name="trash" /> Delete</button>
         }
       </footer>
     </dialog>
@@ -111,7 +111,7 @@ export interface FindItem {
     <dialog #helpDialog appDialog="520px" aria-labelledby="help-title">
       <header class="ui-toolbar-dialog-header">
         <h2 id="help-title">{{ helpTitle() }}</h2>
-        <button type="button" appIconButton="outline" aria-label="Close help" (click)="helpDialog.close()"><app-icon name="x" /></button>
+        <button type="button" appButton="secondary" iconOnly aria-label="Close help" (click)="helpDialog.close()"><app-icon name="x" /></button>
       </header>
       <div class="ui-toolbar-dialog-body ui-toolbar-help">
         <ul>@for (line of help(); track $index) { <li>{{ line }}</li> }</ul>

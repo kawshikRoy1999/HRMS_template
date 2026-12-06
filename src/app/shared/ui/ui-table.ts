@@ -1,22 +1,6 @@
 import { ChangeDetectionStrategy, Component, Directive, input, output } from '@angular/core';
 import { IconComponent } from '../icon.component';
-import { IconButtonDirective } from './ui-primitives';
-
-@Component({
-  selector: 'app-table-region',
-  template: '<ng-content select="table" />',
-  host: {
-    role: 'region',
-    tabindex: '0',
-    '[attr.aria-label]': 'label()',
-    '[style.--table-min-width]': 'minWidth()',
-  },
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class TableRegionComponent {
-  readonly label = input.required<string>();
-  readonly minWidth = input('34rem');
-}
+import { ButtonDirective } from './ui-primitives';
 
 @Component({
   selector: 'button[appSortButton]',
@@ -41,11 +25,11 @@ export class TableFooterDirective {}
 
 @Component({
   selector: 'app-pagination',
-  imports: [IconComponent, IconButtonDirective],
+  imports: [IconComponent, ButtonDirective],
   template: `
-    <button type="button" appIconButton="outline" aria-label="Previous page" [disabled]="page() <= 1" (click)="pageChange.emit(page() - 1)"><app-icon name="chevron-left" /></button>
+    <button type="button" appButton="secondary" iconOnly aria-label="Previous page" [disabled]="page() <= 1" (click)="pageChange.emit(page() - 1)"><app-icon name="chevron-left" /></button>
     <span>Page {{ page() }} of {{ pageCount() }}</span>
-    <button type="button" appIconButton="outline" aria-label="Next page" [disabled]="page() >= pageCount()" (click)="pageChange.emit(page() + 1)"><app-icon name="chevron-right" /></button>
+    <button type="button" appButton="secondary" iconOnly aria-label="Next page" [disabled]="page() >= pageCount()" (click)="pageChange.emit(page() + 1)"><app-icon name="chevron-right" /></button>
   `,
   host: { role: 'navigation', '[attr.aria-label]': 'label()' },
   changeDetection: ChangeDetectionStrategy.OnPush,

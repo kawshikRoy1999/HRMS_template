@@ -1,3 +1,4 @@
+import { formatDate } from '../../core/date-format';
 import { inject, Injectable } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MasterStore } from '../../masters/master-store';
@@ -69,11 +70,6 @@ export function hasValue(value: EmployeeFieldValue | undefined): boolean {
   return Array.isArray(value) ? value.length > 0 : typeof value === 'boolean' ? value : Boolean(value);
 }
 
-const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-
-export function formatDate(date: string): string {
-  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? dateFormat.format(new Date(`${date}T00:00:00Z`)) : date;
-}
 
 /** Text for view mode. Sensitive identity numbers keep only the last four characters. */
 export function displayValue(field: EmployeeField, value: EmployeeFieldValue | undefined): string {

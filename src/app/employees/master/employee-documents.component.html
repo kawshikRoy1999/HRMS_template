@@ -12,7 +12,7 @@
     } @else {
       <span class="ui-field-label">File no.</span>
       <strong>{{ employee().documentFileNo || 'Not assigned' }}</strong>
-      <button type="button" appIconButton="quiet" aria-label="Edit file number" (click)="editFileNo()"><app-icon name="pencil" /></button>
+      <button type="button" appButton="quiet" iconOnly aria-label="Edit file number" (click)="editFileNo()"><app-icon name="pencil" /></button>
     }
   </div>
 </div>
@@ -54,7 +54,7 @@
     <h3 id="documents-heading">Attached documents <span class="count">{{ documents().length }}</span></h3>
   </header>
   @if (documents().length) {
-    <app-table-region label="Employee documents" minWidth="680px">
+    <app-data-table label="Employee documents" minWidth="680px">
       <table>
         <thead>
           <tr><th scope="col" class="sr-col">Sr.</th><th scope="col">Particulars</th><th scope="col">File</th><th scope="col">Uploaded</th><th scope="col">Status</th><th scope="col" class="actions-col">Actions</th></tr>
@@ -78,18 +78,18 @@
                   <app-icon name="upload" /><span class="sr-only">Attach file to {{ document.particulars }}</span>
                 </label>
                 <input class="sr-only" type="file" [id]="'attach-' + document.id" accept="image/png,image/jpeg,application/pdf" (change)="attach(document, $event)">
-                <button type="button" appIconButton="quiet" [disabled]="!document.dataUrl" [attr.aria-label]="'Show ' + document.particulars" (click)="show(document)"><app-icon name="eye" /></button>
-                <button type="button" appIconButton="quiet" [disabled]="!document.dataUrl" [attr.aria-label]="'Print ' + document.particulars" (click)="print(document)"><app-icon name="printer" /></button>
+                <button type="button" appButton="quiet" iconOnly [disabled]="!document.dataUrl" [attr.aria-label]="'Show ' + document.particulars" (click)="show(document)"><app-icon name="eye" /></button>
+                <button type="button" appButton="quiet" iconOnly [disabled]="!document.dataUrl" [attr.aria-label]="'Print ' + document.particulars" (click)="print(document)"><app-icon name="printer" /></button>
                 @if (document.pendingApproval) {
                   <button type="button" appButton="secondary" (click)="approve(document)"><app-icon name="check" /> Approve</button>
                 }
-                <button type="button" appIconButton="quiet" [attr.aria-label]="'Remove ' + document.particulars" (click)="confirmRemove(document)"><app-icon name="trash" /></button>
+                <button type="button" appButton="quiet" iconOnly [attr.aria-label]="'Remove ' + document.particulars" (click)="confirmRemove(document)"><app-icon name="trash" /></button>
               </td>
             </tr>
           }
         </tbody>
       </table>
-    </app-table-region>
+    </app-data-table>
   } @else {
     <div class="tab-empty inline">
       <span class="section-icon ui-tone"><app-icon name="file-text" /></span>
@@ -103,7 +103,7 @@
   @if (preview(); as document) {
     <header class="dialog-header">
       <div><p class="employee-code">{{ document.fileName }}</p><h2 id="preview-title">{{ document.particulars }}</h2></div>
-      <button type="button" appIconButton="outline" aria-label="Close preview" (click)="closePreview()"><app-icon name="x" /></button>
+      <button type="button" appButton="secondary" iconOnly aria-label="Close preview" (click)="closePreview()"><app-icon name="x" /></button>
     </header>
     <div class="preview-body">
       @if (isImage(document)) {

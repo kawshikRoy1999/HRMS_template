@@ -1,8 +1,10 @@
+import { DataTableComponent } from '../shared/ui/ui-data-table';
+import { pageCount, pageOffset } from '../shared/ui/pagination';
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { brand } from '../shared/brand';
 import { DatePipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IconComponent } from '../shared/icon.component';
 import { WorkspaceService } from '../shared/workspace.service';
@@ -18,11 +20,12 @@ import {
   EmployeeRow,
   OrganizationAssignment,
 } from './employee.store';
-import { ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, StatusTone } from '../shared/ui/ui-primitives';
-import { DatePickerComponent, SearchFieldComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
-import { PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent } from '../shared/ui/ui-table';
+import { ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, StatusTone, PageHeaderDirective } from '../shared/ui/ui-primitives';
+import { DatePickerComponent, SearchFieldComponent, SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
+import { PaginationComponent, SortButtonComponent, TableFooterDirective } from '../shared/ui/ui-table';
 import { EmployeeFieldGroup, EmployeeRowSchema, EmployeeTabId, employeeTabs, familySchema, organizationGroups, personalGroups, previousEmployerSchema, requiredFields } from './master/employee-master.schema';
-import { displayValue, formatDate, hasValue, readEmployeeField } from './master/employee-fields';
+import { displayValue, hasValue, readEmployeeField } from './master/employee-fields';
+import { formatDate } from '../core/date-format';
 import { FindItem, RecordAction, RecordToolbarComponent } from '../shared/ui/ui-record-toolbar';
 import { downloadCsv, printDocument } from '../shared/record-output';
 import { EmployeeFieldTabComponent } from './master/employee-field-tab.component';
@@ -32,7 +35,7 @@ import { EmployeeRowsComponent } from './master/employee-rows.component';
 
 @Component({
   selector: 'app-employees',
-  imports: [DatePipe, IconComponent, ReactiveFormsModule, RouterLink, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, DatePickerComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent, EmployeeFieldTabComponent, EmployeeDocumentsComponent, EmployeeRowsComponent, RecordToolbarComponent, SalaryStructureComponent],
+  imports: [PageHeaderDirective, FormsModule, SelectOptionsComponent, DatePipe, IconComponent, ReactiveFormsModule, RouterLink, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, DatePickerComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, DataTableComponent, EmployeeFieldTabComponent, EmployeeDocumentsComponent, EmployeeRowsComponent, RecordToolbarComponent, SalaryStructureComponent],
   templateUrl: './employees.component.html',
   styleUrl: './employees.component.css',
 })
@@ -88,8 +91,8 @@ export class EmployeesComponent {
     });
   });
 
-  readonly pageCount = computed(() => Math.max(1, Math.ceil(this.matchingEmployees().length / this.pageSize)));
-  readonly pageStart = computed(() => (this.filters().page - 1) * this.pageSize);
+  readonly pageCount = computed(() => pageCount(this.matchingEmployees().length, this.pageSize));
+  readonly pageStart = computed(() => pageOffset(this.filters().page, this.pageSize));
   readonly pageEmployees = computed(() =>
     this.matchingEmployees().slice(this.pageStart(), this.pageStart() + this.pageSize),
   );
@@ -344,12 +347,12 @@ export class EmployeesComponent {
     this.directory.updateFilters({ query: (event.target as HTMLInputElement).value });
   }
 
-  changeStatus(event: Event): void {
-    this.directory.updateFilters({ status: (event.target as HTMLSelectElement).value as DirectoryFilters['status'] });
+  changeStatus(status: DirectoryFilters['status']): void {
+    this.directory.updateFilters({ status });
   }
 
-  changeDepartment(event: Event): void {
-    this.directory.updateFilters({ department: (event.target as HTMLSelectElement).value as DirectoryFilters['department'] });
+  changeDepartment(department: DirectoryFilters['department']): void {
+    this.directory.updateFilters({ department });
   }
 
   clearFilters(): void {

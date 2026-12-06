@@ -10,9 +10,10 @@ import { mastersDestination, navigation, platformNavigation, platformSearchDesti
 import { moduleForRoute, planById } from './platform/platform-catalog';
 import { TenantStore, daysUntil, initialsOf } from './platform/tenant.store';
 import { AuthService, SessionKind } from './auth/auth.service';
-import { formatDate } from './employees/master/employee-fields';
-import { ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective } from './shared/ui/ui-primitives';
+import { formatDate } from './core/date-format';
+import { ButtonDirective, ControlDirective, DialogDirective } from './shared/ui/ui-primitives';
 import { SearchFieldComponent } from './shared/ui/ui-fields';
+import { designSystemPath } from './core/app-paths';
 
 type Popover = 'company' | 'notifications' | 'profile';
 
@@ -24,7 +25,7 @@ const acmeNotifications = [
 
 @Component({
   selector: 'app-root',
-  imports: [BrandLogoComponent, IconComponent, RouterLink, RouterLinkActive, RouterOutlet, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, SearchFieldComponent],
+  imports: [BrandLogoComponent, IconComponent, RouterLink, RouterLinkActive, RouterOutlet, ButtonDirective, ControlDirective, DialogDirective, SearchFieldComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,7 +54,7 @@ export class AppComponent {
   protected readonly client = this.workspace.client;
   protected readonly planName = computed(() => planById(this.client().planId)?.name ?? '');
   /** The super admin console (/superadmin) has its own menu and never shows a client's company menu. */
-  protected readonly consoleMode = computed(() => this.currentPath() === '/superadmin' || this.currentPath().startsWith('/superadmin/'));
+  protected readonly consoleMode = computed(() => this.currentPath() === designSystemPath || this.currentPath() === '/superadmin' || this.currentPath().startsWith('/superadmin/'));
   /** Sign-in pages render on their own, without the sidebar and top bar. */
   protected readonly bareLayout = computed(() => ['', '/login', '/superadmin/login'].includes(this.currentPath()));
   /** The signed-in person shown in the top bar: the super admin in the console or during support access. */

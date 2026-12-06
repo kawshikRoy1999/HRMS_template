@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "start": "ng serve --host 127.0.0.1",
-    "build": "node scripts/check-colors.mjs && ng build",
-    "check": "node scripts/check-colors.mjs && ng build --configuration development",
-    "check:colors": "node scripts/check-colors.mjs"
+    "build": "npm run check:design && ng build",
+    "check": "npm run check:design && ng build --configuration development",
+    "check:design": "node scripts/check-colors.mjs && node scripts/check-architecture.mjs",
+    "check:colors": "node scripts/check-colors.mjs",
+    "test": "node --test scripts/tests/*.test.mjs"
   },
   "dependencies": {
     "@angular/common": "^22.0.0",

@@ -1,6 +1,6 @@
 @if (catalog(); as selected) {
   @if (recordId() && (recordId() === 'new' || record())) {
-    <header class="workspace-page-header page-heading">
+    <header appPageHeader class="page-heading">
       <div><h1>{{ record() ? 'Edit record' : 'New record' }}</h1><p>{{ selected.title }} · {{ scopeLabel(selected) }}</p></div>
       <a appButton="secondary" [routerLink]="['/masters', selected.slug]"><app-icon name="arrow-left" /> {{ selected.title }}</a>
     </header>
@@ -29,7 +29,7 @@
       @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     </form>
   } @else {
-    <header class="workspace-page-header page-heading">
+    <header appPageHeader class="page-heading">
       <div><h1>{{ selected.title }}</h1><p>{{ scopeLabel(selected) }}</p></div>
       <div class="page-actions">
         <a appButton="secondary" routerLink="/masters"><app-icon name="arrow-left" /> Company setup</a>
@@ -46,12 +46,12 @@
         <app-search-field class="catalog-search"><input appControl type="search" aria-label="Search master records" placeholder="Search records" [ngModel]="search()" (ngModelChange)="search.set($event)"></app-search-field>
       </div>
       @if (matchingRecords().length) {
-        <app-table-region [label]="selected.title + ' records'" minWidth="530px">
+        <app-data-table [label]="selected.title + ' records'" minWidth="530px">
           <table><thead><tr><th scope="col">Record</th>@for (field of columns(); track field.key) { <th scope="col" [class.numeric]="field.type === 'number'">{{ field.label }}</th> }</tr></thead>
           <tbody>@for (item of matchingRecords(); track item.id) {
             <tr><td><a [routerLink]="['/masters', selected.slug, item.id]">{{ recordLabel(selected, item) }}</a></td>@for (field of columns(); track field.key) { <td [class.numeric]="field.type === 'number'">{{ display(field, item.values[field.key]) }}</td> }</tr>
           }</tbody></table>
-        </app-table-region>
+        </app-data-table>
       } @else {
         <div class="empty"><strong>{{ search() ? 'No matching records' : 'No records yet' }}</strong>
           @if (search()) { <button appButton="secondary" type="button" (click)="search.set('')">Clear search</button> }
@@ -61,7 +61,7 @@
     </section>
   }
 } @else {
-  <header class="workspace-page-header page-heading">
+  <header appPageHeader class="page-heading">
     <div><h1>Company setup</h1><p>Manage company settings and shared catalogs.</p></div>
     <app-search-field class="catalog-search"><input appControl type="search" aria-label="Find a catalog" placeholder="Find a catalog" [ngModel]="search()" (ngModelChange)="search.set($event)"></app-search-field>
   </header>

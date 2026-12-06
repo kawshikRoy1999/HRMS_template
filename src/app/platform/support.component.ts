@@ -1,17 +1,17 @@
+import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../auth/auth.service';
-import { formatDate } from '../employees/master/employee-fields';
+import { formatDate } from '../core/date-format';
 import { IconComponent } from '../shared/icon.component';
-import { SelectFieldComponent } from '../shared/ui/ui-fields';
-import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent, StatusTone } from '../shared/ui/ui-primitives';
-import { TableRegionComponent } from '../shared/ui/ui-table';
+import { SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
+import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent, StatusTone, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
 import { Announcement, SupportStore, SupportTicket, TicketStatus } from './support.store';
 
 @Component({
   selector: 'app-support',
-  imports: [FormsModule, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SelectFieldComponent, TableRegionComponent, TabsComponent],
+  imports: [SelectOptionsComponent, PageHeaderDirective, FormsModule, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
   templateUrl: './support.component.html',
   styleUrls: ['./platform.css', './platform-overview.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

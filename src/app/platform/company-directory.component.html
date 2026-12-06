@@ -1,4 +1,4 @@
-<header class="workspace-page-header page-heading">
+<header appPageHeader class="page-heading">
   <div><h1>Companies</h1><p>{{ owner() ? 'Onboard and manage companies across the platform.' : 'Onboard a company or open a company you onboarded.' }}</p></div>
   <a appButton="primary" routerLink="/superadmin/companies/new"><app-icon name="plus" /> Onboard company</a>
 </header>
@@ -8,7 +8,7 @@
 @if (drafts().length) {
   <section appPanel aria-labelledby="drafts-title" class="drafts-panel">
     <div class="collection-toolbar"><h2 id="drafts-title">Drafts <span class="count">{{ drafts().length }}</span></h2></div>
-    <app-table-region label="Onboarding drafts" minWidth="650px">
+    <app-data-table label="Onboarding drafts" minWidth="650px">
       <table>
         <thead><tr><th scope="col">Company</th><th scope="col">Status</th><th scope="col">Plan</th><th scope="col">Saved</th>@if (owner()) { <th scope="col">Super admin</th> }<th scope="col">Actions</th></tr></thead>
         <tbody>
@@ -27,7 +27,7 @@
           }
         </tbody>
       </table>
-    </app-table-region>
+    </app-data-table>
   </section>
 }
 
@@ -37,7 +37,7 @@
     <app-search-field class="client-search"><input appControl type="search" aria-label="Search companies" placeholder="Search by company name or code" [value]="search()" (input)="search.set($any($event.target).value)"></app-search-field>
   </div>
   @if (filtered().length) {
-    <app-table-region label="Companies" minWidth="650px">
+    <app-data-table label="Companies" minWidth="650px">
       <table>
         <thead><tr><th scope="col">Company</th><th scope="col">Onboarding</th><th scope="col">Onboarded</th>@if (owner()) { <th scope="col">Super admin</th> }<th scope="col">Actions</th></tr></thead>
         <tbody>
@@ -52,7 +52,7 @@
           }
         </tbody>
       </table>
-    </app-table-region>
+    </app-data-table>
   } @else if (search().trim()) {
     <div class="empty"><strong>No matching companies</strong><button appButton="secondary" type="button" (click)="search.set('')">Clear search</button></div>
   } @else {

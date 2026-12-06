@@ -1,4 +1,4 @@
-<header class="workspace-page-header page-heading">
+<header appPageHeader class="page-heading">
   <div><h1>Support and announcements</h1><p>Questions from client companies, and updates you send to them.</p></div>
 </header>
 @if (feedback()) { <p class="ui-banner" data-tone="success" role="status"><app-icon name="check-circle" /> {{ feedback() }}</p> }
@@ -9,12 +9,12 @@
     <section appPanel aria-labelledby="tickets-title">
       <div class="collection-toolbar">
         <h2 id="tickets-title">Tickets <span class="count">{{ tickets().length }}</span></h2>
-        <app-select-field><select appControl aria-label="Filter tickets" [ngModel]="filter()" (ngModelChange)="filter.set($event)">
-          <option value="Unresolved">Unresolved</option><option value="">All tickets</option>@for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }
+        <app-select-field><select appControl aria-label="Filter tickets" [ngModel]="filter()" (ngModelChange)="filter.set($event)" [appSelectOptions]="statuses">
+          <option value="Unresolved">Unresolved</option><option value="">All tickets</option>
         </select></app-select-field>
       </div>
       @if (tickets().length) {
-        <app-table-region label="Support tickets" minWidth="860px">
+        <app-data-table label="Support tickets" minWidth="860px">
           <table>
             <thead><tr><th scope="col">Ticket</th><th scope="col">Client</th><th scope="col">Priority</th><th scope="col">Raised</th><th scope="col">Assignee</th><th scope="col">Status</th></tr></thead>
             <tbody>
@@ -25,12 +25,12 @@
                   <td><app-status [tone]="ticket.priority === 'Urgent' || ticket.priority === 'High' ? 'danger' : 'neutral'">{{ ticket.priority }}</app-status></td>
                   <td>{{ formatDate(ticket.createdAt) }}</td>
                   <td>{{ ticket.assignee || 'Unassigned' }}</td>
-                  <td><app-select-field><select appControl [attr.aria-label]="'Status of ' + ticket.id" [ngModel]="ticket.status" (ngModelChange)="setStatus(ticket, $event)">@for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }</select></app-select-field></td>
+                  <td><app-select-field><select appControl [attr.aria-label]="'Status of ' + ticket.id" [ngModel]="ticket.status" (ngModelChange)="setStatus(ticket, $event)" [appSelectOptions]="statuses"></select></app-select-field></td>
                 </tr>
               }
             </tbody>
           </table>
-        </app-table-region>
+        </app-data-table>
       } @else { <p class="empty-note">No tickets match this filter.</p> }
     </section>
   } @else {

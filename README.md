@@ -44,10 +44,11 @@ Use **Companies → Onboard company** to set up a company and provision its work
 
 ## Change the design in one place
 
-All colours, gradients, shadows, scrollbars and density live as CSS variables at the top of `src/styles.css`, in two layers:
+The theme in `src/styles.css` has three token layers.
 
 1. **Primitive palette** (between `palette:start` and `palette:end`) is the only place in the project where a literal colour value (hex, `rgb()`, a named colour) may appear.
 2. **Semantic tokens** (`--accent`, `--success-bg`, `--gradient-brand`, …) reference the palette. Components, templates, inline SVG and scripts use only these tokens.
+3. **Component tokens** such as `--field-border`, `--option-selected-bg` and `--chart-line` assign semantic values to component states.
 
 **No hard-coded colours anywhere else.** `npm run check:colors` scans `src` and `public` and fails on any literal colour outside the palette. It runs before `npm run check` and `npm run build`. The logo (`app-brand-logo`), the favicon and the browser `theme-color` are drawn from tokens, so re-theming means editing the palette only.
 
@@ -59,12 +60,14 @@ All colours, gradients, shadows, scrollbars and density live as CSS variables at
 | Control height, table row height, spacing and radius | `src/styles.css` |
 | Shared buttons, fields, panels, dialogs, status badges, `.ui-tone` chips, `.ui-banner` messages and table styles | `src/app/shared/ui/ui.css` |
 | Dropdown chrome and search fields | `src/app/shared/ui/ui-fields.ts` |
-| Table region, sort buttons, and pagination | `src/app/shared/ui/ui-table.ts` |
+| Table, sort buttons and pagination | `src/app/shared/ui/ui-data-table.ts` and `src/app/shared/ui/ui-table.ts` |
 
-Status tones describe meaning: `brand`, `success`, `warning`, `danger`, `info`, `neutral` (see `StatusTone` in `ui-primitives.ts`). The light theme pairs indigo actions with lavender and mint accents. Corners (`--radius-sm`, `--radius`, `--radius-panel`), elevation (`--panel-shadow`, `--shadow-*`) and density use shared tokens.
+The default theme uses warm paper neutrals, ink-blue actions and mint success states. Corners (`--radius-sm`, `--radius`, `--radius-panel`), elevation (`--panel-shadow`, `--shadow-*`), type and density use shared tokens.
 
 Form fields follow one pattern, styled entirely by the `--field-*`, `--dropdown-*`, `--option-*` and `--checkbox-*` tokens in `src/styles.css`. Wrap each field in `.ui-field`: a `<label>` (add `<span class="ui-required">*</span>` for required fields), the control, then an optional `.ui-field-hint` or `.ui-field-error`. Use `.ui-checkbox` for a checkbox with its label. In Chromium 135+ the select dropdown list is styled through `appearance: base-select`; other browsers fall back to the native list with the same styled trigger.
 
-Use `appControl` on native form elements. Put a native `select` inside `app-select-field`, a search input inside `app-search-field`, or a native `table` inside `app-table-region`. The feature page owns the values, validation, sorting, and records while the shared components own presentation and common interactions.
+Use `appControl` on native form elements, `app-select-field` for select controls and `app-search-field` for search inputs. Use `app-data-table` with columns and rows or with a projected native table. Use `appButton` for text and icon-only actions. The feature page owns values, validation, sorting and records.
+
+Open `/design-system` as a platform owner to explore the actual tokens, interactive components and sample workflows. See the [developer guide](docs/design-system/DESIGN_SYSTEM_GUIDELINES.md) and [migration report](docs/design-system/MIGRATION_REPORT.md).
 
 This front-end template uses fictional records and stores new employee profiles and operational decisions in the current browser. The ASP.NET Core API, SQL Server, authentication, server-side authorization, payroll calculations, bank transfers, and statutory submissions are outside this template. Company selection demonstrates scope in the interface. Production company and role permissions belong in the API.

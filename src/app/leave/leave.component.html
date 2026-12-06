@@ -1,4 +1,4 @@
-<header class="workspace-page-header page-heading">
+<header appPageHeader class="page-heading">
   <div>
     <h1>Leave</h1>
     <p>{{ counts().Pending }} {{ counts().Pending === 1 ? 'request' : 'requests' }} waiting · {{ outToday() }} {{ outToday() === 1 ? 'person' : 'people' }} out today</p>
@@ -35,7 +35,7 @@
       <div class="ui-field"><label for="apply-start">From</label><app-date-picker id="apply-start" [ngModel]="d.start" (ngModelChange)="patch({ start: $event })"></app-date-picker></div>
       <div class="ui-field"><label for="apply-end">To</label><app-date-picker id="apply-end" [disabled]="d.session !== 'Full day'" [min]="d.start" [ngModel]="d.session !== 'Full day' ? d.start : d.end" (ngModelChange)="patch({ end: $event })"></app-date-picker></div>
       <div class="ui-field"><label for="apply-session">Day</label>
-        <app-select-field><select appControl id="apply-session" [ngModel]="d.session" (ngModelChange)="patch({ session: $event })">@for (item of sessions; track item) { <option [value]="item">{{ item }}</option> }</select></app-select-field></div>
+        <app-select-field><select appControl id="apply-session" [ngModel]="d.session" (ngModelChange)="patch({ session: $event })" [appSelectOptions]="sessions"></select></app-select-field></div>
       <div class="ui-field wide"><label for="apply-reason">Reason</label><textarea appControl id="apply-reason" rows="2" maxlength="300" [ngModel]="d.reason" (ngModelChange)="patch({ reason: $event })"></textarea></div>
     </div>
     <div class="apply-foot">
@@ -69,7 +69,7 @@
 
     @switch (tab()) {
       @case ('balances') {
-        <app-table-region label="Leave balances" minWidth="760px">
+        <app-data-table label="Leave balances" minWidth="760px">
           <table>
             <thead><tr><th scope="col">Employee</th>@for (type of types; track type.code) { <th scope="col">{{ type.name }}</th> }</tr></thead>
             <tbody>
@@ -83,11 +83,11 @@
               } @empty { <tr><td [attr.colspan]="types.length + 1" class="empty">No employees match.</td></tr> }
             </tbody>
           </table>
-        </app-table-region>
+        </app-data-table>
       }
       @case ('calendar') {
         @if (calendarRows().length) {
-          <app-table-region label="Team calendar" minWidth="1100px">
+          <app-data-table label="Team calendar" minWidth="1100px">
             <table class="calendar">
               <thead><tr><th scope="col" class="who">Employee</th>@for (item of calendarDays(); track item.date) { <th scope="col" class="day" [class.off]="item.off || item.holiday" [class.today]="item.today"><span>{{ item.weekday }}</span>{{ item.day }}</th> }</tr></thead>
               <tbody>
@@ -100,7 +100,7 @@
                 }
               </tbody>
             </table>
-          </app-table-region>
+          </app-data-table>
           <p class="legend">@for (type of types; track type.code) { <span><span class="pill" [attr.data-code]="type.code">{{ type.code }}</span> {{ type.name }}</span> } <span><span class="pill pending">CL</span> Pending</span></p>
         } @else { <p class="empty">Nobody has leave in {{ calendarTitle() }}.</p> }
       }

@@ -50,7 +50,7 @@
                 <h3 [id]="'salary-' + list.key + '-heading'">{{ list.title }}</h3>
                 <button type="button" appButton="quiet" (click)="addHead(list.array)"><app-icon name="plus" /> Add head</button>
               </header>
-              <app-table-region [label]="list.title" minWidth="300px">
+              <app-data-table [label]="list.title" minWidth="300px">
                 <table>
                   <thead><tr><th scope="col">Head</th><th scope="col" class="numeric">Monthly amount (₹)</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
                   <tbody>
@@ -58,7 +58,7 @@
                       <tr [formGroup]="row">
                         <td><input appControl data-head formControlName="head" maxlength="64" [attr.aria-label]="list.title + ' head ' + (index + 1)" [attr.aria-invalid]="headInvalid(row, 'head') || null"></td>
                         <td class="numeric"><input appControl type="number" min="0" step="1" inputmode="decimal" formControlName="amount" class="amount-input" [attr.aria-label]="(row.controls.head.value || 'Head ' + (index + 1)) + ' amount'" [attr.aria-invalid]="headInvalid(row, 'amount') || null"></td>
-                        <td class="row-action"><button type="button" appIconButton="quiet" [attr.aria-label]="'Remove ' + (row.controls.head.value || 'head ' + (index + 1))" (click)="removeHead(list.array, index)"><app-icon name="trash" /></button></td>
+                        <td class="row-action"><button type="button" appButton="quiet" iconOnly [attr.aria-label]="'Remove ' + (row.controls.head.value || 'head ' + (index + 1))" (click)="removeHead(list.array, index)"><app-icon name="trash" /></button></td>
                       </tr>
                     }
                     @if (list.key === 'deductions') {
@@ -70,7 +70,7 @@
                   </tbody>
                   <tfoot><tr><th scope="row">{{ list.total }}</th><td class="numeric">₹{{ list.value | number:'1.0-0' }}</td><td></td></tr></tfoot>
                 </table>
-              </app-table-region>
+              </app-data-table>
             </section>
           }
         </div>
@@ -103,7 +103,7 @@
             <h3 [id]="'salary-view-' + list.key">{{ list.title }}</h3>
             <app-status [tone]="structureState(structure) === 'Current' ? 'success' : structureState(structure) === 'Scheduled' ? 'brand' : 'neutral'">{{ structureState(structure) }}</app-status>
           </header>
-          <app-table-region [label]="list.title" minWidth="260px">
+          <app-data-table [label]="list.title" minWidth="260px">
             <table>
               <thead><tr><th scope="col">Head</th><th scope="col" class="numeric">Monthly (₹)</th></tr></thead>
               <tbody>
@@ -117,7 +117,7 @@
               </tbody>
               <tfoot><tr><th scope="row">{{ list.total }}</th><td class="numeric">₹{{ list.value | number:'1.0-0' }}</td></tr></tfoot>
             </table>
-          </app-table-region>
+          </app-data-table>
         </section>
       }
     </div>

@@ -1,17 +1,18 @@
+import { DataTableComponent } from '../../shared/ui/ui-data-table';
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, input, output, signal, viewChild } from '@angular/core';
 import { IconComponent } from '../../shared/icon.component';
-import { ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent } from '../../shared/ui/ui-primitives';
+import { ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent } from '../../shared/ui/ui-primitives';
 
-import { TableRegionComponent } from '../../shared/ui/ui-table';
 import { Employee, EmployeeDocument, EmployeeStore } from '../employee.store';
-import { EmployeeFieldOptions, formatDate, MAX_DOCUMENT_BYTES, readFileAsDataUrl } from './employee-fields';
+import { EmployeeFieldOptions, MAX_DOCUMENT_BYTES, readFileAsDataUrl } from './employee-fields';
+import { formatDate } from '../../core/date-format';
 
 const ACCEPTED = ['image/png', 'image/jpeg', 'application/pdf'];
 
 /** Employee Master → Documents (figure 22): file number, document rows, attach, show, print, remove, approve ESS uploads. */
 @Component({
   selector: 'app-employee-documents',
-  imports: [IconComponent, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, TableRegionComponent],
+  imports: [IconComponent, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, DataTableComponent],
   templateUrl: './employee-documents.component.html',
   styleUrl: './employee-master.css',
 })

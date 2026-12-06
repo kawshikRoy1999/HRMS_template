@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EmployeeStore } from '../employees/employee.store';
-import { formatDate } from '../employees/master/employee-fields';
+import { formatDate } from '../core/date-format';
 import { IconComponent } from '../shared/icon.component';
-import { ButtonDirective, PanelDirective } from '../shared/ui/ui-primitives';
+import { ButtonDirective, PanelDirective, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { monthlyRevenue, rupees } from './platform-catalog';
 import { SupportStore } from './support.store';
 import { TenantStore, daysUntil } from './tenant.store';
@@ -13,7 +13,7 @@ const monthLabel = new Intl.DateTimeFormat('en-IN', { month: 'short', timeZone: 
 /** Platform owner's landing page: revenue, growth and the clients that need attention. */
 @Component({
   selector: 'app-platform-overview',
-  imports: [RouterLink, IconComponent, ButtonDirective, PanelDirective],
+  imports: [PageHeaderDirective, RouterLink, IconComponent, ButtonDirective, PanelDirective],
   templateUrl: './platform-overview.component.html',
   styleUrls: ['./platform.css', './platform-overview.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

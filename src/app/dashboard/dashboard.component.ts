@@ -5,8 +5,9 @@ import { EmployeeStore } from '../employees/employee.store';
 import { OperationStatusService } from '../operations/operation-status.service';
 import { IconComponent } from '../shared/icon.component';
 import { WorkspaceService } from '../shared/workspace.service';
-import { ButtonDirective, ControlDirective, PanelDirective } from '../shared/ui/ui-primitives';
+import { ButtonDirective, ControlDirective, PanelDirective, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { SelectFieldComponent } from '../shared/ui/ui-fields';
+import { DataTableColumn, DataTableComponent } from '../shared/ui/ui-data-table';
 
 
 type AttendanceMetric = 'Present' | 'On leave';
@@ -61,12 +62,18 @@ const plot = { left: 54, right: 650, top: 18, bottom: 176 };
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SelectFieldComponent],
+  imports: [PageHeaderDirective, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SelectFieldComponent, DataTableComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardComponent {
+  protected readonly attendanceColumns: readonly DataTableColumn<AttendanceDay>[] = [
+    { key: 'date', label: 'Workday', rowHeader: true, value: day => day.date },
+    { key: 'present', label: 'Present', value: day => day.present },
+    { key: 'leave', label: 'On leave', value: day => day.onLeave },
+  ];
+  protected readonly attendanceDayKey = (day: AttendanceDay) => day.date;
   private readonly workspace = inject(WorkspaceService);
   private readonly operations = inject(OperationStatusService);
   private readonly employeeStore = inject(EmployeeStore);

@@ -40,7 +40,7 @@
           <input appControl id="login-password" [type]="reveal() ? 'text' : 'password'" autocomplete="current-password" maxlength="128" required
             [attr.aria-invalid]="errorField() === 'password' ? 'true' : null" [attr.aria-describedby]="errorField() === 'password' ? 'login-error' : null"
             [value]="password()" (input)="password.set($any($event.target).value)">
-          <button type="button" appIconButton="quiet" [attr.aria-label]="reveal() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="reveal()" (click)="reveal.set(!reveal())"><app-icon name="eye" /></button>
+          <button type="button" appButton="quiet" iconOnly [attr.aria-label]="reveal() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="reveal()" (click)="reveal.set(!reveal())"><app-icon name="eye" /></button>
         </div>
       </div>
 

@@ -1,9 +1,10 @@
+import { designSystemPath } from '../core/app-paths';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal } from '@angular/core';
 import { brand } from '../shared/brand';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BrandLogoComponent } from '../shared/brand-logo.component';
 import { IconComponent } from '../shared/icon.component';
-import { ButtonDirective, ControlDirective, IconButtonDirective } from '../shared/ui/ui-primitives';
+import { ButtonDirective, ControlDirective } from '../shared/ui/ui-primitives';
 import { AuthService, SessionKind, accessMessages } from './auth.service';
 import { DEMO_CLIENT_EMAIL, DEMO_CLIENT_PASSWORD, DEMO_PLATFORM_OWNER, DEMO_SUPER_ADMIN } from './demo-accounts';
 
@@ -28,7 +29,7 @@ const copy = {
 
 @Component({
   selector: 'app-login',
-  imports: [BrandLogoComponent, IconComponent, ButtonDirective, ControlDirective, IconButtonDirective],
+  imports: [BrandLogoComponent, IconComponent, ButtonDirective, ControlDirective],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -121,7 +122,7 @@ export class LoginComponent {
     const target = this.route.snapshot.queryParamMap.get('returnUrl') ?? '';
     const path = target.split(/[?#]/, 1)[0];
     const safe = target.startsWith('/') && !target.startsWith('//') && !target.includes('\\');
-    const platform = path === '/superadmin' || path.startsWith('/superadmin/');
+    const platform = path === designSystemPath || path === '/superadmin' || path.startsWith('/superadmin/');
     const inArea = this.mode === 'superadmin' ? platform && path !== '/superadmin/login' : !platform && path !== '/login';
     return safe && inArea ? target : this.text.home;
   }

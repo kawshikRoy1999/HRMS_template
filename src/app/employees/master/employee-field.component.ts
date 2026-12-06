@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { IconComponent } from '../../shared/icon.component';
-import { ControlDirective, IconButtonDirective } from '../../shared/ui/ui-primitives';
+import { ControlDirective, ButtonDirective } from '../../shared/ui/ui-primitives';
 import { DatePickerComponent, SelectFieldComponent } from '../../shared/ui/ui-fields';
 import { EmployeeField } from './employee-master.schema';
 import { FieldControl, fieldError, MAX_PHOTO_BYTES, readFileAsDataUrl } from './employee-fields';
@@ -13,7 +13,7 @@ import { FieldControl, fieldError, MAX_PHOTO_BYTES, readFileAsDataUrl } from './
  */
 @Component({
   selector: 'app-employee-field',
-  imports: [ReactiveFormsModule, IconComponent, ControlDirective, IconButtonDirective, DatePickerComponent, SelectFieldComponent],
+  imports: [ReactiveFormsModule, IconComponent, ControlDirective, ButtonDirective, DatePickerComponent, SelectFieldComponent],
   host: {
     '[class.ui-field]': "field().type !== 'checkbox'",
     '[class.wide]': "field().wide || field().type === 'checkboxes' || field().type === 'photo'",
@@ -43,7 +43,7 @@ import { FieldControl, fieldError, MAX_PHOTO_BYTES, readFileAsDataUrl } from './
           <div class="photo-actions">
             <label class="ui-button photo-upload" data-variant="secondary" [attr.for]="id()"><app-icon name="upload" /> {{ photo() ? 'Replace photo' : 'Upload photo' }}</label>
             <input class="sr-only" type="file" accept="image/png,image/jpeg" [id]="id()" [attr.aria-describedby]="describedBy()" (change)="pickPhoto($event)">
-            @if (photo()) { <button type="button" appIconButton="quiet" aria-label="Remove photo" (click)="c.setValue(''); c.markAsDirty()"><app-icon name="trash" /></button> }
+            @if (photo()) { <button type="button" appButton="quiet" iconOnly aria-label="Remove photo" (click)="c.setValue(''); c.markAsDirty()"><app-icon name="trash" /></button> }
           </div>
         </div>
       }

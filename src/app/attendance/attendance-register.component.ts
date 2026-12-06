@@ -1,18 +1,18 @@
+import { DataTableComponent } from '../shared/ui/ui-data-table';
+import { monthAndYear } from '../core/date-format';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EmployeeStore, employeeName } from '../employees/employee.store';
 import { IconComponent } from '../shared/icon.component';
 import { downloadCsv } from '../shared/record-output';
 import { WorkspaceService } from '../shared/workspace.service';
-import { ButtonDirective, IconButtonDirective, PanelDirective } from '../shared/ui/ui-primitives';
-import { TableRegionComponent } from '../shared/ui/ui-table';
+import { ButtonDirective, PanelDirective, PageHeaderDirective } from '../shared/ui/ui-primitives';
 
 type Mark = 'P' | 'L' | 'A' | 'LV' | 'WO' | 'H' | '';
 const marks: Record<Exclude<Mark, ''>, string> = { P: 'Present', L: 'Late', A: 'Absent', LV: 'Leave', WO: 'Weekly off', H: 'Holiday' };
 const cycle: Mark[] = ['P', 'L', 'A', 'LV'];
 const holidays = ['2026-10-02', '2026-10-20', '2026-11-08', '2026-12-25', '2027-01-26'];
 const TODAY = new Date().toISOString().slice(0, 10);
-const monthName = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 function hash(text: string): number {
   let value = 7;
@@ -23,7 +23,7 @@ function hash(text: string): number {
 /** Monthly attendance register: one row per employee, one cell per day. HR corrects cells, then locks the month for payroll. */
 @Component({
   selector: 'app-attendance-register',
-  imports: [RouterLink, IconComponent, ButtonDirective, IconButtonDirective, PanelDirective, TableRegionComponent],
+  imports: [PageHeaderDirective, RouterLink, IconComponent, ButtonDirective, PanelDirective, DataTableComponent],
   templateUrl: './attendance-register.component.html',
   styleUrl: './attendance-register.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,7 +49,7 @@ export class AttendanceRegisterComponent {
     return { locked: [], overrides: {} };
   });
 
-  protected readonly title = computed(() => monthName.format(new Date(`${this.month()}-01T00:00:00Z`)));
+  protected readonly title = computed(() => monthAndYear.format(new Date(`${this.month()}-01T00:00:00Z`)));
   protected readonly locked = computed(() => this.saved().locked.includes(this.month()));
   protected readonly days = computed(() => {
     const [year, month] = this.month().split('-').map(Number);

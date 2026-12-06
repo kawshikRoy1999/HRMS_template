@@ -1,3 +1,6 @@
+import { DataTableComponent } from '../shared/ui/ui-data-table';
+import { pageCount, pageOffset } from '../shared/ui/pagination';
+import { monthAndYear, paddedDay, parseDateOnly } from '../core/date-format';
 import { Component, ElementRef, Injector, afterNextRender, afterRenderEffect, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
@@ -5,13 +8,11 @@ import { IconComponent } from '../shared/icon.component';
 import { WorkspaceService } from '../shared/workspace.service';
 import { OperationAction, OperationKey, OperationRecord, modules } from './operation-data';
 import { OperationStatusService } from './operation-status.service';
-import { ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, StatusTone } from '../shared/ui/ui-primitives';
+import { ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, StatusTone, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { SearchFieldComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
-import { PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent } from '../shared/ui/ui-table';
+import { PaginationComponent, SortButtonComponent, TableFooterDirective } from '../shared/ui/ui-table';
 
 const PAGE_SIZE = 6;
-const dateFormat = new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const monthFormat = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const collator = new Intl.Collator('en-IN', { numeric: true, sensitivity: 'base' });
 const detailLabels: Record<string, string> = {
   type: 'Request type', start: 'Starts', end: 'Ends', days: 'Duration', reviewer: 'Reviewer',
@@ -20,7 +21,7 @@ const detailLabels: Record<string, string> = {
 
 @Component({
   selector: 'app-operations',
-  imports: [IconComponent, RouterLink, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, TableRegionComponent],
+  imports: [PageHeaderDirective, IconComponent, RouterLink, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, SearchFieldComponent, SelectFieldComponent, PaginationComponent, SortButtonComponent, TableFooterDirective, DataTableComponent],
   templateUrl: './operations.component.html',
   styleUrl: './operations.component.css',
 })
@@ -66,16 +67,16 @@ export class OperationsComponent {
       return textMatches && (!status || record.status === status) && (!period || record.date.startsWith(period));
     }).sort((first, second) => direction * this.compare(first, second, key));
   });
-  readonly pageCount = computed(() => Math.max(1, Math.ceil(this.filteredRecords().length / PAGE_SIZE)));
+  readonly pageCount = computed(() => pageCount(this.filteredRecords().length, PAGE_SIZE));
   readonly page = computed(() => {
     const requested = Number.parseInt(this.query().get('page') ?? '1', 10);
     return Math.min(Math.max(1, requested || 1), this.pageCount());
   });
   readonly visibleRecords = computed(() => {
-    const start = (this.page() - 1) * PAGE_SIZE;
+    const start = pageOffset(this.page(), PAGE_SIZE);
     return this.filteredRecords().slice(start, start + PAGE_SIZE);
   });
-  readonly firstVisible = computed(() => this.visibleRecords().length ? (this.page() - 1) * PAGE_SIZE + 1 : 0);
+  readonly firstVisible = computed(() => this.visibleRecords().length ? pageOffset(this.page(), PAGE_SIZE) + 1 : 0);
   readonly lastVisible = computed(() => this.firstVisible() + Math.max(0, this.visibleRecords().length - 1));
   readonly selected = computed(() => this.records().find((record) => record.id === this.query().get('record')));
   readonly detailActions = computed(() => (this.module.actions ?? []).filter((action) => action.from === this.selected()?.status));
@@ -107,11 +108,11 @@ export class OperationsComponent {
   }
 
   formatDate(date: string): string {
-    return dateFormat.format(new Date(`${date}T00:00:00Z`));
+    return paddedDay.format(parseDateOnly(date));
   }
 
   formatMonth(period: string): string {
-    return monthFormat.format(new Date(`${period}-01T00:00:00Z`));
+    return monthAndYear.format(new Date(`${period}-01T00:00:00Z`));
   }
 
   details(record: OperationRecord): { label: string; value: string }[] {

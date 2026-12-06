@@ -13,7 +13,7 @@
       <app-brand-logo [size]="28" />
       <strong>{{ brand.lead }} <span>{{ brand.accent }}</span></strong>
     </a>
-    <button #sidebarClose appIconButton="quiet" class="mobile-close" type="button" aria-label="Close navigation" (click)="closeSidebar()"><app-icon name="x" /></button>
+    <button #sidebarClose appButton="quiet" iconOnly class="mobile-close" type="button" aria-label="Close navigation" (click)="closeSidebar()"><app-icon name="x" /></button>
   </div>
 
   @if (consoleMode()) {
@@ -76,7 +76,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-start">
-        <button #mobileTrigger appIconButton="quiet" class="mobile-trigger" type="button" aria-label="Open navigation" aria-controls="workspace-navigation" [attr.aria-expanded]="sidebarOpen()" (click)="openSidebar()"><app-icon name="menu" /></button>
+        <button #mobileTrigger appButton="quiet" iconOnly class="mobile-trigger" type="button" aria-label="Open navigation" aria-controls="workspace-navigation" [attr.aria-expanded]="sidebarOpen()" (click)="openSidebar()"><app-icon name="menu" /></button>
         <nav class="breadcrumbs" aria-label="Breadcrumb">
           @if (consoleMode()) {
             <a class="root-crumb" routerLink="/superadmin" aria-label="Super admin console"><app-icon name="shield" /><span>Super admin</span></a>
@@ -95,7 +95,7 @@
 
         @if (!consoleMode()) {
         <div class="topbar-popover" data-shell-popover="notifications">
-          <button appIconButton="quiet" class="notification-button" type="button" [attr.aria-label]="unreadCount() ? 'Notifications, ' + unreadCount() + ' unread' : 'Notifications'" [attr.aria-controls]="popover() === 'notifications' ? 'notification-panel' : null" [attr.aria-expanded]="popover() === 'notifications'" (click)="togglePopover('notifications')">
+          <button appButton="quiet" iconOnly class="notification-button" type="button" [attr.aria-label]="unreadCount() ? 'Notifications, ' + unreadCount() + ' unread' : 'Notifications'" [attr.aria-controls]="popover() === 'notifications' ? 'notification-panel' : null" [attr.aria-expanded]="popover() === 'notifications'" (click)="togglePopover('notifications')">
             <app-icon name="bell" />
             @if (unreadCount()) { <span class="notification-dot"></span> }
           </button>
@@ -161,7 +161,7 @@
 <dialog #searchDialog appDialog="460px" class="shell-dialog search-dialog" aria-labelledby="search-title">
   <div class="dialog-heading">
     <h2 id="search-title">Search workspace</h2>
-    <button appIconButton="quiet" type="button" aria-label="Close search" (click)="searchDialog.close()"><app-icon name="x" /></button>
+    <button appButton="quiet" iconOnly type="button" aria-label="Close search" (click)="searchDialog.close()"><app-icon name="x" /></button>
   </div>
   <form class="dialog-search-box" (submit)="goToFirstResult($event)">
     <app-search-field>
@@ -181,7 +181,7 @@
 <dialog #helpDialog appDialog="460px" class="shell-dialog help-dialog" aria-labelledby="help-title">
   <div class="dialog-heading">
     <h2 id="help-title">Workspace help</h2>
-    <button appIconButton="quiet" type="button" aria-label="Close help" (click)="helpDialog.close()"><app-icon name="x" /></button>
+    <button appButton="quiet" iconOnly type="button" aria-label="Close help" (click)="helpDialog.close()"><app-icon name="x" /></button>
   </div>
   <div class="help-content">
     <p>Use the company selector to switch between {{ client().name }}’s companies. Only this client’s companies and data are shown.</p>

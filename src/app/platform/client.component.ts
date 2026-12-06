@@ -1,23 +1,23 @@
+import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, linkedSignal, signal, viewChild } from '@angular/core';
 import { brand } from '../shared/brand';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EmployeeStore } from '../employees/employee.store';
-import { formatDate } from '../employees/master/employee-fields';
+import { formatDate } from '../core/date-format';
 import { IconComponent } from '../shared/icon.component';
 import { downloadCsv, fileSlug, printDocument } from '../shared/record-output';
 import { WorkspaceService } from '../shared/workspace.service';
-import { ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent } from '../shared/ui/ui-primitives';
-import { DatePickerComponent, SelectFieldComponent } from '../shared/ui/ui-fields';
+import { ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
+import { DatePickerComponent, SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
 import { FindItem, RecordAction, RecordToolbarComponent } from '../shared/ui/ui-record-toolbar';
-import { TableRegionComponent } from '../shared/ui/ui-table';
 import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
 import {
   AdminRole, AdminStatus, BillingCycle, ClientStatus, ModuleKey, adminRoles, backupFrequencies, billingCycles, companySizes, countries, dataRegions, industries,
   invoiceAmount, isolationModels, moduleReleases, monthlyRevenue, paymentMethods, planById, platformModules, platformPlans, rupees, ssoProviders, timeZones,
 } from './platform-catalog';
-import { dueLabel, statusTone } from './platform.component';
+import { dueLabel, statusTone } from './subscription-presentation';
 import { OnboardingStatus, onboardingStatus } from './company-onboarding';
 import { MasterStore } from '../masters/master-store';
 import { Client, ClientAdmin, ClientCompany, ClientSecurity, TenantStore, addDays, adminCompanyIds, addMonths, blankClient, initialsOf, planModules, today } from './tenant.store';
@@ -36,7 +36,7 @@ const IP_OR_CIDR = new RegExp(`^${IPV4}(\\.${IPV4}){3}(/(3[0-2]|[12]?\\d))?$`);
 
 @Component({
   selector: 'app-client',
-  imports: [FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, DialogDirective, IconButtonDirective, PanelDirective, StatusComponent, DatePickerComponent, SelectFieldComponent, RecordToolbarComponent, TableRegionComponent, TabsComponent],
+  imports: [SelectOptionsComponent, PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, DatePickerComponent, SelectFieldComponent, RecordToolbarComponent, DataTableComponent, TabsComponent],
   templateUrl: './client.component.html',
   styleUrls: ['./platform.css', './client.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

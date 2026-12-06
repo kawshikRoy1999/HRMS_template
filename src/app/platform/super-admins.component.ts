@@ -1,13 +1,13 @@
+import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
-import { formatDate } from '../employees/master/employee-fields';
-import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent } from '../shared/ui/ui-primitives';
-import { TableRegionComponent } from '../shared/ui/ui-table';
+import { formatDate } from '../core/date-format';
+import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { PlatformAdminStore } from './platform-admin.store';
 
 @Component({
   selector: 'app-super-admins',
-  imports: [ButtonDirective, ControlDirective, PanelDirective, StatusComponent, TableRegionComponent],
+  imports: [PageHeaderDirective, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, DataTableComponent],
   templateUrl: './super-admins.component.html',
   styleUrl: './platform.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

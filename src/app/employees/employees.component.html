@@ -1,7 +1,7 @@
 @if (formMode) {
   <div class="employee-page">
     <a class="back-link" routerLink="/employees"><app-icon name="arrow-left" /> Employee directory</a>
-    <header class="workspace-page-header page-heading">
+    <header appPageHeader class="page-heading">
       <div>
         <h1>Add employee</h1>
         <p>Create an employee record for {{ company().name }} and start onboarding.</p>
@@ -62,10 +62,8 @@
             <app-select-field class="select-control">
               <select appControl id="department" formControlName="department" required
                 [attr.aria-invalid]="invalid('department') || null"
-                [attr.aria-describedby]="invalid('department') ? 'department-error' : null">
-                <option value="">Select a department</option>
-                @for (department of departments; track department) { <option [value]="department">{{ department }}</option> }
-              </select>
+                [attr.aria-describedby]="invalid('department') ? 'department-error' : null" [appSelectOptions]="departments">
+                <option value="">Select a department</option></select>
             </app-select-field>
             @if (invalid('department')) { <p class="ui-field-error" id="department-error">Select a department.</p> }
           </div>
@@ -74,10 +72,8 @@
             <app-select-field class="select-control">
               <select appControl id="branch" formControlName="branch" required
                 [attr.aria-invalid]="invalid('branch') || null"
-                [attr.aria-describedby]="invalid('branch') ? 'branch-error' : null">
-                <option value="">Select a branch</option>
-                @for (branch of branches; track branch) { <option [value]="branch">{{ branch }}</option> }
-              </select>
+                [attr.aria-describedby]="invalid('branch') ? 'branch-error' : null" [appSelectOptions]="branches">
+                <option value="">Select a branch</option></select>
             </app-select-field>
             @if (invalid('branch')) { <p class="ui-field-error" id="branch-error">Select a branch.</p> }
           </div>
@@ -86,10 +82,8 @@
             <app-select-field class="select-control">
               <select appControl id="category" formControlName="category" required
                 [attr.aria-invalid]="invalid('category') || null"
-                [attr.aria-describedby]="invalid('category') ? 'category-error' : null">
-                <option value="">Select a category</option>
-                @for (category of categories; track category) { <option [value]="category">{{ category }}</option> }
-              </select>
+                [attr.aria-describedby]="invalid('category') ? 'category-error' : null" [appSelectOptions]="categories">
+                <option value="">Select a category</option></select>
             </app-select-field>
             @if (invalid('category')) { <p class="ui-field-error" id="category-error">Select an employment category.</p> }
           </div>
@@ -209,7 +203,7 @@
                     <span class="section-icon brand"><app-icon name="calendar" /></span>
                     <div><h2 id="history-heading">Organization history</h2><p>Each assignment applies from its Applicable From date.</p></div>
                   </div>
-                  <app-table-region label="Organization history" minWidth="560px">
+                  <app-data-table label="Organization history" minWidth="560px">
                     <table>
                       <thead>
                         <tr><th scope="col">Applicable from</th><th scope="col">Branch</th><th scope="col">Department</th><th scope="col">Designation</th><th scope="col">Reporting to</th><th scope="col">State</th></tr>
@@ -227,7 +221,7 @@
                         }
                       </tbody>
                     </table>
-                  </app-table-region>
+                  </app-data-table>
                 </section>
               </div>
             </app-employee-field-tab>
@@ -256,7 +250,7 @@
   </div>
 } @else {
   <div class="employee-page">
-    <header class="workspace-page-header page-heading directory-heading">
+    <header appPageHeader class="page-heading directory-heading">
       <div>
         <h1>Employee directory</h1>
         <p>Find employees, review their details, and onboard new hires.</p>
@@ -293,16 +287,12 @@
               [value]="filters().query" (input)="search($event)">
           </app-search-field>
           <app-select-field class="select-control">
-            <select appControl aria-label="Department" [value]="filters().department" (change)="changeDepartment($event)">
-              <option value="">All departments</option>
-              @for (department of departments; track department) { <option [value]="department">{{ department }}</option> }
-            </select>
+            <select appControl aria-label="Department" [ngModel]="filters().department" (ngModelChange)="changeDepartment($event)" [appSelectOptions]="departments">
+              <option value="">All departments</option></select>
           </app-select-field>
           <app-select-field class="select-control">
-            <select appControl aria-label="Employment status" [value]="filters().status" (change)="changeStatus($event)">
-              <option value="">All statuses</option>
-              @for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }
-            </select>
+            <select appControl aria-label="Employment status" [ngModel]="filters().status" (ngModelChange)="changeStatus($event)" [appSelectOptions]="statuses">
+              <option value="">All statuses</option></select>
           </app-select-field>
           @if (hasFilters()) {
             <button type="button" appButton="quiet" (click)="clearFilters()">Clear filters</button>
@@ -311,7 +301,7 @@
       </div>
 
       @if (pageEmployees().length) {
-        <app-table-region label="Employee list" minWidth="640px">
+        <app-data-table label="Employee list" minWidth="640px">
           <table>
             <thead>
               <tr>
@@ -350,7 +340,7 @@
               }
             </tbody>
           </table>
-        </app-table-region>
+        </app-data-table>
         <footer appTableFooter>
           <span>Showing {{ pageStart() + 1 }}–{{ pageStart() + pageEmployees().length }} of {{ matchingEmployees().length }} employees</span>
           <app-pagination label="Employee pages" [page]="filters().page" [pageCount]="pageCount()" (pageChange)="goToPage($event)" />
@@ -376,13 +366,13 @@
 <dialog #assignmentDialog appDialog="560px" aria-labelledby="assignment-dialog-title">
   @if (employee(); as person) {
     <form class="assignment-form" [formGroup]="assignmentForm" (ngSubmit)="saveAssignment()" novalidate>
-      <header class="dialog-header">
+      <header class="ui-dialog-header dialog-header">
         <div>
           <p class="employee-code">{{ person.id }} · {{ employeeName(person) }}</p>
           <h2 id="assignment-dialog-title">Employee details</h2>
           <p>Choose the date the assignment applies from, then the organization and manager records.</p>
         </div>
-        <button type="button" appIconButton="outline" aria-label="Close employee details" (click)="closeAssignment()"><app-icon name="x" /></button>
+        <button type="button" appButton="secondary" iconOnly aria-label="Close employee details" (click)="closeAssignment()"><app-icon name="x" /></button>
       </header>
       <div class="dialog-body">
         <div class="ui-field">
@@ -409,17 +399,13 @@
           <div class="ui-field">
             <label for="assignment-branch">Branch</label>
             <app-select-field>
-              <select appControl id="assignment-branch" formControlName="branch" [attr.aria-invalid]="assignmentInvalid('branch') || null">
-                @for (branch of branches; track branch) { <option [value]="branch">{{ branch }}</option> }
-              </select>
+              <select appControl id="assignment-branch" formControlName="branch" [attr.aria-invalid]="assignmentInvalid('branch') || null" [appSelectOptions]="branches"></select>
             </app-select-field>
           </div>
           <div class="ui-field">
             <label for="assignment-department">Department</label>
             <app-select-field>
-              <select appControl id="assignment-department" formControlName="department" [attr.aria-invalid]="assignmentInvalid('department') || null">
-                @for (department of departments; track department) { <option [value]="department">{{ department }}</option> }
-              </select>
+              <select appControl id="assignment-department" formControlName="department" [attr.aria-invalid]="assignmentInvalid('department') || null" [appSelectOptions]="departments"></select>
             </app-select-field>
           </div>
           <div class="ui-field">

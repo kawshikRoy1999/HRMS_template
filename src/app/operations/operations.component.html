@@ -1,5 +1,5 @@
 <section class="operation-page" aria-labelledby="operation-title">
-  <header class="workspace-page-header operation-header">
+  <header appPageHeader class="operation-header">
     <div>
       <h1 id="operation-title">{{ module.title }}</h1>
       <p>{{ module.description }}</p>
@@ -14,9 +14,9 @@
     </div>
   </header>
 
-  <div appPanel class="operation-metrics" aria-label="Summary">
+  <div appPanel class="ui-metrics operation-metrics" aria-label="Summary">
     @for (metric of module.metrics; track metric.label) {
-      <article class="operation-metric">
+      <article class="ui-metric">
         <div>
           <h2>{{ metric.label }}</h2>
           <strong>{{ metricValue(metric.statuses) }}</strong>
@@ -27,7 +27,7 @@
   </div>
 
   @if (feedback() && !selected()) {
-    <div class="operation-feedback" role="status"><app-icon name="check-circle" /> {{ feedback() }}</div>
+    <div class="ui-banner operation-feedback" data-tone="success" role="status"><app-icon name="check-circle" /> {{ feedback() }}</div>
   }
 
   <section appPanel class="collection" aria-labelledby="collection-title">
@@ -70,7 +70,7 @@
     </div>
 
     @if (visibleRecords().length) {
-      <app-table-region [label]="module.collection + ' table'">
+      <app-data-table [label]="module.collection + ' table'">
         <table class="record-table">
           <thead>
             <tr>
@@ -114,10 +114,10 @@
             }
           </tbody>
         </table>
-      </app-table-region>
+      </app-data-table>
     } @else {
       <div class="empty-state">
-        <span class="metric-icon" data-tone="brand"><app-icon [name]="hasFilters() ? 'search' : module.icon" /></span>
+        <span class="ui-tone metric-icon" data-tone="brand"><app-icon [name]="hasFilters() ? 'search' : module.icon" /></span>
         <h3>{{ hasFilters() && records().length ? 'No matching records' : 'No records yet' }}</h3>
         @if (hasFilters() && records().length) {
           <p>Try another search or clear your filters.</p>
@@ -141,13 +141,13 @@
 
 <dialog #detailDialog appDialog="520px" aria-labelledby="detail-title" (cancel)="dismissWithKeyboard($event)" (close)="onDetailClose()">
   @if (selected(); as record) {
-    <header class="detail-header">
+    <header class="ui-dialog-header detail-header">
       <div>
         <p class="section-label">{{ record.id }}</p>
         <h2 id="detail-title">{{ record.name }}</h2>
         <p>{{ record.context }}</p>
       </div>
-      <button type="button" appIconButton="outline" aria-label="Close details" autofocus (click)="dismissDetail()"><app-icon name="x" /></button>
+      <button type="button" appButton="secondary" iconOnly aria-label="Close details" autofocus (click)="dismissDetail()"><app-icon name="x" /></button>
     </header>
     <div class="detail-body">
       <dl class="detail-fields">
@@ -157,7 +157,7 @@
       </dl>
       @if (record.note) { <p class="record-note">{{ record.note }}</p> }
       @if (feedback().startsWith(record.id + ' ')) {
-        <div class="operation-feedback" role="status" tabindex="-1" data-action-feedback><app-icon name="check-circle" /> {{ feedback() }}</div>
+        <div class="ui-banner operation-feedback" data-tone="success" role="status" tabindex="-1" data-action-feedback><app-icon name="check-circle" /> {{ feedback() }}</div>
       }
       @if (confirming(); as action) {
         <div class="confirmation">

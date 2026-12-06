@@ -1,3 +1,4 @@
+import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TitleCasePipe } from '@angular/common';
@@ -5,9 +6,8 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IconComponent } from '../shared/icon.component';
 import { WorkspaceService } from '../shared/workspace.service';
-import { SelectFieldComponent } from '../shared/ui/ui-fields';
-import { ButtonDirective, ControlDirective, IconButtonDirective, PanelDirective, StatusComponent } from '../shared/ui/ui-primitives';
-import { TableRegionComponent } from '../shared/ui/ui-table';
+import { SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
+import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
 import { EmployeeStore, employeeName } from '../employees/employee.store';
 import {
@@ -20,7 +20,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
   selector: 'app-settings',
-  imports: [FormsModule, TitleCasePipe, RouterLink, IconComponent, ButtonDirective, ControlDirective, IconButtonDirective, PanelDirective, StatusComponent, SelectFieldComponent, TableRegionComponent, TabsComponent],
+  imports: [SelectOptionsComponent, PageHeaderDirective, FormsModule, TitleCasePipe, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

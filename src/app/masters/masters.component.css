@@ -1,25 +1,25 @@
 :host { display: block; }
 .page-heading { margin-bottom: 16px; }
 .page-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+h2 { margin: 0; font-size: var(--font-size-15); font-weight: var(--font-weight-600); letter-spacing: -.015em; }
 p { margin: 4px 0 0; color: var(--muted); }
 .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--section-gap); }
 .group h2 { padding: 8px var(--panel-padding); border-bottom: 1px solid var(--border); background: var(--table-heading); }
-.group a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; padding: 5px var(--panel-padding); color: var(--accent-hover); font-size: 13px; font-weight: 500; text-decoration: none; }
+.group a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; padding: 5px var(--panel-padding); color: var(--accent-hover); font-size: var(--font-size-13); font-weight: var(--font-weight-500); text-decoration: none; }
 .group a + a { border-top: 1px solid var(--border); }
 .group a:hover { background: var(--canvas); text-decoration: underline; }
 .group a:focus-visible, td a:focus-visible { outline-offset: -2px; }
 .section-heading { padding: 10px var(--panel-padding); }
 .collection-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .catalog-search { width: min(100%, 270px); }
-.count { display: inline-block; margin-left: 5px; padding: 1px 5px; background: var(--accent-soft); color: var(--accent-hover); font-size: 12px; font-variant-numeric: tabular-nums; }
-td a { display: inline-block; padding: 3px 0; color: var(--accent-hover); font-weight: 600; text-decoration: none; }
+.count { display: inline-block; margin-left: 5px; padding: 1px 5px; background: var(--accent-soft); color: var(--accent-hover); font-size: var(--font-size-12); font-variant-numeric: tabular-nums; }
+td a { display: inline-block; padding: 3px 0; color: var(--accent-hover); font-weight: var(--font-weight-600); text-decoration: none; }
 td a:hover { text-decoration: underline; }
 .empty { display: grid; justify-items: start; align-content: start; gap: 5px; padding: 13px var(--panel-padding); border-top: 1px solid var(--border); }
 .empty p { margin: 0; }
 .catalog-empty { grid-column: 1 / -1; }
 .editor .section-heading { border-bottom: 1px solid var(--border); }
-.editor .section-heading p { font-size: 13px; }
+.editor .section-heading p { font-size: var(--font-size-13); }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 8px var(--panel-padding); border-top: 1px solid var(--border); background: var(--table-heading); }
 .error, .feedback { margin: 0 0 var(--section-gap); padding: 7px 10px; border-inline-start: 2px solid currentColor; background: var(--error-bg); color: var(--error); }
 .editor .error { margin: 0 var(--panel-padding) 10px; }
@@ -31,11 +31,10 @@ td a:hover { text-decoration: underline; }
 }
 .sticky-toolbar { position: sticky; top: var(--topbar-height, 56px); z-index: 5; margin-bottom: var(--section-gap); }
 .editor { scroll-margin-top: 120px; }
-.form-note { margin: 0; padding: 10px var(--panel-padding); border-bottom: 1px solid var(--border); font-size: 12px; }
+.form-note { margin: 0; padding: 10px var(--panel-padding); border-bottom: 1px solid var(--border); font-size: var(--font-size-12); }
 .guide-ref { float: right; color: var(--muted); font-style: italic; }
-.reserved-codes { margin: 0 var(--panel-padding) 12px; padding: 8px 10px; border: 1px solid var(--border); background: var(--canvas); font-size: 12px; }
+.reserved-codes { margin: 0 var(--panel-padding) 12px; padding: 8px 10px; border: 1px solid var(--border); background: var(--canvas); font-size: var(--font-size-12); }
 .reserved-codes ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 12px; margin: 6px 0 0; padding: 0; list-style: none; }
 .reserved-codes b { display: inline-block; width: 16px; color: var(--accent-hover); }
 .connection-test { display: grid; gap: 8px; justify-items: start; margin: 0 var(--panel-padding) 12px; }
 .connection-test .ui-banner { margin: 0; }
-.ui-banner[data-tone='warning'] { border-color: var(--warning-border); background: var(--warning-bg); color: var(--warning); }

@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { readStoredJson, writeStoredJson } from '../core/browser-storage';
 import { OperationKey, OperationRecord, modules } from './operation-data';
 
 const STORAGE_KEY = 'hr-xpert.operation-status.v1';
@@ -24,19 +25,10 @@ export class OperationStatusService {
   update(companyId: string, recordId: string, status: string): boolean {
     const next = { ...this.statuses(), [`${companyId}:${recordId}`]: status };
     this.statuses.set(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      return true;
-    } catch {
-      return false;
-    }
+    return writeStoredJson(STORAGE_KEY, next);
   }
 
   private readStatuses(): Record<string, string> {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') ?? {};
-    } catch {
-      return {};
-    }
+    return (readStoredJson(STORAGE_KEY) as Record<string, string> | null) ?? {};
   }
 }

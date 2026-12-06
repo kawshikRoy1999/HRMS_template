@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, forwardRef, inject, input, output, signal } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { monthAndYear, paddedDay, parseDateOnly } from '../../core/date-format';
 import { IconComponent } from '../icon.component';
+import { SelectOption, matchesOption, normalizeOptions } from './select-options';
 
 @Component({
   selector: 'app-search-field',
@@ -27,10 +29,38 @@ export class SelectFieldComponent {
   readonly leadingIcon = input<string>();
 }
 
+/** Supplies options to a native select while preserving its Angular forms accessor. */
+@Component({
+  selector: 'select[appSelectOptions]',
+  imports: [FormsModule],
+  template: `
+    <ng-content select="option, optgroup" />
+    @for (item of options(); track item.option.value) {
+      <option [value]="item.option.value" [disabled]="item.option.disabled ?? false" [hidden]="item.hidden">{{ item.option.label }}</option>
+    }
+    @if (loading()) { <option disabled>Loading options…</option> }
+    @else if (optionFilter() && !hasMatches()) { <option disabled>No matching options</option> }
+  `,
+  host: { class: 'ui-select-options', '[attr.aria-busy]': 'loading() || null' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SelectOptionsComponent {
+  readonly source = input.required<readonly (string | SelectOption)[]>({ alias: 'appSelectOptions' });
+  readonly loading = input(false);
+  readonly optionFilter = input('');
+  protected readonly options = computed(() => normalizeOptions(this.source()).map(option => ({
+    option, hidden: !matchesOption(option, this.optionFilter()),
+  })));
+  protected readonly hasMatches = computed(() => this.options().some(item => !item.hidden));
+}
+
 interface CalendarDay { iso: string; day: number; outside: boolean; disabled: boolean; today: boolean; }
+const yearLabel = new Intl.DateTimeFormat('en-IN', { year: 'numeric', timeZone: 'UTC' });
+const shortMonthAndYear = new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const shortMonth = new Intl.DateTimeFormat('en-IN', { month: 'short', timeZone: 'UTC' });
+const fullDate = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const DAY_MS = 86_400_000;
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
-const parseDate = (value: string) => new Date(`${value}T00:00:00Z`);
 
 /** Shared, locale-aware date picker used by HRMS forms. */
 @Component({
@@ -40,10 +70,10 @@ const parseDate = (value: string) => new Date(`${value}T00:00:00Z`);
     <input class="ui-control ui-date-picker-input" type="text" readonly
       [id]="id()" [required]="required()" [attr.aria-label]="ariaLabel()"
       [attr.aria-required]="required() || null" [disabled]="disabled()" [value]="displayValue()"
-      [attr.aria-expanded]="open()" aria-haspopup="dialog" (click)="toggle()"
-      (keydown.enter)="toggle()" (keydown.space)="toggle($event)" (keydown.escape)="close()" (blur)="onTouched()" />
+      [attr.aria-expanded]="open()" aria-haspopup="dialog" (click)="toggle($event)"
+      (keydown.enter)="toggle($event)" (keydown.space)="toggle($event)" (keydown.escape)="close()" (blur)="onTouched()" />
     <button type="button" class="ui-date-picker-trigger" [disabled]="disabled()"
-      [attr.aria-label]="calendarLabel()" [attr.aria-expanded]="open()" (click)="toggle()">
+      [attr.aria-label]="calendarLabel()" [attr.aria-expanded]="open()" (click)="toggle($event)">
       <app-icon name="calendar" aria-hidden="true" />
     </button>
     @if (open()) {
@@ -55,22 +85,22 @@ const parseDate = (value: string) => new Date(`${value}T00:00:00Z`);
         </div>
         @if (mode() === 'date') {
           <div class="ui-calendar-weekdays" aria-hidden="true">@for (weekday of weekdays; track weekday) { <span>{{ weekday }}</span> }</div>
-          <div class="ui-calendar-grid" role="grid" [attr.aria-label]="periodLabel()">
+          <div class="ui-calendar-grid" role="group" [attr.aria-label]="periodLabel()" (keydown)="moveFocus($event, 7)">
             @for (day of calendarDays(); track day.iso) {
-              <button type="button" role="gridcell" class="ui-calendar-day" [class.is-outside]="day.outside"
+              <button type="button" class="ui-calendar-day" [class.is-outside]="day.outside"
                 [class.is-today]="day.today" [class.is-selected]="day.iso === value()" [disabled]="day.disabled"
-                [attr.aria-label]="dateLabel(day.iso)" [attr.aria-selected]="day.iso === value()" (click)="select(day.iso)">{{ day.day }}</button>
+                [attr.aria-label]="dateLabel(day.iso)" [attr.aria-pressed]="day.iso === value()" (click)="select(day.iso)">{{ day.day }}</button>
             }
           </div>
         } @else {
-          <div class="ui-calendar-months" role="grid" [attr.aria-label]="periodLabel()">
+          <div class="ui-calendar-months" role="group" [attr.aria-label]="periodLabel()" (keydown)="moveFocus($event, 3)">
             @for (month of months(); track month.value) {
-              <button type="button" role="gridcell" class="ui-calendar-month" [class.is-selected]="month.value === value()"
+              <button type="button" class="ui-calendar-month" [class.is-selected]="month.value === value()" [attr.aria-pressed]="month.value === value()"
                 [class.is-today]="month.value === today.slice(0, 7)" [disabled]="month.disabled" (click)="select(month.value)">{{ month.label }}</button>
             }
           </div>
         }
-        <div class="ui-calendar-footer"><button type="button" (click)="selectToday()">Today</button><button type="button" (click)="close()">Done</button></div>
+        <div class="ui-calendar-footer"><button type="button" [disabled]="todayBlocked()" (click)="selectToday()">Today</button><button type="button" (click)="close()">Done</button></div>
       </div>
     }
   `,
@@ -91,22 +121,24 @@ export class DatePickerComponent implements ControlValueAccessor {
   protected readonly weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   protected readonly months = computed(() => Array.from({ length: 12 }, (_, index) => {
     const value = `${this.activeMonth().slice(0, 4)}-${String(index + 1).padStart(2, '0')}`;
-    return { value, label: new Intl.DateTimeFormat('en-IN', { month: 'short', timeZone: 'UTC' }).format(parseDate(`${value}-01`)), disabled: this.isBlocked(value) };
+    return { value, label: shortMonth.format(parseDateOnly(`${value}-01`)), disabled: this.isBlocked(value) };
   }));
   protected readonly today = isoDate(new Date());
+  protected readonly todayBlocked = computed(() => this.isBlocked(this.mode() === 'month' ? this.today.slice(0, 7) : this.today));
   protected readonly value = signal('');
   protected readonly disabled = signal(false);
   protected readonly open = signal(false);
   protected readonly openUpward = signal(false);
   private readonly activeMonth = signal(this.today.slice(0, 7));
-  protected readonly periodLabel = computed(() => new Intl.DateTimeFormat('en-IN', this.mode() === 'month' ? { year: 'numeric', timeZone: 'UTC' } : { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(parseDate(`${this.activeMonth()}-01`)));
+  private opener: HTMLElement | null = null;
+  protected readonly periodLabel = computed(() => (this.mode() === 'month' ? yearLabel : monthAndYear).format(parseDateOnly(`${this.activeMonth()}-01`)));
   protected readonly displayValue = computed(() => {
     const value = this.value();
     if (!value) return '';
-    return new Intl.DateTimeFormat('en-IN', this.mode() === 'month' ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(parseDate(this.mode() === 'month' ? `${value}-01` : value));
+    return (this.mode() === 'month' ? shortMonthAndYear : paddedDay).format(parseDateOnly(this.mode() === 'month' ? `${value}-01` : value));
   });
   protected readonly calendarDays = computed<CalendarDay[]>(() => {
-    const month = parseDate(`${this.activeMonth()}-01`);
+    const month = parseDateOnly(`${this.activeMonth()}-01`);
     const start = new Date(month.getTime() - month.getUTCDay() * DAY_MS);
     return Array.from({ length: 42 }, (_, index) => {
       const date = new Date(start.getTime() + index * DAY_MS);
@@ -126,30 +158,60 @@ export class DatePickerComponent implements ControlValueAccessor {
     if (this.isBlocked(value)) return;
     this.value.set(value);
     this.onChange(value);
+    this.onTouched();
     this.valueChange.emit(value);
     this.close();
   }
 
-  protected toggle(event?: Event): void {
-    event?.preventDefault();
+  protected toggle(event: Event): void {
+    event.preventDefault();
     if (this.disabled()) return;
+    if (this.open()) {
+      this.close();
+      return;
+    }
+    this.opener = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
     const value = this.value();
     this.activeMonth.set((value || this.today).slice(0, 7));
-    const next = !this.open();
-    this.open.set(next);
-    if (next) requestAnimationFrame(() => this.positionPopover());
-    else this.openUpward.set(false);
+    this.open.set(true);
+    requestAnimationFrame(() => {
+      this.positionPopover();
+      const popover = this.host.nativeElement.querySelector('.ui-calendar-popover');
+      const target = popover?.querySelector<HTMLElement>('.is-selected:not(:disabled)')
+        ?? popover?.querySelector<HTMLElement>('.is-today:not(:disabled)')
+        ?? popover?.querySelector<HTMLElement>('button:not(:disabled)');
+      target?.focus();
+    });
   }
 
-  protected close(): void { this.open.set(false); this.openUpward.set(false); }
+  protected close(): void {
+    this.open.set(false);
+    this.openUpward.set(false);
+    this.opener?.focus();
+    this.opener = null;
+  }
+
+  protected moveFocus(event: KeyboardEvent, columns: number): void {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[event.key];
+    if (!step || !(event.currentTarget instanceof HTMLElement)) return;
+    const items = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button'));
+    const current = items.findIndex(item => item === event.target);
+    if (current < 0) return;
+    event.preventDefault();
+    for (let index = current + step; index >= 0 && index < items.length; index += step) {
+      if (items[index].disabled) continue;
+      items[index].focus();
+      break;
+    }
+  }
   protected movePeriod(offset: number): void {
-    const date = parseDate(`${this.activeMonth()}-01`);
+    const date = parseDateOnly(`${this.activeMonth()}-01`);
     if (this.mode() === 'month') date.setUTCFullYear(date.getUTCFullYear() + offset);
     else date.setUTCMonth(date.getUTCMonth() + offset);
     this.activeMonth.set(isoDate(date).slice(0, 7));
   }
   protected selectToday(): void { this.select(this.mode() === 'month' ? this.today.slice(0, 7) : this.today); }
-  protected dateLabel(value: string): string { return new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(parseDate(value)); }
+  protected dateLabel(value: string): string { return fullDate.format(parseDateOnly(value)); }
   private positionPopover(): void {
     if (!this.open()) return;
     const host = this.host.nativeElement;

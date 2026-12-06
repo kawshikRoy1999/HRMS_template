@@ -5,6 +5,7 @@ import { searchDestinations } from './navigation';
 import { ButtonDirective } from './shared/ui/ui-primitives';
 import { ModuleUnavailableComponent, moduleGuard } from './platform/module-access';
 import { companyAdminGuard, platformOwnerGuard, superAdminGuard, workspaceGuard } from './auth/auth.guards';
+import { designSystemPath } from './core/app-paths';
 
 @Component({
   imports: [RouterLink, ButtonDirective],
@@ -45,6 +46,12 @@ export const routes: Routes = [
   { path: 'login', title: 'Sign in', data: { mode: 'client' }, loadComponent: loadLogin },
   // Super admin console: its own sign-in and its own guard. Company sign-ins never open it.
   { path: 'superadmin/login', title: 'Super admin sign-in', data: { mode: 'superadmin' }, loadComponent: loadLogin },
+  {
+    path: designSystemPath.slice(1),
+    title: 'Design System & Component Library',
+    canActivate: [superAdminGuard, platformOwnerGuard],
+    loadComponent: () => import('./design-system/design-system.component').then(module => module.DesignSystemComponent),
+  },
   {
     path: 'superadmin',
     canActivateChild: [superAdminGuard],
