@@ -79,6 +79,7 @@ export class DashboardComponent {
   private readonly employeeStore = inject(EmployeeStore);
   private readonly companyId = computed(() => this.workspace.company().id);
   protected readonly companyName = computed(() => this.workspace.company().name);
+  protected readonly canOpenApprovals = computed(() => this.workspace.entitled(moduleForRoute('/approvals')?.key));
   private readonly novemberPayroll = computed(() => this.operations.records(this.companyId(), 'payroll')
     .find(record => record.id === 'PR-2026-11'));
   private readonly snapshotAttendance = computed(() => {

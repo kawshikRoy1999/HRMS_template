@@ -12,15 +12,19 @@
 <div appPanel class="ui-metrics" aria-label="Platform summary">
   @let m = metrics();
   <article class="ui-metric">
+    <span class="ui-tone" data-tone="success"><app-icon name="building" /></span>
     <div><h2>Active clients</h2><strong>{{ m.active }}</strong><p>{{ m.trials }} on trial</p></div>
   </article>
   <article class="ui-metric">
+    <span class="ui-tone" data-tone="brand"><app-icon name="users" /></span>
     <div><h2>Seats in use</h2><strong>{{ m.seatsUsed }}<small> / {{ m.seatsLicensed }}</small></strong><p>Active and trial clients</p></div>
   </article>
   <article class="ui-metric">
+    <span class="ui-tone" data-tone="info"><app-icon name="wallet" /></span>
     <div><h2>Monthly recurring revenue</h2><strong>{{ rupees.format(m.mrr) }}</strong><p>Active subscriptions, excl. GST</p></div>
   </article>
   <article class="ui-metric">
+    <span class="ui-tone" data-tone="warning"><app-icon name="triangle-alert" /></span>
     <div><h2>Needs attention</h2><strong>{{ m.attention }}</strong><p>Suspended, trial ending or over seats</p></div>
   </article>
 </div>

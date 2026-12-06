@@ -262,16 +262,19 @@
       </div>
     </header>
 
-    <div appPanel class="summary-grid" role="group" aria-label="Employee totals">
-      <div class="summary-card">
-        <div><p>Total employees</p><strong>{{ employees().length }}</strong></div>
-      </div>
-      <div class="summary-card">
-        <div><p>Active employees</p><strong>{{ activeCount() }}</strong></div>
-      </div>
-      <div class="summary-card">
-        <div><p>Onboarding</p><strong>{{ onboardingCount() }}</strong></div>
-      </div>
+    <div appPanel class="ui-metrics employee-metrics" role="group" aria-label="Employee totals">
+      <article class="ui-metric">
+        <span class="ui-tone" data-tone="brand"><app-icon name="users" /></span>
+        <div><h2>Total employees</h2><strong>{{ employees().length }}</strong><p>Directory records</p></div>
+      </article>
+      <article class="ui-metric">
+        <span class="ui-tone" data-tone="success"><app-icon name="check-circle" /></span>
+        <div><h2>Active employees</h2><strong>{{ activeCount() }}</strong><p>Currently active</p></div>
+      </article>
+      <article class="ui-metric">
+        <span class="ui-tone" data-tone="warning"><app-icon name="user-plus" /></span>
+        <div><h2>Onboarding</h2><strong>{{ onboardingCount() }}</strong><p>In onboarding flow</p></div>
+      </article>
     </div>
 
     <section appPanel class="directory-card" aria-labelledby="directory-heading">

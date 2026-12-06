@@ -17,6 +17,7 @@
   <div appPanel class="ui-metrics operation-metrics" aria-label="Summary">
     @for (metric of module.metrics; track metric.label) {
       <article class="ui-metric">
+        <span class="ui-tone" [attr.data-tone]="metric.tone"><app-icon [name]="metric.icon" /></span>
         <div>
           <h2>{{ metric.label }}</h2>
           <strong>{{ metricValue(metric.statuses) }}</strong>

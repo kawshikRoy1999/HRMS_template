@@ -1,7 +1,7 @@
 <header appPageHeader class="page-heading">
   <div>
     <h1>Settings</h1>
-    <p>Who can sign in to {{ workspace.client().name }}, what they can do, who approves what and how sign-in is protected.</p>
+    <p>Manage users, roles, approval workflows and sign-in security for {{ workspace.client().name }}.</p>
   </div>
   <nav class="quick-links" aria-label="Other settings">
     <a appButton="secondary" routerLink="/masters/company"><app-icon name="building" /> Company and branches</a>
@@ -17,15 +17,31 @@
   @switch (tab()) {
     @case ('users') {
       @let stats = userStats();
-      <div class="stat-row">
-        <article appPanel class="stat">
-          <span>Licences used</span><strong>{{ stats.used }} <small>/ {{ stats.licensed }}</small></strong>
-          <span class="bar" aria-hidden="true"><span [style.width.%]="stats.used / stats.licensed * 100"></span></span>
+      <div appPanel class="ui-metrics settings-metrics">
+        <article class="ui-metric">
+          <span class="ui-tone" data-tone="brand"><app-icon name="users" /></span>
+          <div>
+            <h2>Licences used</h2>
+            <strong>{{ stats.used }} <small>/ {{ stats.licensed }}</small></strong>
+            <span class="bar" aria-hidden="true"><span [style.width.%]="stats.used / stats.licensed * 100"></span></span>
+          </div>
         </article>
-        <article appPanel class="stat"><span>Active</span><strong>{{ stats.active }}</strong><small>Can sign in today</small></article>
-        <article appPanel class="stat"><span>Invites pending</span><strong>{{ stats.invited }}</strong>
-          @if (stats.invited) { <button type="button" appButton="quiet" (click)="resendAll()">Resend all</button> } @else { <small>Everyone has joined</small> }</article>
-        <article appPanel class="stat" [class.attention]="stats.noTwoStep"><span>No 2-step login</span><strong>{{ stats.noTwoStep }}</strong><small>{{ stats.noTwoStepAdmins }} of them are admins</small></article>
+        <article class="ui-metric">
+          <span class="ui-tone" data-tone="success"><app-icon name="check-circle" /></span>
+          <div><h2>Active</h2><strong>{{ stats.active }}</strong><p>Can sign in today</p></div>
+        </article>
+        <article class="ui-metric">
+          <span class="ui-tone" data-tone="info"><app-icon name="mail" /></span>
+          <div>
+            <h2>Invites pending</h2>
+            <strong>{{ stats.invited }}</strong>
+            @if (stats.invited) { <button type="button" appButton="quiet" class="metric-action" (click)="resendAll()">Resend all</button> } @else { <p>Everyone has joined</p> }
+          </div>
+        </article>
+        <article class="ui-metric" [class.attention]="stats.noTwoStep">
+          <span class="ui-tone" [attr.data-tone]="stats.noTwoStep ? 'warning' : 'success'"><app-icon name="shield" /></span>
+          <div><h2>No 2-step login</h2><strong>{{ stats.noTwoStep }}</strong><p>{{ stats.noTwoStepAdmins }} of them are admins</p></div>
+        </article>
       </div>
 
       <section appPanel aria-labelledby="users-title">

@@ -1,7 +1,7 @@
 ﻿:host { display: block; min-width: 0; }
 
 .operation-page { display: grid; gap: var(--section-gap, 14px); min-width: 0; }
-.operation-header { margin-bottom: 2px; }
+.operation-header { margin-bottom: 0; }
 .operation-header > div:first-child { flex: 1 1 275px; min-width: 0; }
 .header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 

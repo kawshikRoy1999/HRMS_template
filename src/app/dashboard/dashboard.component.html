@@ -3,6 +3,12 @@
     <h1>Overview</h1>
     <p>Workforce snapshot for November 30, 2026.</p>
   </div>
+  <div class="header-actions">
+    @if (canOpenApprovals()) {
+      <a appButton="secondary" routerLink="/approvals" [queryParams]="{ status: 'Pending' }"><app-icon name="clipboard-check" /> Approval inbox</a>
+    }
+    <a appButton="primary" routerLink="/employees/new"><app-icon name="plus" /> Add employee</a>
+  </div>
 </header>
 
 <section class="ui-analytics-metrics" aria-label="Workforce summary">

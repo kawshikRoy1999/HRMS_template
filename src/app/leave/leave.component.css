@@ -1,5 +1,5 @@
 :host { display: block; }
-.page-heading { margin-bottom: 16px; }
+.page-heading { margin-bottom: var(--section-gap); }
 .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .ui-banner { margin-bottom: var(--section-gap); }
 h2 { margin: 0; font-size: var(--font-size-15); font-weight: var(--font-weight-600); }
@@ -29,6 +29,7 @@ h2 { margin: 0; font-size: var(--font-size-15); font-weight: var(--font-weight-6
 .requests li { display: grid; grid-template-columns: auto auto minmax(150px, 1.2fr) 130px minmax(110px, .8fr) minmax(0, 1.4fr) auto; align-items: center; gap: 12px; padding: 10px var(--panel-padding); border-bottom: 1px solid var(--border); }
 .requests li:not(:has(input[type='checkbox'])) { grid-template-columns: auto minmax(150px, 1.2fr) 130px minmax(110px, .8fr) minmax(0, 1.4fr) auto; }
 .requests li.chosen { background: var(--accent-soft); }
+.requests li:last-child { border-bottom: 0; }
 .requests li:hover { background: var(--canvas); }
 .who strong, .when strong { font-size: var(--font-size-13); }
 .reason { overflow: hidden; color: var(--muted); font-size: var(--font-size-12); text-overflow: ellipsis; white-space: nowrap; }

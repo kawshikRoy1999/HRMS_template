@@ -18,11 +18,11 @@
 @if (feedback(); as message) { <app-alert [tone]="message.tone" [attr.role]="message.tone === 'danger' ? 'alert' : 'status'">{{ message.text }}</app-alert> }
 
 @let s = summary();
-<div class="stat-row">
-  <article appPanel class="stat"><span>Average attendance</span><strong>{{ s.rate }}%</strong><small>Present or late on working days</small></article>
-  <article appPanel class="stat"><span>Late check-ins</span><strong>{{ s.late }}</strong><small>After the shift grace time</small></article>
-  <article appPanel class="stat"><span>Loss of pay days</span><strong>{{ s.lop }}</strong><small>Across {{ s.lopPeople }} employees</small></article>
-  <article appPanel class="stat"><span>Overtime</span><strong>{{ s.overtime }} h</strong><small>Paid through payroll later</small></article>
+<div appPanel class="ui-metrics" role="region" aria-label="Attendance summary">
+  <article class="ui-metric"><span class="ui-tone" data-tone="brand"><app-icon name="activity" /></span><div><h2>Average attendance</h2><strong>{{ s.rate }}%</strong><p>Present or late on working days</p></div></article>
+  <article class="ui-metric"><span class="ui-tone" data-tone="warning"><app-icon name="clock" /></span><div><h2>Late check-ins</h2><strong>{{ s.late }}</strong><p>After the shift grace time</p></div></article>
+  <article class="ui-metric"><span class="ui-tone" data-tone="info"><app-icon name="calendar" /></span><div><h2>Loss of pay days</h2><strong>{{ s.lop }}</strong><p>Across {{ s.lopPeople }} employees</p></div></article>
+  <article class="ui-metric"><span class="ui-tone" data-tone="success"><app-icon name="check-circle" /></span><div><h2>Overtime</h2><strong>{{ s.overtime }} h</strong><p>Paid through payroll later</p></div></article>
 </div>
 
 <section appPanel aria-labelledby="register-title">

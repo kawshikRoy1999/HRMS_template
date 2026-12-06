@@ -49,9 +49,9 @@
 <app-tabs label="Leave" idPrefix="leave" [tabs]="tabs()" [selected]="tab()" (selectedChange)="selectTab($event)">
   <section appPanel>
     <div class="toolbar">
-      <input appControl class="search" type="search" aria-label="Search" [placeholder]="tab() === 'balances' ? 'Search employee' : 'Search employee, type or ID'" [ngModel]="search()" (ngModelChange)="search.set($event)">
+      <app-search-field class="search"><input appControl type="search" aria-label="Search" [placeholder]="tab() === 'balances' ? 'Search employee' : 'Search employee, type or ID'" [ngModel]="search()" (ngModelChange)="search.set($event)"></app-search-field>
       @if (tab() === 'Pending' && visible().length) {
-        <label class="select-all"><input type="checkbox" [checked]="allSelected()" (change)="toggleAll($any($event.target).checked)"> Select all</label>
+        <label class="select-all"><input type="checkbox" appControl [checked]="allSelected()" (change)="toggleAll($any($event.target).checked)"> Select all</label>
         <span class="spacer"></span>
         <button type="button" appButton="danger" [disabled]="!selected().size" (click)="decide([...selected()], 'Declined')">Decline selected</button>
         <button type="button" appButton="success" [disabled]="!selected().size" (click)="decide([...selected()], 'Approved')">Approve selected @if (selected().size) { ({{ selected().size }}) }</button>
@@ -109,7 +109,7 @@
           <ul class="requests">
             @for (request of visible(); track request.id) {
               <li [class.chosen]="selected().has(request.id)">
-                @if (tab() === 'Pending') { <input type="checkbox" [attr.aria-label]="'Select ' + request.name" [checked]="selected().has(request.id)" (change)="toggle(request.id, $any($event.target).checked)"> }
+                @if (tab() === 'Pending') { <input type="checkbox" appControl [attr.aria-label]="'Select ' + request.name" [checked]="selected().has(request.id)" (change)="toggle(request.id, $any($event.target).checked)"> }
                 <span class="avatar" aria-hidden="true">{{ initials(request.name) }}</span>
                 <span class="who"><strong>{{ request.name }}</strong><small class="sub">{{ request.team }}@if (request.byHr) { · applied by HR }</small></span>
                 <span class="pill ui-tone wide" data-tone="info">{{ request.type }}</span>

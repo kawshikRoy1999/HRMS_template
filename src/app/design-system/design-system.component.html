@@ -193,5 +193,5 @@
 </ng-template>
 
 <ng-template #metrics>
-  <div appPanel class="ui-metrics"><article class="ui-metric"><div><h2>Sample employees</h2><strong>{{ rows().length }}</strong></div></article><article class="ui-metric"><div><h2>Workspace status</h2><app-status tone="success">Active</app-status></div></article></div>
+  <div appPanel class="ui-metrics"><article class="ui-metric"><span class="ui-tone" data-tone="brand"><app-icon name="users" /></span><div><h2>Sample employees</h2><strong>{{ rows().length }}</strong><p>Directory sample</p></div></article><article class="ui-metric"><span class="ui-tone" data-tone="success"><app-icon name="check-circle" /></span><div><h2>Workspace status</h2><app-status tone="success">Active</app-status></div></article></div>
 </ng-template>

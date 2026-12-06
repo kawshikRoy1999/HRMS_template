@@ -10,7 +10,7 @@ import { OperationStatusService } from '../operations/operation-status.service';
 import { IconComponent } from '../shared/icon.component';
 import { downloadCsv } from '../shared/record-output';
 import { WorkspaceService } from '../shared/workspace.service';
-import { DatePickerComponent, SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
+import { DatePickerComponent, SearchFieldComponent, SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
 import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
 
@@ -48,7 +48,7 @@ function hash(text: string): number {
 /** Leave: decide requests (one at a time or in bulk), see balances and the team calendar, apply on behalf. */
 @Component({
   selector: 'app-leave',
-  imports: [AlertComponent, SelectOptionsComponent, PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, DatePickerComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
+  imports: [AlertComponent, SelectOptionsComponent, PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, DatePickerComponent, SearchFieldComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
   templateUrl: './leave.component.html',
   styleUrl: './leave.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
