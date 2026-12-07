@@ -1,13 +1,13 @@
 import { AlertComponent } from '../shared/ui/ui-alert';
 import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { monthAndYear } from '../core/date-format';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EmployeeStore, employeeName } from '../employees/employee.store';
 import { IconComponent } from '../shared/icon.component';
 import { downloadCsv } from '../shared/record-output';
 import { WorkspaceService } from '../shared/workspace.service';
-import { ButtonDirective, PanelDirective, PageHeaderDirective } from '../shared/ui/ui-primitives';
+import { ButtonDirective, DialogDirective, PanelDirective, PageHeaderDirective } from '../shared/ui/ui-primitives';
 
 type Mark = 'P' | 'L' | 'A' | 'LV' | 'WO' | 'H' | '';
 const marks: Record<Exclude<Mark, ''>, string> = { P: 'Present', L: 'Late', A: 'Absent', LV: 'Leave', WO: 'Weekly off', H: 'Holiday' };
@@ -24,19 +24,22 @@ function hash(text: string): number {
 /** Monthly attendance register: one row per employee, one cell per day. HR corrects cells, then locks the month for payroll. */
 @Component({
   selector: 'app-attendance-register',
-  imports: [AlertComponent, PageHeaderDirective, RouterLink, IconComponent, ButtonDirective, PanelDirective, DataTableComponent],
+  imports: [AlertComponent, PageHeaderDirective, RouterLink, IconComponent, ButtonDirective, DialogDirective, PanelDirective, DataTableComponent],
   templateUrl: './attendance-register.component.html',
   styleUrl: './attendance-register.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AttendanceRegisterComponent {
   private readonly people = inject(EmployeeStore);
+  private readonly injector = inject(Injector);
+  private readonly lockDialog = viewChild<ElementRef<HTMLDialogElement>>('lockDialog');
   protected readonly workspace = inject(WorkspaceService);
   protected readonly legend = Object.entries(marks) as [Exclude<Mark, ''>, string][];
   /** In the first days of a month HR is closing the previous one, so open that month. */
   protected readonly month = signal(Number(TODAY.slice(8, 10)) <= 5
     ? new Date(Date.UTC(Number(TODAY.slice(0, 4)), Number(TODAY.slice(5, 7)) - 2, 1)).toISOString().slice(0, 7)
     : TODAY.slice(0, 7));
+  protected readonly pendingLockAction = signal<'lock' | 'reopen' | null>(null);
   protected readonly feedback = signal<{ text: string; tone: 'success' | 'danger' } | null>(null);
   private readonly revision = signal(0);
 
@@ -111,6 +114,17 @@ export class AttendanceRegisterComponent {
     this.write({ ...this.saved(), overrides: { ...this.saved().overrides, [cell.key]: next } }, `Corrected to ${marks[next as Exclude<Mark, ''>].toLowerCase()}.`);
   }
 
+  protected requestLock(): void {
+    if (!this.rows().length) return;
+    this.pendingLockAction.set(this.locked() ? 'reopen' : 'lock');
+    afterNextRender(() => this.lockDialog()?.nativeElement.showModal(), { injector: this.injector });
+  }
+
+  protected confirmLock(): void {
+    this.lockDialog()?.nativeElement.close();
+    this.toggleLock();
+  }
+
   protected toggleLock(): void {
     const saved = this.saved();
     const locked = this.locked() ? saved.locked.filter(month => month !== this.month()) : [...saved.locked, this.month()];
@@ -122,6 +136,7 @@ export class AttendanceRegisterComponent {
       ['Employee', 'Code', ...this.days().map(day => String(day.day)), 'Present', 'Late', 'LOP', 'Leave'],
       ...this.rows().map(row => [row.name, row.id, ...row.cells.map(cell => cell.mark), row.present, row.late, row.lop, row.leave]),
     ]);
+    this.feedback.set({ text: `${this.title()} register exported to CSV.`, tone: 'success' });
   }
 
   private generated(id: string, date: string): Mark {

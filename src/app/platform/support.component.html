@@ -41,7 +41,7 @@
           <ul class="plain-list">
             @for (item of announcements(); track item.id) {
               <li><span class="dot"></span><span class="grow"><strong>{{ item.title }}</strong><small class="sub">{{ item.audience }} · {{ formatDate(item.publishedAt) }} · {{ item.author }}</small><span class="body">{{ item.body }}</span></span>
-                <button type="button" appButton="quiet" (click)="remove(item)">Withdraw</button></li>
+                <button type="button" appButton="quiet" (click)="requestWithdraw(item)">Withdraw</button></li>
             }
           </ul>
         } @else { <p class="empty-note">No announcements yet.</p> }
@@ -59,3 +59,19 @@
     </div>
   }
 </app-tabs>
+
+<dialog #withdrawDialog appDialog="440px" aria-labelledby="withdraw-ann-title" (close)="pendingWithdraw.set(null)">
+  @if (pendingWithdraw(); as item) {
+    <div class="ui-toolbar-confirm">
+      <span class="ui-tone ui-toolbar-confirm-icon" data-tone="warning"><app-icon name="triangle-alert" /></span>
+      <div>
+        <h2 id="withdraw-ann-title">Withdraw “{{ item.title }}”?</h2>
+        <p>Client admins who have not yet signed in will no longer see this announcement banner.</p>
+      </div>
+    </div>
+    <footer class="ui-toolbar-dialog-footer">
+      <button type="button" appButton="secondary" (click)="withdrawDialog.close()">Keep announcement</button>
+      <button type="button" appButton="danger" (click)="confirmWithdraw()">Withdraw</button>
+    </footer>
+  }
+</dialog>

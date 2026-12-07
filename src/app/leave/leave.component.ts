@@ -1,7 +1,7 @@
 import { AlertComponent } from '../shared/ui/ui-alert';
 import { DataTableComponent } from '../shared/ui/ui-data-table';
 import { monthAndYear } from '../core/date-format';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, linkedSignal, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -11,7 +11,7 @@ import { IconComponent } from '../shared/icon.component';
 import { downloadCsv } from '../shared/record-output';
 import { WorkspaceService } from '../shared/workspace.service';
 import { DatePickerComponent, SearchFieldComponent, SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
-import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
+import { ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
 
 type TabId = 'Pending' | 'Approved' | 'Declined' | 'balances' | 'calendar';
@@ -48,7 +48,7 @@ function hash(text: string): number {
 /** Leave: decide requests (one at a time or in bulk), see balances and the team calendar, apply on behalf. */
 @Component({
   selector: 'app-leave',
-  imports: [AlertComponent, SelectOptionsComponent, PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, DatePickerComponent, SearchFieldComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
+  imports: [AlertComponent, SelectOptionsComponent, PageHeaderDirective, FormsModule, RouterLink, IconComponent, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, DatePickerComponent, SearchFieldComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
   templateUrl: './leave.component.html',
   styleUrl: './leave.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,6 +59,8 @@ export class LeaveComponent {
   private readonly operations = inject(OperationStatusService);
   private readonly people = inject(EmployeeStore);
   protected readonly workspace = inject(WorkspaceService);
+  private readonly injector = inject(Injector);
+  private readonly declineDialog = viewChild<ElementRef<HTMLDialogElement>>('declineDialog');
   private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
   private readonly revision = signal(0);
 
@@ -67,7 +69,8 @@ export class LeaveComponent {
   protected readonly feedback = signal('');
   protected readonly error = signal('');
   protected readonly selected = signal<ReadonlySet<string>>(new Set());
-  protected readonly search = signal('');
+  protected readonly search = linkedSignal(() => this.query().get('search') ?? '');
+  protected readonly pendingDecline = signal<readonly LeaveRequest[] | null>(null);
   protected readonly applying = signal(false);
   protected readonly draft = signal({ employeeId: '', type: 'Casual leave', start: '', end: '', session: 'Full day' as Session, reason: '' });
 
@@ -148,8 +151,10 @@ export class LeaveComponent {
     });
   });
   protected readonly calendarRows = computed(() => {
+    const query = this.search().trim().toLowerCase();
     const requests = this.requests().filter(request => request.status !== 'Declined');
-    const names = Array.from(new Set(requests.map(request => request.name)));
+    const names = Array.from(new Set(requests.map(request => request.name)))
+      .filter(name => !query || name.toLowerCase().includes(query));
     return names.map(name => ({
       name,
       cells: this.calendarDays().map(item => {
@@ -177,6 +182,13 @@ export class LeaveComponent {
     void this.router.navigate([], { relativeTo: this.route, queryParams: { tab: id === 'Pending' ? null : id }, replaceUrl: true });
   }
 
+  protected clearSearch(): void {
+    this.search.set('');
+    if (this.query().has('search')) {
+      void this.router.navigate([], { relativeTo: this.route, queryParams: { search: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    }
+  }
+
   protected toggle(id: string, on: boolean): void {
     const next = new Set(this.selected());
     if (on) next.add(id); else next.delete(id);
@@ -185,6 +197,19 @@ export class LeaveComponent {
 
   protected toggleAll(on: boolean): void {
     this.selected.set(on ? new Set(this.visible().map(request => request.id)) : new Set());
+  }
+
+  protected requestDecline(ids: readonly string[]): void {
+    const targets = this.requests().filter(request => ids.includes(request.id));
+    if (!targets.length) return;
+    this.pendingDecline.set(targets);
+    afterNextRender(() => this.declineDialog()?.nativeElement.showModal(), { injector: this.injector });
+  }
+
+  protected confirmDecline(): void {
+    const targets = this.pendingDecline() ?? [];
+    this.declineDialog()?.nativeElement.close();
+    this.decide(targets.map(item => item.id), 'Declined');
   }
 
   protected decide(ids: readonly string[], status: 'Approved' | 'Declined'): void {
@@ -252,5 +277,6 @@ export class LeaveComponent {
       ['Employee', 'Code', ...this.types.map(type => `${type.name} left`)],
       ...this.balances().map(row => [row.name, row.id, ...row.items.map(item => item.left)]),
     ]);
+    this.feedback.set('Leave balances exported to CSV.');
   }
 }

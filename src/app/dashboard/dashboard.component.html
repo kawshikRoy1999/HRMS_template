@@ -86,9 +86,13 @@
           @for (item of waiting(); track item.id) {
             <li>
               <span class="activity-avatar" aria-hidden="true">{{ initials(item.name) }}</span>
-              <span class="person-copy"><strong>{{ item.name }}</strong><small>{{ item.fields['type'] }}@if (item.fields['days']) { · {{ item.fields['days'] }} }@if (item.fields['amount']) { · {{ item.fields['amount'] }} }</small></span>
+              <a class="person-copy decision-link" [routerLink]="item.id.startsWith('LV-') ? ['/leave'] : ['/approvals']"
+                [queryParams]="item.id.startsWith('LV-') ? { search: item.name } : { record: item.id }">
+                <strong>{{ item.name }}</strong>
+                <small>{{ item.fields['type'] }}@if (item.fields['days']) { · {{ item.fields['days'] }} }@if (item.fields['amount']) { · {{ item.fields['amount'] }} }</small>
+              </a>
               <span class="row-buttons">
-                <button type="button" appButton="danger" (click)="decide(item.id, item.name, 'Declined')" [attr.aria-label]="'Decline ' + item.name">Decline</button>
+                <button type="button" appButton="danger" (click)="requestDecline(item)" [attr.aria-label]="'Decline ' + item.name">Decline</button>
                 <button type="button" appButton="success" (click)="decide(item.id, item.name, 'Approved')" [attr.aria-label]="'Approve ' + item.name">Approve</button>
               </span>
             </li>
@@ -141,3 +145,19 @@
     </section>
   </aside>
 </div>
+
+<dialog #declineDialog appDialog="440px" aria-labelledby="overview-decline-title" (close)="pendingDecline.set(null)">
+  @if (pendingDecline(); as target) {
+    <div class="ui-toolbar-confirm">
+      <span class="ui-tone ui-toolbar-confirm-icon" data-tone="danger"><app-icon name="triangle-alert" /></span>
+      <div>
+        <h2 id="overview-decline-title">Decline {{ target.name }}’s request?</h2>
+        <p>@if (target.summary) { {{ target.summary }}. }The requester will see the declined decision.</p>
+      </div>
+    </div>
+    <footer class="ui-toolbar-dialog-footer">
+      <button type="button" appButton="secondary" (click)="declineDialog.close()">Cancel</button>
+      <button type="button" appButton="danger" (click)="confirmDecline()">Decline</button>
+    </footer>
+  }
+</dialog>

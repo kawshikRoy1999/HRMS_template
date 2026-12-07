@@ -1,11 +1,11 @@
 import { moduleForRoute } from '../platform/platform-catalog';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EmployeeStore } from '../employees/employee.store';
 import { OperationStatusService } from '../operations/operation-status.service';
 import { IconComponent } from '../shared/icon.component';
 import { WorkspaceService } from '../shared/workspace.service';
-import { ButtonDirective, ControlDirective, PanelDirective, PageHeaderDirective } from '../shared/ui/ui-primitives';
+import { ButtonDirective, ControlDirective, DialogDirective, PanelDirective, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { SelectFieldComponent } from '../shared/ui/ui-fields';
 import { ChartComponent } from '../shared/ui/ui-chart';
 import { type ApexOptions } from 'apexcharts';
@@ -62,7 +62,7 @@ const activities: Record<'acme' | 'northstar', Activity[]> = {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [PageHeaderDirective, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SelectFieldComponent, DataTableComponent, ChartComponent],
+  imports: [PageHeaderDirective, RouterLink, IconComponent, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, SelectFieldComponent, DataTableComponent, ChartComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -134,6 +134,9 @@ export class DashboardComponent {
   });
 
   // ---- People widgets (approve in place, out today, coming up) ----
+  private readonly injector = inject(Injector);
+  private readonly declineDialog = viewChild<ElementRef<HTMLDialogElement>>('declineDialog');
+  protected readonly pendingDecline = signal<{ id: string; name: string; summary: string } | null>(null);
   protected readonly decisionNote = signal<{ text: string; tone: 'success' | 'danger' } | null>(null);
   protected readonly waiting = computed(() => this.workspace.entitled('leave')
     ? this.operations.records(this.companyId(), 'approvals').filter(record => record.status === 'Pending').slice(0, 4)
@@ -155,6 +158,19 @@ export class DashboardComponent {
 
   protected initials(name: string): string {
     return name.split(/\s+/).map(part => part.charAt(0)).join('').slice(0, 2).toUpperCase();
+  }
+
+  protected requestDecline(item: { id: string; name: string; fields: Record<string, string> }): void {
+    const summary = [item.fields['type'], item.fields['days'] || item.fields['amount']].filter(Boolean).join(' · ');
+    this.pendingDecline.set({ id: item.id, name: item.name, summary });
+    afterNextRender(() => this.declineDialog()?.nativeElement.showModal(), { injector: this.injector });
+  }
+
+  protected confirmDecline(): void {
+    const target = this.pendingDecline();
+    this.declineDialog()?.nativeElement.close();
+    if (!target) return;
+    this.decide(target.id, target.name, 'Declined');
   }
 
   protected decide(id: string, name: string, status: 'Approved' | 'Declined'): void {

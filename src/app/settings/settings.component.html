@@ -100,7 +100,7 @@
                     @if (user.status === 'Disabled') { <button type="button" appButton="quiet" (click)="setUserStatus(user, 'Active')">Enable</button> }
                     @else {
                       @if (user.status === 'Invited') { <button type="button" appButton="quiet" (click)="setUserStatus(user, 'Invited')">Resend</button> }
-                      <button type="button" appButton="quiet" (click)="setUserStatus(user, 'Disabled')">Disable</button>
+                      <button type="button" appButton="quiet" (click)="requestDisableUser(user)">Disable</button>
                     }
                   </td>
                 </tr>
@@ -148,7 +148,7 @@
           <div class="collection-toolbar"><h2 id="roles-title">Roles</h2></div>
           <ul class="pick-list">
             @for (role of state().roles; track role.id) {
-              <li><button type="button" [class.current]="role.id === roleId()" [attr.aria-current]="role.id === roleId() ? 'true' : null" (click)="roleId.set(role.id); error.set('')">
+              <li><button type="button" [class.current]="role.id === roleId()" [attr.aria-current]="role.id === roleId() ? 'true' : null" (click)="selectRole(role.id)">
                 <span class="pick-title"><strong>{{ role.name }}</strong><span class="chip" [class.muted-chip]="!role.builtIn">{{ role.builtIn ? 'Built-in' : 'Custom' }}</span></span>
                 <small>{{ role.description }}</small>
                 <small class="count-line">{{ roleUsers().get(role.id) ?? 0 }} {{ (roleUsers().get(role.id) ?? 0) === 1 ? 'user' : 'users' }} · {{ role.scope }}</small>
@@ -165,7 +165,8 @@
               <div class="toolbar-actions">
                 <button type="button" appButton="secondary" (click)="duplicateRole()"><app-icon name="plus" /> Duplicate</button>
                 @if (!role.builtIn) {
-                  <button type="button" appButton="quiet" (click)="deleteRole()">Delete role</button>
+                  @if (roleDirty()) { <span class="ui-toolbar-dirty">Unsaved changes</span> }
+                  <button type="button" appButton="quiet" (click)="requestDeleteRole()">Delete role</button>
                   <button type="button" appButton="primary" [disabled]="!roleDirty()" (click)="saveRole()">Save changes</button>
                 }
               </div>
@@ -208,7 +209,7 @@
           <div class="collection-toolbar"><h2 id="flows-title">Requests</h2></div>
           <ul class="pick-list">
             @for (flow of state().workflows; track flow.id) {
-              <li><button type="button" [class.current]="flow.id === workflowId()" [attr.aria-current]="flow.id === workflowId() ? 'true' : null" (click)="workflowId.set(flow.id); error.set('')">
+              <li><button type="button" [class.current]="flow.id === workflowId()" [attr.aria-current]="flow.id === workflowId() ? 'true' : null" (click)="selectWorkflow(flow.id)">
                 <span class="pick-title"><strong>{{ flow.label }}</strong><span class="chip">{{ flow.autoApprove ? 'Assign' : flow.steps.length + (flow.steps.length === 1 ? ' step' : ' steps') }}</span></span>
               </button></li>
             }
@@ -219,7 +220,10 @@
           <section appPanel aria-labelledby="flow-title">
             <div class="collection-toolbar">
               <div><h2 id="flow-title">{{ flow.label }}</h2><p class="note">Applies to all employees. Decide who approves, in which order, and what happens if nobody acts.</p></div>
-              <button type="button" appButton="primary" [disabled]="!workflowDirty()" (click)="saveWorkflow()">Save workflow</button>
+              <div class="toolbar-actions">
+                @if (workflowDirty()) { <span class="ui-toolbar-dirty">Unsaved changes</span> }
+                <button type="button" appButton="primary" [disabled]="!workflowDirty()" (click)="saveWorkflow()">Save workflow</button>
+              </div>
             </div>
             <ol class="flow">
               <li class="flow-start"><span class="flow-dot" aria-hidden="true"><app-icon name="user" /></span><div><strong>Employee sends request</strong><small class="sub">From self-service or the mobile app</small></div></li>
@@ -254,7 +258,10 @@
           <h2 id="score-title">Security score: {{ score().value >= 80 ? 'good' : score().value >= 50 ? 'fair' : 'weak' }}</h2>
           @if (score().issues.length) { <ul class="issues">@for (issue of score().issues; track issue) { <li>{{ issue }}</li> }</ul> } @else { <p class="note">Every recommended protection is on.</p> }
         </div>
-        <button type="button" appButton="primary" class="score-save" [disabled]="!securityDirty()" (click)="saveSecurity()">Save changes</button>
+        <div class="toolbar-actions score-save">
+          @if (securityDirty()) { <span class="ui-toolbar-dirty">Unsaved changes</span> }
+          <button type="button" appButton="primary" [disabled]="!securityDirty()" (click)="saveSecurity()">Save changes</button>
+        </div>
       </section>
 
       <div class="security-grid">
@@ -284,3 +291,38 @@
     }
   }
 </app-tabs>
+
+<dialog #confirmDialog appDialog="440px" aria-labelledby="settings-confirm-title" (close)="pendingConfirm.set(null)">
+  @if (pendingConfirm(); as pending) {
+    <div class="ui-toolbar-confirm">
+      <span class="ui-tone ui-toolbar-confirm-icon" [attr.data-tone]="pending.kind === 'delete-role' ? 'danger' : 'warning'"><app-icon [name]="pending.kind === 'delete-role' ? 'trash' : 'lock'" /></span>
+      <div>
+        @if (pending.kind === 'disable-user') {
+          <h2 id="settings-confirm-title">Disable {{ pending.user.name }}?</h2>
+          <p>They won’t be able to sign in until an administrator re-enables their account.</p>
+        } @else {
+          <h2 id="settings-confirm-title">Delete {{ pending.role.name }}?</h2>
+          <p>This custom role is permanently removed. This can’t be undone.</p>
+        }
+      </div>
+    </div>
+    <footer class="ui-toolbar-dialog-footer">
+      <button type="button" appButton="secondary" (click)="confirmDialog.close()">Cancel</button>
+      <button type="button" [appButton]="pending.kind === 'delete-role' ? 'danger' : 'primary'" (click)="confirmAction()">{{ pending.kind === 'delete-role' ? 'Delete role' : 'Disable user' }}</button>
+    </footer>
+  }
+</dialog>
+
+<dialog #discardDialog appDialog="420px" aria-labelledby="settings-discard-title" (close)="pendingNav.set(null)">
+  <div class="ui-toolbar-confirm">
+    <span class="ui-tone ui-toolbar-confirm-icon" data-tone="warning"><app-icon name="triangle-alert" /></span>
+    <div>
+      <h2 id="settings-discard-title">Discard unsaved changes?</h2>
+      <p>Your edits have not been saved yet.</p>
+    </div>
+  </div>
+  <footer class="ui-toolbar-dialog-footer">
+    <button type="button" appButton="secondary" (click)="discardDialog.close()">Keep editing</button>
+    <button type="button" appButton="primary" (click)="confirmDiscard()">Discard changes</button>
+  </footer>
+</dialog>

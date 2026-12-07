@@ -11,7 +11,7 @@
       <button type="button" appButton="quiet" iconOnly aria-label="Next month" (click)="shift(1)"><app-icon name="chevron-right" /></button>
     </div>
     <button type="button" appButton="secondary" [disabled]="!rows().length" (click)="export()"><app-icon name="download" /> Export</button>
-    <button type="button" [appButton]="locked() ? 'secondary' : 'primary'" [disabled]="!rows().length" (click)="toggleLock()"><app-icon name="lock" /> {{ locked() ? 'Reopen month' : 'Lock month' }}</button>
+    <button type="button" [appButton]="locked() ? 'secondary' : 'primary'" [disabled]="!rows().length" (click)="requestLock()"><app-icon name="lock" /> {{ locked() ? 'Reopen month' : 'Lock month' }}</button>
   </div>
 </header>
 
@@ -62,3 +62,24 @@
     <p class="hint">No employees in {{ workspace.company().name }} yet.</p>
   }
 </section>
+
+<dialog #lockDialog appDialog="440px" aria-labelledby="lock-register-title" (close)="pendingLockAction.set(null)">
+  @if (pendingLockAction(); as mode) {
+    <div class="ui-toolbar-confirm">
+      <span class="ui-tone ui-toolbar-confirm-icon" [attr.data-tone]="mode === 'lock' ? 'warning' : 'info'"><app-icon name="lock" /></span>
+      <div>
+        @if (mode === 'lock') {
+          <h2 id="lock-register-title">Lock {{ title() }} attendance?</h2>
+          <p>Daily attendance cells can no longer be edited until reopened for payroll adjustments.</p>
+        } @else {
+          <h2 id="lock-register-title">Reopen {{ title() }} attendance?</h2>
+          <p>Working-day marks can be edited again before locking for payroll.</p>
+        }
+      </div>
+    </div>
+    <footer class="ui-toolbar-dialog-footer">
+      <button type="button" appButton="secondary" (click)="lockDialog.close()">Cancel</button>
+      <button type="button" appButton="primary" (click)="confirmLock()">{{ mode === 'lock' ? 'Lock month' : 'Reopen month' }}</button>
+    </footer>
+  }
+</dialog>

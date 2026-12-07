@@ -69,7 +69,7 @@ export class EmployeesComponent {
   readonly pageSize = 8;
   readonly formMode = this.route.snapshot.routeConfig?.path?.split('/').at(-1) === 'new';
   readonly detailMode = computed(() => this.params().has('id'));
-  readonly createdEmployeeId: unknown = this.router.getCurrentNavigation()?.extras.state?.['createdEmployeeId'];
+  readonly createdEmployeeId: unknown = this.router.currentNavigation()?.extras.state?.['createdEmployeeId'];
   readonly employee = computed(() => this.employees().find(employee => employee.id === this.params().get('id')));
   readonly onboardingCount = computed(() => this.employees().filter(employee => employee.status === 'Onboarding').length);
   readonly activeCount = computed(() => this.employees().filter(employee => employee.status === 'Active').length);

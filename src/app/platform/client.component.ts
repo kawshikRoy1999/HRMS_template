@@ -15,7 +15,7 @@ import { DatePickerComponent, SelectFieldComponent, SelectOptionsComponent } fro
 import { FindItem, RecordAction, RecordToolbarComponent } from '../shared/ui/ui-record-toolbar';
 import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
 import {
-  AdminRole, AdminStatus, BillingCycle, ClientStatus, ModuleKey, adminRoles, backupFrequencies, billingCycles, companySizes, countries, dataRegions, industries,
+  AdminRole, AdminStatus, ClientStatus, ModuleKey, adminRoles, backupFrequencies, billingCycles, companySizes, countries, dataRegions, industries,
   invoiceAmount, isolationModels, moduleReleases, monthlyRevenue, paymentMethods, planById, platformModules, platformPlans, rupees, ssoProviders, timeZones,
 } from './platform-catalog';
 import { dueLabel } from './subscription-presentation';

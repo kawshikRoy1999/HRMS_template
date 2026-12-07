@@ -4,6 +4,7 @@
 </header>
 
 @if (accessMessage()) { <app-alert tone="warning" role="status">{{ accessMessage() }}</app-alert> }
+@if (feedback()) { <app-alert tone="success" role="status">{{ feedback() }}</app-alert> }
 
 @if (drafts().length) {
   <section appPanel aria-labelledby="drafts-title" class="drafts-panel">
@@ -21,7 +22,7 @@
               @if (owner()) { <td>{{ draft.savedBy }}</td> }
               <td class="row-actions">
                 <a appButton="quiet" routerLink="/superadmin/companies/new" [queryParams]="{ draft: draft.id }" [attr.aria-label]="'Resume draft for ' + (draft.name || 'untitled company')">Resume</a>
-                <button appButton="quiet" type="button" (click)="discardDraft(draft.id, draft.name)" [attr.aria-label]="'Discard draft for ' + (draft.name || 'untitled company')">Discard</button>
+                <button appButton="quiet" type="button" (click)="requestDiscardDraft(draft.id, draft.name)" [attr.aria-label]="'Discard draft for ' + (draft.name || 'untitled company')">Discard</button>
               </td>
             </tr>
           }
@@ -59,3 +60,19 @@
     <div class="empty"><strong>No companies yet</strong><a appButton="secondary" routerLink="/superadmin/companies/new">Onboard your first company</a></div>
   }
 </section>
+
+<dialog #discardDialog appDialog="440px" aria-labelledby="discard-draft-title" (close)="pendingDiscard.set(null)">
+  @if (pendingDiscard(); as draft) {
+    <div class="ui-toolbar-confirm">
+      <span class="ui-tone ui-toolbar-confirm-icon" data-tone="danger"><app-icon name="trash" /></span>
+      <div>
+        <h2 id="discard-draft-title">Discard draft for {{ draft.name || 'untitled company' }}?</h2>
+        <p>All saved onboarding progress in this draft is removed permanently.</p>
+      </div>
+    </div>
+    <footer class="ui-toolbar-dialog-footer">
+      <button type="button" appButton="secondary" (click)="discardDialog.close()">Keep draft</button>
+      <button type="button" appButton="danger" (click)="confirmDiscardDraft()">Discard draft</button>
+    </footer>
+  }
+</dialog>

@@ -34,12 +34,17 @@ export class SuperAdminsComponent {
   protected async copyCode(input: HTMLInputElement): Promise<void> {
     input.focus();
     input.select();
-    try {
-      await input.ownerDocument.defaultView?.navigator.clipboard?.writeText(input.value);
-    } catch {
-      input.ownerDocument.execCommand?.('copy');
+    const clipboard = input.ownerDocument.defaultView?.navigator.clipboard;
+    if (!clipboard?.writeText) {
+      this.error.set('Code selected. Press Ctrl+C (or Cmd+C) to copy.');
+      return;
     }
-    this.copied.set(true);
+    try {
+      await clipboard.writeText(input.value);
+      this.copied.set(true);
+    } catch {
+      this.error.set('Code selected. Press Ctrl+C (or Cmd+C) to copy.');
+    }
   }
 
   protected async save(event: Event, name: HTMLInputElement, email: HTMLInputElement): Promise<void> {

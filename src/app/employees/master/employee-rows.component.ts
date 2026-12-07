@@ -23,7 +23,6 @@ import { buildFieldForm, displayValue, EmployeeFieldOptions, FieldForm, normaliz
 export class EmployeeRowsComponent {
   private readonly store = inject(EmployeeStore);
   private readonly fieldOptions = inject(EmployeeFieldOptions);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly rowDialog = viewChild<ElementRef<HTMLDialogElement>>('rowDialog');
   private readonly removeDialog = viewChild<ElementRef<HTMLDialogElement>>('removeDialog');

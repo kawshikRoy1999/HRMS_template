@@ -59,6 +59,8 @@ li:nth-child(6n + 6) .avatar { background: var(--avatar-5-bg); color: var(--avat
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 10px var(--panel-padding); color: var(--muted); font-size: var(--font-size-12); }
 .legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .empty { margin: 0; padding: 18px var(--panel-padding); color: var(--muted); font-size: var(--font-size-13); }
+.empty-block { display: grid; justify-items: start; gap: 10px; padding: 18px var(--panel-padding); }
+.empty-block .empty { padding: 0; }
 @media (max-width: 900px) {
   .requests li, .requests li:not(:has(input[type='checkbox'])) { grid-template-columns: auto 1fr; }
   .requests .reason { grid-column: 1 / -1; }

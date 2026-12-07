@@ -1,6 +1,6 @@
 import { AlertComponent } from '../shared/ui/ui-alert';
 import { DataTableComponent } from '../shared/ui/ui-data-table';
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, linkedSignal, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TitleCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +8,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IconComponent } from '../shared/icon.component';
 import { WorkspaceService } from '../shared/workspace.service';
 import { SelectFieldComponent, SelectOptionsComponent } from '../shared/ui/ui-fields';
-import { ButtonDirective, ControlDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
+import { ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, PageHeaderDirective } from '../shared/ui/ui-primitives';
 import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
 import { EmployeeStore, employeeName } from '../employees/employee.store';
 import {
@@ -21,7 +21,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
   selector: 'app-settings',
-  imports: [AlertComponent, SelectOptionsComponent, PageHeaderDirective, FormsModule, TitleCasePipe, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, StatusComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
+  imports: [AlertComponent, SelectOptionsComponent, PageHeaderDirective, FormsModule, TitleCasePipe, RouterLink, IconComponent, ButtonDirective, ControlDirective, DialogDirective, PanelDirective, StatusComponent, SelectFieldComponent, DataTableComponent, TabsComponent],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +31,10 @@ export class SettingsComponent {
   private readonly router = inject(Router);
   private readonly store = inject(SettingsStore);
   private readonly people = inject(EmployeeStore);
+  private readonly injector = inject(Injector);
+  private readonly confirmDialog = viewChild<ElementRef<HTMLDialogElement>>('confirmDialog');
+  private readonly discardDialog = viewChild<ElementRef<HTMLDialogElement>>('discardDialog');
+  private readonly tabsComponent = viewChild(TabsComponent);
   protected readonly workspace = inject(WorkspaceService);
   private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
 
@@ -41,6 +45,8 @@ export class SettingsComponent {
   protected readonly state = this.store.state;
   protected readonly feedback = signal('');
   protected readonly error = signal('');
+  protected readonly pendingConfirm = signal<{ kind: 'disable-user'; user: WorkspaceUser } | { kind: 'delete-role'; role: Role } | null>(null);
+  protected readonly pendingNav = signal<(() => void) | null>(null);
 
   protected readonly tab = computed<TabId>(() => {
     const value = this.query().get('tab') as TabId | null;
@@ -118,6 +124,15 @@ export class SettingsComponent {
     this.persist(state => ({ ...state, users: [...state.users, user] }), `Invite sent to ${user.name}.`);
     this.adding.set(false);
     this.draftUser.set({ employeeId: '', name: '', email: '', roles: ['employee'], scope: 'Only self' });
+  }
+
+  protected requestDisableUser(user: WorkspaceUser): void {
+    if (user.roles.includes('super-admin') && this.state().users.filter(item => item.status === 'Active' && item.roles.includes('super-admin')).length <= 1) {
+      this.error.set('Keep at least one active Super Admin.');
+      return;
+    }
+    this.pendingConfirm.set({ kind: 'disable-user', user });
+    afterNextRender(() => this.confirmDialog()?.nativeElement.showModal(), { injector: this.injector });
   }
 
   protected setUserStatus(user: WorkspaceUser, status: WorkspaceUser['status']): void {
@@ -223,6 +238,25 @@ export class SettingsComponent {
     this.persist(state => ({ ...state, roles: state.roles.map(role => role.id === draft.id ? { ...draft, name: draft.name.trim() } : role) }), `${draft.name} saved.`);
   }
 
+  protected requestDeleteRole(): void {
+    const role = this.role();
+    if (!role || role.builtIn) return;
+    if (this.roleUsers().get(role.id)) {
+      this.error.set(`${role.name} is assigned to ${this.roleUsers().get(role.id)} user(s). Change their roles first.`);
+      return;
+    }
+    this.pendingConfirm.set({ kind: 'delete-role', role });
+    afterNextRender(() => this.confirmDialog()?.nativeElement.showModal(), { injector: this.injector });
+  }
+
+  protected confirmAction(): void {
+    const pending = this.pendingConfirm();
+    this.confirmDialog()?.nativeElement.close();
+    if (!pending) return;
+    if (pending.kind === 'disable-user') this.setUserStatus(pending.user, 'Disabled');
+    else this.deleteRole();
+  }
+
   protected deleteRole(): void {
     const role = this.role();
     if (!role || role.builtIn) return;
@@ -300,10 +334,51 @@ export class SettingsComponent {
   }
 
   // ---- Shared ----
+  protected readonly hasDirtySection = computed(() =>
+    (this.tab() === 'roles' && this.roleDirty())
+    || (this.tab() === 'workflows' && this.workflowDirty())
+    || (this.tab() === 'security' && this.securityDirty()),
+  );
+
+  protected selectRole(id: string): void {
+    if (id === this.roleId()) return;
+    this.runWithDirtyCheck(this.roleDirty(), () => {
+      this.roleId.set(id);
+      this.error.set('');
+    });
+  }
+
+  protected selectWorkflow(id: string): void {
+    if (id === this.workflowId()) return;
+    this.runWithDirtyCheck(this.workflowDirty(), () => {
+      this.workflowId.set(id);
+      this.error.set('');
+    });
+  }
+
   protected selectTab(id: string): void {
-    this.feedback.set('');
-    this.error.set('');
-    void this.router.navigate([], { relativeTo: this.route, queryParams: { tab: id === 'users' ? null : id }, replaceUrl: true });
+    if (id === this.tab()) return;
+    if (this.hasDirtySection()) this.tabsComponent()?.selected.set(this.tab());
+    this.runWithDirtyCheck(this.hasDirtySection(), () => {
+      this.feedback.set('');
+      this.error.set('');
+      void this.router.navigate([], { relativeTo: this.route, queryParams: { tab: id === 'users' ? null : id }, replaceUrl: true });
+    });
+  }
+
+  protected confirmDiscard(): void {
+    const action = this.pendingNav();
+    this.discardDialog()?.nativeElement.close();
+    action?.();
+  }
+
+  private runWithDirtyCheck(isDirty: boolean, action: () => void): void {
+    if (!isDirty) {
+      action();
+      return;
+    }
+    this.pendingNav.set(action);
+    afterNextRender(() => this.discardDialog()?.nativeElement.showModal(), { injector: this.injector });
   }
 
   private persist(change: Parameters<SettingsStore['update']>[0], message: string): void {

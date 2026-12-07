@@ -49,11 +49,12 @@
 <app-tabs label="Leave" idPrefix="leave" [tabs]="tabs()" [selected]="tab()" (selectedChange)="selectTab($event)">
   <section appPanel>
     <div class="toolbar">
-      <app-search-field class="search"><input appControl type="search" aria-label="Search" [placeholder]="tab() === 'balances' ? 'Search employee' : 'Search employee, type or ID'" [ngModel]="search()" (ngModelChange)="search.set($event)"></app-search-field>
+      <app-search-field class="search"><input appControl type="search" aria-label="Search" [placeholder]="tab() === 'balances' || tab() === 'calendar' ? 'Search employee' : 'Search employee, type or ID'" [ngModel]="search()" (ngModelChange)="search.set($event)"></app-search-field>
+      @if (search().trim()) { <button type="button" appButton="quiet" (click)="clearSearch()">Clear</button> }
       @if (tab() === 'Pending' && visible().length) {
         <label class="select-all"><input type="checkbox" appControl [checked]="allSelected()" (change)="toggleAll($any($event.target).checked)"> Select all</label>
         <span class="spacer"></span>
-        <button type="button" appButton="danger" [disabled]="!selected().size" (click)="decide([...selected()], 'Declined')">Decline selected</button>
+        <button type="button" appButton="danger" [disabled]="!selected().size" (click)="requestDecline([...selected()])">Decline selected</button>
         <button type="button" appButton="success" [disabled]="!selected().size" (click)="decide([...selected()], 'Approved')">Approve selected @if (selected().size) { ({{ selected().size }}) }</button>
       }
       @if (tab() === 'balances') { <span class="spacer"></span><button type="button" appButton="secondary" (click)="export()"><app-icon name="download" /> Export</button> }
@@ -80,7 +81,12 @@
                     <td><span class="balance"><strong>{{ item.left }}</strong><small>&nbsp;/ {{ item.quota }}</small></span><span class="meter" aria-hidden="true"><span [class.low]="item.percent < 25" [style.width.%]="item.percent"></span></span></td>
                   }
                 </tr>
-              } @empty { <tr><td [attr.colspan]="types.length + 1" class="empty">No employees match.</td></tr> }
+              } @empty {
+                <tr><td [attr.colspan]="types.length + 1" class="empty">
+                  <span>No employees match.</span>
+                  @if (search().trim()) { <button type="button" appButton="quiet" (click)="clearSearch()">Clear search</button> }
+                </td></tr>
+              }
             </tbody>
           </table>
         </app-data-table>
@@ -102,7 +108,12 @@
             </table>
           </app-data-table>
           <p class="legend">@for (type of types; track type.code) { <span><span class="pill ui-tone" data-tone="info">{{ type.code }}</span> {{ type.name }}</span> } <span><span class="pill ui-tone pending" data-tone="warning">CL</span> Pending</span></p>
-        } @else { <p class="empty">Nobody has leave in {{ calendarTitle() }}.</p> }
+        } @else {
+          <div class="empty-block">
+            <p class="empty">@if (search().trim()) { No matching leave entries in {{ calendarTitle() }}. } @else { Nobody has leave in {{ calendarTitle() }}. }</p>
+            @if (search().trim()) { <button type="button" appButton="secondary" (click)="clearSearch()">Clear search</button> }
+          </div>
+        }
       }
       @default {
         @if (visible().length) {
@@ -117,15 +128,41 @@
                 <span class="reason" [title]="request.reason">{{ request.reason || '—' }}</span>
                 @if (tab() === 'Pending') {
                   <span class="actions">
-                    <button type="button" appButton="danger" (click)="decide([request.id], 'Declined')">Decline</button>
+                    <button type="button" appButton="danger" (click)="requestDecline([request.id])">Decline</button>
                     <button type="button" appButton="success" (click)="decide([request.id], 'Approved')">Approve</button>
                   </span>
                 } @else { <app-status [status]="request.status" /> }
               </li>
             }
           </ul>
-        } @else { <p class="empty">@if (tab() === 'Pending') { All caught up. No requests are waiting. } @else { No {{ tab().toLowerCase() }} requests. }</p> }
+        } @else {
+          <div class="empty-block">
+            <p class="empty">@if (search().trim()) { No matching requests. } @else if (tab() === 'Pending') { All caught up. No requests are waiting. } @else { No {{ tab().toLowerCase() }} requests. }</p>
+            @if (search().trim()) { <button type="button" appButton="secondary" (click)="clearSearch()">Clear search</button> }
+          </div>
+        }
       }
     }
   </section>
 </app-tabs>
+
+<dialog #declineDialog appDialog="440px" aria-labelledby="leave-decline-title" (close)="pendingDecline.set(null)">
+  @if (pendingDecline(); as targets) {
+    <div class="ui-toolbar-confirm">
+      <span class="ui-tone ui-toolbar-confirm-icon" data-tone="danger"><app-icon name="triangle-alert" /></span>
+      <div>
+        @if (targets.length === 1) {
+          <h2 id="leave-decline-title">Decline {{ targets[0].name }}’s leave request?</h2>
+          <p>{{ targets[0].type }} ({{ range(targets[0]) }}). The employee will see the declined decision.</p>
+        } @else {
+          <h2 id="leave-decline-title">Decline {{ targets.length }} leave requests?</h2>
+          <p>Selected employees will see their requests as declined. This can’t be restored to pending.</p>
+        }
+      </div>
+    </div>
+    <footer class="ui-toolbar-dialog-footer">
+      <button type="button" appButton="secondary" (click)="declineDialog.close()">Cancel</button>
+      <button type="button" appButton="danger" (click)="confirmDecline()">Decline</button>
+    </footer>
+  }
+</dialog>
