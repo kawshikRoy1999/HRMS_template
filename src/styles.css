@@ -401,7 +401,7 @@
 
   --overlay: color-mix(in srgb, var(--palette-shadow-dark) 68%, transparent);
   --overlay-strong: color-mix(in srgb, var(--palette-shadow-dark) 78%, transparent);
-  --panel-shadow: 0 1px 2px color-mix(in srgb, var(--palette-shadow-dark) 42%, transparent), inset 0 1px 0 color-mix(in srgb, var(--palette-cool-50) 4%, transparent);
+  --panel-shadow: 0 1px 2px color-mix(in srgb, var(--palette-shadow-dark) 42%, transparent);
   --shadow-button: 0 1px 2px color-mix(in srgb, var(--palette-shadow-dark) 48%, transparent);
   --shadow-popover: 0 8px 20px color-mix(in srgb, var(--palette-shadow-dark) 54%, transparent);
   --shadow-dialog: 0 16px 36px color-mix(in srgb, var(--palette-shadow-dark) 66%, transparent);
@@ -436,11 +436,11 @@
   --sidebar-muted: var(--palette-cool-400);
   --sidebar-group: var(--palette-slate-400);
   --sidebar-icon: var(--palette-cool-400);
-  --sidebar-brand-accent: var(--palette-cobalt-300);
+  --sidebar-brand-accent: var(--palette-cobalt-400);
   --sidebar-hover-bg: var(--palette-night-800);
-  --sidebar-active-bg: color-mix(in srgb, var(--palette-cobalt-500) 18%, transparent);
-  --sidebar-active-border: color-mix(in srgb, var(--palette-cobalt-400) 36%, transparent);
-  --sidebar-active-text: var(--palette-cobalt-300);
+  --sidebar-active-bg: var(--palette-night-800);
+  --sidebar-active-border: transparent;
+  --sidebar-active-text: var(--palette-cool-50);
   --sidebar-active-accent: var(--palette-cobalt-400);
 }
 
