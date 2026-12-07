@@ -13,6 +13,7 @@ import { moduleForRoute, planById } from './platform/platform-catalog';
 import { TenantStore, daysUntil, initialsOf } from './platform/tenant.store';
 import { AuthService, SessionKind } from './auth/auth.service';
 import { formatDate } from './core/date-format';
+import { ThemeService } from './core/theme.service';
 import { ButtonDirective, ControlDirective, DialogDirective } from './shared/ui/ui-primitives';
 import { SearchFieldComponent } from './shared/ui/ui-fields';
 import { designSystemPath } from './core/app-paths';
@@ -39,6 +40,7 @@ export class AppComponent {
   private readonly tenants = inject(TenantStore);
   private readonly auth = inject(AuthService);
   private readonly injector = inject(Injector);
+  protected readonly theme = inject(ThemeService);
   private readonly navigationEnd = this.router.events.pipe(filter((event) => event instanceof NavigationEnd));
   private readonly currentPath = toSignal(this.navigationEnd.pipe(map((event) => event.urlAfterRedirects.split(/[?#]/)[0])), { initialValue: '' });
   private readonly searchDialog = viewChild<ElementRef<HTMLDialogElement>>('searchDialog');

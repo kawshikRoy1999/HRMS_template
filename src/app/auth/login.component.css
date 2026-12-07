@@ -17,7 +17,7 @@
   padding: clamp(28px, 4vw, 56px);
   border-inline-end: 1px solid var(--panel-border);
   background: var(--gradient-hero);
-  color: var(--brand-950);
+  color: var(--ink);
 }
 
 .panel-brand, .mobile-brand {
@@ -81,10 +81,10 @@
   justify-self: start;
   gap: 6px;
   padding: 5px 8px;
-  border: 1px solid var(--brand-200);
+  border: 1px solid var(--tone-brand-border);
   border-radius: var(--radius);
   background: var(--surface);
-  color: var(--brand-700);
+  color: var(--tone-brand-text);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-600);
 }
@@ -93,10 +93,16 @@
 .panel-foot { margin: 0; color: var(--muted); font-size: var(--font-size-12); }
 
 .login-form-area {
+  position: relative;
   display: grid;
   place-items: center;
   min-width: 0;
   padding: 32px clamp(20px, 5vw, 72px);
+}
+.login-theme-toggle {
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-end: 16px;
 }
 
 .login-card {

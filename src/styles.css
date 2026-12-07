@@ -29,11 +29,18 @@
   /* ---- Layer 1: primitive palette (literal values live only here) ---- */
   /* palette:start */
   --palette-white: #ffffff;
-  /* Dark obsidian scale (navigation rail and shadows) */
+  /* Dark obsidian / night surface scale (dark mode canvas, cards & elevation) */
   --palette-obsidian-950: #111318;
   --palette-obsidian-900: #181b22;
   --palette-obsidian-800: #222630;
   --palette-obsidian-700: #2d323f;
+  --palette-shadow-dark: #03050a;
+  --palette-night-950: #0b0e14;
+  --palette-night-900: #111620;
+  --palette-night-850: #161b26;
+  --palette-night-800: #1e2533;
+  --palette-night-700: #2a3344;
+  --palette-night-600: #394457;
   /* Enterprise cobalt (focused primary brand accent) */
   --palette-cobalt-950: #172554;
   --palette-cobalt-900: #1e3a8a;
@@ -42,6 +49,7 @@
   --palette-cobalt-600: #2563eb;
   --palette-cobalt-500: #3b82f6;
   --palette-cobalt-400: #60a5fa;
+  --palette-cobalt-300: #93c5fd;
   --palette-cobalt-200: #bfdbfe;
   --palette-cobalt-100: #dbeafe;
   --palette-cobalt-50: #eff6ff;
@@ -62,20 +70,26 @@
   --palette-slate-100: #f4f4f5;
   --palette-slate-50: #fafafa;
   /* Cool slate surface scale (crisp contrast against white frame and cards) */
+  --palette-cool-400: #94a3b8;
+  --palette-cool-300: #cbd5e1;
   --palette-cool-200: #e2e8f0;
   --palette-cool-100: #f1f5f9;
   --palette-cool-50: #f8fafc;
   /* Info, warning, error and multi-hue accent states */
   --palette-sky-700: #0369a1;
+  --palette-sky-400: #38bdf8;
   --palette-sky-200: #bae6fd;
   --palette-sky-50: #f0f9ff;
   --palette-amber-700: #92400e;
+  --palette-amber-400: #fbbf24;
   --palette-amber-200: #fde68a;
   --palette-amber-50: #fffbeb;
   --palette-rose-700: #be123c;
+  --palette-rose-400: #fb7185;
   --palette-rose-200: #fecdd3;
   --palette-rose-50: #fff1f2;
   --palette-violet-700: #6d28d9;
+  --palette-violet-400: #a78bfa;
   --palette-violet-50: #f5f3ff;
   /* Data series */
   --palette-chart-mint: #10b981;
@@ -324,6 +338,112 @@
   --motion-notification: 260ms cubic-bezier(.2, .75, .25, 1);
 }
 
+/* ---- Dark mode semantic overrides (multi-tier charcoal/night surfaces + translucent semantic tones) ---- */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --canvas: var(--palette-night-950);
+  --surface: var(--palette-night-850);
+  --ink: var(--palette-cool-50);
+  --muted: var(--palette-cool-400);
+  --border: var(--palette-night-700);
+  --input-border: var(--palette-night-600);
+  --panel-inset: var(--palette-night-900);
+  --panel-border: var(--border);
+  --surface-hover: var(--palette-night-800);
+
+  --table-heading: var(--palette-night-900);
+  --table-footer: var(--palette-night-900);
+  --table-divider: var(--palette-night-700);
+  --table-row-divider: color-mix(in srgb, var(--palette-night-700) 65%, transparent);
+  --table-row-hover: var(--palette-night-800);
+
+  --accent: var(--palette-cobalt-400);
+  --accent-hover: var(--palette-cobalt-300);
+  --accent-soft: color-mix(in srgb, var(--palette-cobalt-500) 16%, transparent);
+  --focus-ring: var(--palette-cobalt-400);
+  --selection-bg: color-mix(in srgb, var(--palette-cobalt-500) 34%, transparent);
+  --selection-ink: var(--palette-cool-50);
+
+  --gradient-brand-soft: linear-gradient(110deg, color-mix(in srgb, var(--palette-cobalt-500) 20%, var(--surface)), color-mix(in srgb, var(--palette-cobalt-500) 10%, var(--surface)));
+  --gradient-hero: radial-gradient(ellipse at 0 100%, color-mix(in srgb, var(--palette-cobalt-500) 24%, transparent), transparent 60%), linear-gradient(150deg, var(--surface), var(--canvas) 58%, var(--panel-inset));
+
+  --tone-brand-text: var(--palette-cobalt-300);
+  --tone-brand-bg: color-mix(in srgb, var(--palette-cobalt-500) 15%, var(--surface));
+  --tone-brand-border: color-mix(in srgb, var(--palette-cobalt-400) 34%, transparent);
+  --success: var(--palette-mint-300);
+  --success-bg: color-mix(in srgb, var(--palette-mint-400) 15%, var(--surface));
+  --success-border: color-mix(in srgb, var(--palette-mint-300) 32%, transparent);
+  --warning: var(--palette-amber-400);
+  --warning-bg: color-mix(in srgb, var(--palette-amber-400) 15%, var(--surface));
+  --warning-border: color-mix(in srgb, var(--palette-amber-400) 32%, transparent);
+  --error: var(--palette-rose-400);
+  --error-bg: color-mix(in srgb, var(--palette-rose-400) 16%, var(--surface));
+  --error-border: color-mix(in srgb, var(--palette-rose-400) 34%, transparent);
+  --info: var(--palette-sky-400);
+  --info-bg: color-mix(in srgb, var(--palette-sky-400) 15%, var(--surface));
+  --info-border: color-mix(in srgb, var(--palette-sky-400) 32%, transparent);
+  --neutral-text: var(--palette-cool-300);
+  --neutral-bg: var(--palette-night-800);
+
+  --avatar-0-bg: color-mix(in srgb, var(--palette-cobalt-500) 18%, var(--surface));
+  --avatar-0-ink: var(--palette-cobalt-300);
+  --avatar-1-bg: color-mix(in srgb, var(--palette-mint-400) 18%, var(--surface));
+  --avatar-1-ink: var(--palette-mint-300);
+  --avatar-2-bg: color-mix(in srgb, var(--palette-amber-400) 18%, var(--surface));
+  --avatar-2-ink: var(--palette-amber-400);
+  --avatar-3-bg: color-mix(in srgb, var(--palette-rose-400) 18%, var(--surface));
+  --avatar-3-ink: var(--palette-rose-400);
+  --avatar-4-bg: color-mix(in srgb, var(--palette-sky-400) 18%, var(--surface));
+  --avatar-4-ink: var(--palette-sky-400);
+  --avatar-5-bg: color-mix(in srgb, var(--palette-violet-400) 18%, var(--surface));
+  --avatar-5-ink: var(--palette-violet-400);
+
+  --overlay: color-mix(in srgb, var(--palette-shadow-dark) 68%, transparent);
+  --overlay-strong: color-mix(in srgb, var(--palette-shadow-dark) 78%, transparent);
+  --panel-shadow: 0 1px 2px color-mix(in srgb, var(--palette-shadow-dark) 42%, transparent), inset 0 1px 0 color-mix(in srgb, var(--palette-cool-50) 4%, transparent);
+  --shadow-button: 0 1px 2px color-mix(in srgb, var(--palette-shadow-dark) 48%, transparent);
+  --shadow-popover: 0 8px 20px color-mix(in srgb, var(--palette-shadow-dark) 54%, transparent);
+  --shadow-dialog: 0 16px 36px color-mix(in srgb, var(--palette-shadow-dark) 66%, transparent);
+
+  --field-bg: var(--palette-night-900);
+  --field-border-hover: var(--palette-cool-400);
+  --field-focus-ring: 0 0 0 2px color-mix(in srgb, var(--palette-cobalt-400) 30%, transparent);
+  --field-icon: var(--palette-cool-400);
+  --field-disabled-bg: color-mix(in srgb, var(--palette-night-800) 70%, var(--canvas));
+  --field-disabled-text: var(--palette-cool-400);
+  --field-shadow: inset 0 1px 2px color-mix(in srgb, var(--palette-shadow-dark) 30%, transparent);
+  --option-hover-bg: var(--palette-night-800);
+  --option-selected-bg: color-mix(in srgb, var(--palette-cobalt-500) 18%, var(--surface));
+  --checkbox-border: var(--palette-night-600);
+
+  --chart-present: var(--palette-mint-300);
+  --chart-on-leave: var(--palette-violet-400);
+  --chart-line: var(--palette-sky-400);
+
+  --scrollbar-thumb-solid: var(--palette-night-700);
+  --scrollbar-thumb: var(--palette-night-700);
+  --scrollbar-thumb-hover: var(--palette-night-600);
+
+  --sidebar-bg-solid: var(--palette-night-900);
+  --sidebar-bg: var(--palette-night-900);
+  --sidebar-border: var(--palette-night-700);
+  --sidebar-divider: var(--palette-night-700);
+  --sidebar-surface: var(--palette-night-850);
+  --sidebar-surface-hover: var(--palette-night-800);
+  --sidebar-surface-border: var(--palette-night-700);
+  --sidebar-text: var(--palette-cool-300);
+  --sidebar-muted: var(--palette-cool-400);
+  --sidebar-group: var(--palette-slate-400);
+  --sidebar-icon: var(--palette-cool-400);
+  --sidebar-brand-accent: var(--palette-cobalt-300);
+  --sidebar-hover-bg: var(--palette-night-800);
+  --sidebar-active-bg: color-mix(in srgb, var(--palette-cobalt-500) 18%, transparent);
+  --sidebar-active-border: color-mix(in srgb, var(--palette-cobalt-400) 36%, transparent);
+  --sidebar-active-text: var(--palette-cobalt-300);
+  --sidebar-active-accent: var(--palette-cobalt-400);
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 body { min-width: 320px; margin: 0; font-size: var(--font-size-14); line-height: var(--line-text); }
 button, input, select, textarea { font: inherit; border-radius: var(--radius); }
@@ -373,4 +493,17 @@ html { scrollbar-color: var(--scrollbar-thumb-solid) var(--scrollbar-track); scr
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ApexCharts tooltip integration so Light and Dark modes match shell popovers */
+.apexcharts-tooltip {
+  border-color: var(--panel-border) !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  box-shadow: var(--shadow-popover) !important;
+}
+.apexcharts-tooltip-title {
+  border-bottom-color: var(--border) !important;
+  background: var(--panel-inset) !important;
+  color: var(--muted) !important;
 }

@@ -6,6 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { BrandLogoComponent } from '../shared/brand-logo.component';
 import { IconComponent } from '../shared/icon.component';
 import { ButtonDirective, ControlDirective } from '../shared/ui/ui-primitives';
+import { ThemeService } from '../core/theme.service';
 import { AuthService, SessionKind, accessMessages } from './auth.service';
 import { DEMO_CLIENT_EMAIL, DEMO_CLIENT_PASSWORD, DEMO_PLATFORM_OWNER, DEMO_SUPER_ADMIN } from './demo-accounts';
 
@@ -42,6 +43,7 @@ export class LoginComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  protected readonly theme = inject(ThemeService);
 
   protected readonly brand = brand;
   protected readonly mode: SessionKind = this.route.snapshot.data['mode'] === 'superadmin' ? 'superadmin' : 'client';

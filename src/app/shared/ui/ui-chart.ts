@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterRenderEffect, inject, input, signal, viewChild } from '@angular/core';
 import ApexCharts, { type ApexOptions } from 'apexcharts';
+import { ThemeService } from '../../core/theme.service';
 
 @Component({
   selector: 'app-chart',
@@ -17,6 +18,7 @@ export class ChartComponent {
   readonly options = input.required<ApexOptions>();
   readonly colorTokens = input<readonly string[]>(['--chart-line']);
   private readonly surface = viewChild.required<ElementRef<HTMLDivElement>>('surface');
+  private readonly theme = inject(ThemeService);
   private chart?: ApexCharts;
   private updates = Promise.resolve();
   private version = 0;
@@ -27,6 +29,7 @@ export class ChartComponent {
     afterRenderEffect(() => {
       const options = this.options();
       const colorTokens = this.colorTokens();
+      const mode = this.theme.mode();
       const surface = this.surface().nativeElement;
       const version = ++this.version;
       this.updates = this.updates.then(async () => {
@@ -40,6 +43,7 @@ export class ChartComponent {
           ...options,
           chart: {
             width: '100%',
+            background: 'transparent',
             fontFamily: theme.fontFamily,
             foreColor: color('--muted'),
             parentHeightOffset: 0,
@@ -50,7 +54,9 @@ export class ChartComponent {
           },
           colors: colorTokens.map(color),
           grid: { borderColor: color('--border'), strokeDashArray: 3, ...options.grid },
+          theme: { mode, ...options.theme },
           tooltip: {
+            theme: mode,
             ...options.tooltip,
             fixed: { enabled: true, position: 'topRight', offsetX: -4, offsetY: 4, ...options.tooltip?.fixed },
           },

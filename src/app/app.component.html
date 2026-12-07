@@ -97,6 +97,14 @@
           <app-icon name="search" /><span>Search workspace</span><kbd>Ctrl K</kbd>
         </button>
 
+        <button appButton="quiet" iconOnly class="theme-toggle" type="button"
+          [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+          [appTooltip]="theme.isDark() ? 'Light mode' : 'Dark mode'"
+          [attr.aria-pressed]="theme.isDark()"
+          (click)="theme.toggle()">
+          <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" />
+        </button>
+
         @if (!consoleMode()) {
         <div class="topbar-popover" data-shell-popover="notifications">
           <button appButton="quiet" iconOnly class="notification-button" type="button" [attr.aria-label]="unreadCount() ? 'Notifications, ' + unreadCount() + ' unread' : 'Notifications'" aria-controls="notification-panel" [attr.aria-expanded]="popover() === 'notifications'" (click)="togglePopover('notifications')">
