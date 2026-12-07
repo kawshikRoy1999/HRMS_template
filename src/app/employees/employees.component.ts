@@ -53,11 +53,11 @@ export class EmployeesComponent {
 
   readonly brandName = brand.name;
   readonly company = this.workspace.company;
-  /** Licensed seats are counted across all of the client's companies. */
+  /** Each legal company has its own seat allowance; seats are never pooled across the account. */
   readonly seats = computed(() => {
-    const client = this.workspace.client();
-    const used = this.directory.seatsUsed(client.companies.map(company => company.id));
-    return { used, licensed: client.seats, full: used >= client.seats, clientName: client.name };
+    const company = this.workspace.company();
+    const used = this.directory.seatsUsed([company.id]);
+    return { used, licensed: company.subscription.seats, full: used >= company.subscription.seats, clientName: company.name };
   });
   readonly employees = this.directory.employees;
   readonly filters = this.directory.filters;

@@ -14,10 +14,11 @@ import { DataTableColumn, DataTableComponent } from '../shared/ui/ui-data-table'
 import { TabsComponent, UiTab } from '../shared/ui/ui-tabs';
 import { clientStatuses, moduleReleases, monthlyRevenue, planById, platformModules, platformPlans, rupees } from './platform-catalog';
 import { dueLabel } from './subscription-presentation';
-import { Client, ClientActivity, TenantStore, initialsOf } from './tenant.store';
+import { Client, ClientActivity, ClientCompany, CompanySubscription, TenantStore, initialsOf } from './tenant.store';
 
 type Section = 'clients' | 'plans' | 'activity';
 type ActivityRow = ClientActivity & { client: Client };
+type SubscriptionRow = { account: Client; company: ClientCompany; subscription: CompanySubscription; used: number; plan: string; mrr: number; due: ReturnType<typeof dueLabel>; overSeats: boolean };
 
 @Component({
   selector: 'app-platform',
@@ -39,7 +40,7 @@ export class PlatformComponent {
   });
   protected readonly unknownSection = computed(() => !!this.params().get('section') && !['clients', 'plans', 'activity'].includes(this.params().get('section')!));
   protected readonly tabs: UiTab[] = [
-    { id: 'clients', label: 'Clients', icon: 'building' },
+    { id: 'clients', label: 'Company subscriptions', icon: 'building' },
     { id: 'plans', label: 'Plans & modules', icon: 'layers' },
     { id: 'activity', label: 'Platform activity', icon: 'activity' },
   ];
@@ -51,37 +52,39 @@ export class PlatformComponent {
   protected readonly statusFilter = signal('');
   protected readonly planFilter = signal('');
 
-  protected readonly rows = computed(() => this.tenants.clients().map(client => {
-    const used = this.people.seatsUsed(client.companies.map(company => company.id));
+  /** The platform list is intentionally company-level: each row is one independently billed subscription. */
+  protected readonly rows = computed<SubscriptionRow[]>(() => this.tenants.companies().map(({ client: account, company }) => {
+    const subscription = company.subscription;
+    const used = this.people.seatsUsed([company.id]);
     return {
-      client, used,
-      plan: planById(client.planId)?.name ?? client.planId,
-      mrr: client.status === 'Active' ? monthlyRevenue(client.planId, client.seats, client.billingCycle) : 0,
-      due: dueLabel(client),
-      overSeats: used > client.seats,
+      account, company, subscription, used,
+      plan: planById(subscription.planId)?.name ?? subscription.planId,
+      mrr: subscription.status === 'Active' ? monthlyRevenue(subscription.planId, subscription.seats, subscription.billingCycle) : 0,
+      due: dueLabel(subscription),
+      overSeats: used > subscription.seats,
     };
   }));
   protected readonly filtered = computed(() => {
     const words = this.search().toLowerCase().trim().split(/\s+/).filter(Boolean);
-    return this.rows().filter(row => (!this.statusFilter() || row.client.status === this.statusFilter())
-      && (!this.planFilter() || row.client.planId === this.planFilter())
-      && words.every(word => `${row.client.name} ${row.client.code} ${row.client.subdomain} ${row.client.billingContact} ${row.client.legalName}`.toLowerCase().includes(word)));
+    return this.rows().filter(row => (!this.statusFilter() || row.subscription.status === this.statusFilter())
+      && (!this.planFilter() || row.subscription.planId === this.planFilter())
+      && words.every(word => `${row.account.name} ${row.account.code} ${row.company.name} ${row.company.code} ${row.account.billingContact} ${row.account.legalName}`.toLowerCase().includes(word)));
   });
   protected readonly metrics = computed(() => {
     const rows = this.rows();
-    const live = rows.filter(row => row.client.status === 'Active' || row.client.status === 'Trial');
+    const live = rows.filter(row => row.subscription.status === 'Active' || row.subscription.status === 'Trial');
     return {
-      active: rows.filter(row => row.client.status === 'Active').length,
-      trials: rows.filter(row => row.client.status === 'Trial').length,
+      active: rows.filter(row => row.subscription.status === 'Active').length,
+      trials: rows.filter(row => row.subscription.status === 'Trial').length,
       seatsUsed: live.reduce((total, row) => total + row.used, 0),
-      seatsLicensed: live.reduce((total, row) => total + row.client.seats, 0),
+      seatsLicensed: live.reduce((total, row) => total + row.subscription.seats, 0),
       mrr: rows.reduce((total, row) => total + row.mrr, 0),
-      attention: rows.filter(row => row.client.status === 'Suspended' || row.overSeats || (row.client.status === 'Trial' && row.due.urgent)).length,
+      attention: rows.filter(row => row.subscription.status === 'Suspended' || row.overSeats || (row.subscription.status === 'Trial' && row.due.urgent)).length,
     };
   });
 
   protected readonly releases = moduleReleases.map(release => ({ release, modules: platformModules.filter(module => module.release === release) }));
-  protected readonly planClients = computed(() => new Map(this.plans.map(plan => [plan.id, this.tenants.clients().filter(client => client.planId === plan.id && client.status !== 'Cancelled').length])));
+  protected readonly planCompanies = computed(() => new Map(this.plans.map(plan => [plan.id, this.rows().filter(row => row.subscription.planId === plan.id && row.subscription.status !== 'Cancelled').length])));
 
   protected readonly activity = computed(() => this.tenants.clients()
     .flatMap(client => client.activity.map(entry => ({ ...entry, client })))
@@ -103,10 +106,10 @@ export class PlatformComponent {
   }
 
   protected selectSection(id: string): void {
-    void this.router.navigate(['/superadmin', id]);
+    void this.router.navigate(['/platform', id]);
   }
 
-  protected readonly clientCount = computed(() => this.tenants.clients().length);
+  protected readonly subscriptionCount = computed(() => this.rows().length);
   protected readonly initials = initialsOf;
 
   protected seatPercent(used: number, seats: number): number {
@@ -126,9 +129,9 @@ export class PlatformComponent {
 
   protected exportClients(): void {
     downloadCsv('platform-clients', [
-      ['Client', 'Code', 'Workspace', 'Status', 'Plan', 'Billing cycle', 'Licensed seats', 'Seats used', 'Companies', 'Trial ends / renews', 'MRR (INR)', 'Billing contact', 'Billing email'],
-      ...this.filtered().map(row => [row.client.name, row.client.code, `${row.client.subdomain}.${brand.domain}`, row.client.status, row.plan, row.client.billingCycle,
-        row.client.seats, row.used, row.client.companies.length, row.due.date, row.mrr, row.client.billingContact, row.client.billingEmail]),
+      ['Customer account', 'Company', 'Company code', 'Status', 'Plan', 'Billing cycle', 'Licensed seats', 'Seats used', 'Trial ends / renews', 'MRR (INR)', 'Billing contact', 'Billing email'],
+      ...this.filtered().map(row => [row.account.name, row.company.name, row.company.code, row.subscription.status, row.plan, row.subscription.billingCycle,
+        row.subscription.seats, row.used, row.due.date, row.mrr, row.account.billingContact, row.account.billingEmail]),
     ]);
   }
 }

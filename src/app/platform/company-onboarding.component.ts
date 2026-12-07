@@ -16,7 +16,7 @@ import { AdminRole, adminRoles, BillingCycle, billingCycles, invoiceAmount, Modu
 import { EmployeeStore } from '../employees/employee.store';
 import { importColumns, importTemplate, OnboardingDraftStore, OnboardingPlan, parseEmployeeCsv, saveCompanySetup, SetupTemplate, setupTemplates } from './onboarding-drafts';
 import { companyAdmins, companyCatalog, companyInfo, onboardingStatus } from './company-onboarding';
-import { ClientCompany, TenantStore, addDays, addMonths, blankClient, initialsOf, planModules, today } from './tenant.store';
+import { ClientCompany, TenantStore, addDays, addMonths, initialsOf, planModules, today } from './tenant.store';
 
 const CODE = /^[A-Z0-9][A-Z0-9-]{1,15}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -42,8 +42,7 @@ export const onboardingSteps: readonly OnboardingStep[] = [
 const accents: readonly ClientCompany['accent'][] = ['brand', 'info', 'warm'];
 
 /**
- * Super admin → client → company onboarding. Captures the Company Information master (guide figures 6–8)
- * and invites the company's first administrator, who can open only this company.
+ * Superadmin → company onboarding. Every new company receives its own plan, seat count and billing terms.
  */
 @Component({
   selector: 'app-company-onboarding',
@@ -70,7 +69,8 @@ export class CompanyOnboardingComponent {
   protected readonly formatDate = formatDate;
   protected readonly roles = adminRoles.filter(item => item.role !== 'Client owner');
   private readonly target = computed(() => this.tenants.companies().find(item => item.company.id === this.params().get('companyId')));
-  protected readonly client = computed(() => this.target()?.client);
+  /** Existing company account, or the signed-in Superadmin's account when creating a new company. */
+  protected readonly client = computed(() => this.target()?.client ?? this.tenants.client(this.auth.superAdminSession()?.clientId));
   protected readonly company = computed(() => this.target()?.company);
   protected readonly isNew = computed(() => !this.params().get('companyId'));
   protected readonly status = computed(() => {
@@ -219,7 +219,7 @@ export class CompanyOnboardingComponent {
     const admin = this.admins().find(item => item.id === id && item.status === 'Invited');
     if (!company || !client || !admin || !this.auth.canManageCompany(company)) return;
     const admins = client.admins.map(item => item.id === admin.id ? { ...item, status: 'Active' as const } : item);
-    const saved = this.tenants.save({ ...client, admins }, [`Demo workspace access activated for ${admin.name} at ${company.name}.`], { actor: this.auth.adminSession()?.name });
+    const saved = this.tenants.save({ ...client, admins }, [`Demo workspace access activated for ${admin.name} at ${company.name}.`], { actor: this.auth.superAdminSession()?.name });
     if (!saved) {
       this.error.set('This browser could not activate the account. Try again with local storage available.');
       return;
@@ -278,7 +278,7 @@ export class CompanyOnboardingComponent {
 
   /** Stores the unfinished onboarding in this browser; it shows on the Companies list until activated or discarded. */
   protected saveDraft(): void {
-    const session = this.auth.adminSession();
+    const session = this.auth.superAdminSession();
     if (!session || !this.isNew()) return;
     const values = this.values();
     this.draftId ||= crypto.randomUUID();
@@ -295,10 +295,14 @@ export class CompanyOnboardingComponent {
 
   protected save(event: Event, form: HTMLFormElement): void {
     event.preventDefault();
-    const session = this.auth.adminSession();
+    const session = this.auth.superAdminSession();
     const existing = this.company();
-    if (!session || (!this.isNew() && (!existing || !this.auth.canManageCompany(existing)))) return;
-    const client = this.client() ?? blankClient();
+    const client = this.client();
+    if (!session || !client || (!this.isNew() && (!existing || !this.auth.canManageCompany(existing)))) return;
+    if (this.isNew() && !this.auth.canCreateCompany(client)) {
+      this.fail(this.auth.companyCreationProblem(client), '#step-title');
+      return;
+    }
     const values: MasterValues = Object.fromEntries(Object.entries(this.values()).map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]));
     const code = String(values['CompanyCode'] ?? '').toUpperCase();
     const name = String(values['LegalName'] ?? '');
@@ -328,7 +332,7 @@ export class CompanyOnboardingComponent {
     const shortName = this.shortName().trim() || name.split(/\s+/)[0];
     const company: ClientCompany = existing
       ? { ...existing, name, code, shortName, initials: initialsOf(shortName).charAt(0) }
-      : { id: this.tenants.uniqueCompanyId(code), name, code, shortName, initials: initialsOf(shortName).charAt(0), accent: accents[this.tenants.companies().length % accents.length], createdOn: today(), onboardedBy: session.email };
+      : { id: this.tenants.uniqueCompanyId(code), name, code, shortName, initials: initialsOf(shortName).charAt(0), accent: accents[this.tenants.companies().length % accents.length], createdOn: today(), onboardedBy: session.email, subscription: this.planTerms() };
     const admins = wantsInvite
       ? [...client.admins, { id: crypto.randomUUID(), name: inviteName, email: inviteEmail, role: invite.role, status: 'Invited' as const, mfaEnrolled: false, lastSignIn: '', companyIds: [company.id] }]
       : client.admins;
@@ -338,12 +342,7 @@ export class CompanyOnboardingComponent {
     ];
     const companies = existing ? client.companies.map(item => item.id === existing.id ? company : item) : [...client.companies, company];
     const record = existing ? companyInfo(this.masters, existing) : undefined;
-    const workspace = existing ? client : {
-      ...client, code, name, legalName: name, subdomain: this.tenants.uniqueSubdomain(company.id),
-      country: String(values['CountryCode']), timeZone: String(values['TimeZoneId']), address: String(values['RegisteredAddress'] ?? ''),
-      ...this.planTerms(),
-    };
-    const savedClient = this.tenants.save({ ...workspace, companies, admins }, changes, {
+    const savedClient = this.tenants.save({ ...client, companies, admins }, changes, {
       actor: session.name,
       complete: () => this.masters.save(company, this.catalog, (record ?? companyInfo(this.masters, company))?.id, values),
     });
@@ -378,8 +377,9 @@ export class CompanyOnboardingComponent {
     const trial = plan.start === 'trial';
     return {
       planId: plan.planId, billingCycle: plan.billingCycle as BillingCycle, seats: plan.seats, modules: [...new Set<ModuleKey>([...platformModules.filter(module => module.locked).map(module => module.key), ...plan.modules])],
-      status: trial ? 'Trial' as const : 'Active' as const, startDate: start,
+      status: trial ? 'Trial' as const : 'Active' as const, statusReason: '', startDate: start,
       trialEndsOn: trial ? addDays(start, plan.trialDays) : '', renewalDate: trial ? addDays(start, plan.trialDays) : addMonths(start, months),
+      autoRenew: true, paymentMethod: 'Bank transfer (invoice)',
     };
   }
 

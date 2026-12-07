@@ -8,7 +8,7 @@ import { filter, map } from 'rxjs';
 import { IconComponent } from './shared/icon.component';
 import { BrandLogoComponent } from './shared/brand-logo.component';
 import { Company, WorkspaceService } from './shared/workspace.service';
-import { mastersDestination, navigation, platformNavigation, platformSearchDestinations, searchDestinations, settingsDestination } from './navigation';
+import { mastersDestination, navigation, platformNavigation, platformSearchDestinations, searchDestinations, settingsDestination, superadminNavigation, superadminSearchDestinations } from './navigation';
 import { moduleForRoute, planById } from './platform/platform-catalog';
 import { TenantStore, daysUntil, initialsOf } from './platform/tenant.store';
 import { AuthService, SessionKind } from './auth/auth.service';
@@ -16,7 +16,6 @@ import { formatDate } from './core/date-format';
 import { ThemeService } from './core/theme.service';
 import { ButtonDirective, ControlDirective, DialogDirective } from './shared/ui/ui-primitives';
 import { SearchFieldComponent } from './shared/ui/ui-fields';
-import { designSystemPath } from './core/app-paths';
 
 type Popover = 'company' | 'notifications' | 'profile';
 
@@ -57,33 +56,45 @@ export class AppComponent {
   protected readonly companies = this.workspace.companies;
   protected readonly company = this.workspace.company;
   protected readonly client = this.workspace.client;
-  protected readonly planName = computed(() => planById(this.client().planId)?.name ?? '');
-  /** The super admin console (/superadmin) has its own menu and never shows a client's company menu. */
-  protected readonly consoleMode = computed(() => this.currentPath() === designSystemPath || this.currentPath() === '/superadmin' || this.currentPath().startsWith('/superadmin/'));
+  protected readonly subscription = this.workspace.subscription;
+  protected readonly planName = computed(() => planById(this.subscription().planId)?.name ?? '');
+  /** The two administrative portals have their own menus and never show a company's workspace menu. */
+  protected readonly platformMode = computed(() => this.currentPath() === '/platform' || this.currentPath().startsWith('/platform/'));
+  protected readonly superadminMode = computed(() => this.currentPath() === '/superadmin' || this.currentPath().startsWith('/superadmin/'));
+  protected readonly consoleMode = computed(() => this.platformMode() || this.superadminMode());
   /** Sign-in pages render on their own, without the sidebar and top bar. */
-  protected readonly bareLayout = computed(() => ['', '/login', '/superadmin/login'].includes(this.currentPath()));
-  /** The signed-in person shown in the top bar: the super admin in the console or during support access. */
+  protected readonly bareLayout = computed(() => ['', '/login', '/platform/login', '/superadmin/login'].includes(this.currentPath()));
+  /** The signed-in person shown in the top bar: portal user in a console or while opening a workspace. */
   protected readonly user = computed(() => {
-    const session = this.consoleMode() || this.workspace.supportAccess() ? this.auth.adminSession() : this.auth.clientSession();
+    const session = this.platformMode()
+      ? this.auth.platformSession()
+      : this.superadminMode()
+        ? this.auth.superAdminSession()
+        : this.workspace.supportAccess()
+          ? this.auth.platformSession() ?? this.auth.superAdminSession()
+          : this.auth.clientSession();
     const name = session?.name ?? 'Signed out';
-    const role = this.workspace.supportAccess() && !this.consoleMode() ? 'Super admin · support access' : session?.role ?? '';
+    const role = this.workspace.supportAccess() && !this.consoleMode() ? `${session?.role ?? 'Superadmin'} · company access` : session?.role ?? '';
     return { name, role, email: session?.email ?? '', initials: initialsOf(name) };
   });
   protected readonly supportAccess = this.workspace.supportAccess;
   protected readonly isPlatformOwner = this.auth.isPlatformOwner;
   private readonly platformPages = computed(() => platformSearchDestinations.filter(page => this.isPlatformOwner() || !page.ownerOnly));
-  /** Client workspace menu: only the modules in the client's subscription. */
-  protected readonly navigation = computed(() => (this.consoleMode() ? platformNavigation : navigation)
-    .map(group => ({ ...group, items: group.items.filter(item => this.consoleMode() ? this.isPlatformOwner() || !item.ownerOnly : this.workspace.entitled(moduleForRoute(item.path)?.key)) }))
+  private readonly superadminPages = computed(() => superadminSearchDestinations);
+  private readonly consolePages = computed(() => this.platformMode() ? this.platformPages() : this.superadminPages());
+  /** Workspace menu includes only modules in the selected company's own subscription. */
+  protected readonly navigation = computed(() => (this.platformMode() ? platformNavigation : this.superadminMode() ? superadminNavigation : navigation)
+    .map(group => ({ ...group, items: group.items.filter(item => this.platformMode() ? this.isPlatformOwner() || !item.ownerOnly : this.consoleMode() || this.workspace.entitled(moduleForRoute(item.path)?.key)) }))
     .filter(group => group.items.length));
-  /** Subscription notice shown inside the client's workspace. */
+  /** Subscription notice shown inside the selected company workspace. */
   protected readonly clientNotice = computed(() => {
     if (this.consoleMode()) return null;
-    const client = this.client();
-    if (client.status === 'Suspended') return { tone: 'danger' as const, icon: 'lock', text: `${client.name}’s subscription is suspended. Its users can’t sign in until it is reactivated.` };
-    if (client.status === 'Cancelled') return { tone: 'danger' as const, icon: 'lock', text: `${client.name}’s subscription is cancelled. Data is kept for 90 days for export.` };
-    const days = daysUntil(client.trialEndsOn);
-    if (client.status === 'Trial' && days <= 14) return { tone: 'warning' as const, icon: 'calendar', text: `${days < 0 ? `Your trial ended on ${formatDate(client.trialEndsOn)}` : `Your trial ends ${days === 0 ? 'today' : `in ${days} ${days === 1 ? 'day' : 'days'}`} (${formatDate(client.trialEndsOn)})`}. Contact your ${brand.name} account manager to subscribe.` };
+    const company = this.company();
+    const subscription = this.subscription();
+    if (subscription.status === 'Suspended') return { tone: 'danger' as const, icon: 'lock', text: `${company.name}’s subscription is suspended. Its users can’t sign in until it is reactivated.` };
+    if (subscription.status === 'Cancelled') return { tone: 'danger' as const, icon: 'lock', text: `${company.name}’s subscription is cancelled. Data is kept for 90 days for export.` };
+    const days = daysUntil(subscription.trialEndsOn);
+    if (subscription.status === 'Trial' && days <= 14) return { tone: 'warning' as const, icon: 'calendar', text: `${days < 0 ? `Your trial ended on ${formatDate(subscription.trialEndsOn)}` : `Your trial ends ${days === 0 ? 'today' : `in ${days} ${days === 1 ? 'day' : 'days'}`} (${formatDate(subscription.trialEndsOn)})`}. Contact your ${brand.name} account manager to subscribe.` };
     return null;
   });
   protected readonly popover = signal<Popover | null>(null);
@@ -99,7 +110,7 @@ export class AppComponent {
   );
   protected readonly unreadCount = computed(() => this.notifications().filter((notification) => !this.readNotifications().has(notification.id)).length);
   protected readonly pageDestination = computed(() => {
-    const pages = this.consoleMode() ? this.platformPages() : searchDestinations;
+    const pages = this.consoleMode() ? this.consolePages() : searchDestinations;
     const match = pages.find(page => page.path === this.currentPath()) ?? [...pages].reverse().find(page => this.currentPath().startsWith(`${page.path}/`));
     if (match) return match;
     if (!this.consoleMode() && this.currentPath().startsWith('/not-included')) {
@@ -110,7 +121,7 @@ export class AppComponent {
   protected readonly settingsActive = computed(() => ['/settings', '/integrations', '/audit'].includes(this.currentPath()));
   protected readonly searchResults = computed(() => {
     const words = this.searchQuery().toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const available = this.consoleMode() ? this.platformPages() : searchDestinations.filter((item) => this.workspace.entitled(moduleForRoute(item.path)?.key));
+    const available = this.consoleMode() ? this.consolePages() : searchDestinations.filter((item) => this.workspace.entitled(moduleForRoute(item.path)?.key));
     if (!words.length) return available.slice(0, 6);
     return available.filter((item) => {
       const text = `${item.label} ${item.keywords ?? ''}`.toLowerCase();
@@ -130,21 +141,22 @@ export class AppComponent {
   protected consoleActive(path: string): boolean {
     const current = this.currentPath();
     return current === path || (path === '/superadmin' && current.startsWith('/superadmin/companies/'))
-      || (path === '/superadmin/clients' && current.startsWith('/superadmin/clients/'));
+      || (path === '/platform/accounts' && current.startsWith('/platform/accounts/'));
   }
 
   protected signOut(kind: SessionKind): void {
     this.popover.set(null);
     this.auth.signOut(kind);
-    void this.router.navigate([kind === 'superadmin' ? '/superadmin/login' : '/login'], { queryParams: { reason: 'signed-out' }, replaceUrl: true });
+    const signIn = kind === 'platform' ? '/platform/login' : kind === 'superadmin' ? '/superadmin/login' : '/login';
+    void this.router.navigate([signIn], { queryParams: { reason: 'signed-out' }, replaceUrl: true });
   }
 
   protected endSupport(): void {
     const companyId = this.company().id;
     const clientId = this.workspace.endSupport();
     if (!clientId) return;
-    this.tenants.log(clientId, 'Support access ended.', this.auth.adminSession()?.name);
-    void this.router.navigate(['/superadmin/companies', companyId]);
+    this.tenants.log(clientId, 'Company access ended.', (this.auth.platformSession() ?? this.auth.superAdminSession())?.name);
+    void this.router.navigate(this.auth.platformSession() ? ['/platform/accounts'] : ['/superadmin/companies', companyId]);
   }
 
   protected togglePopover(target: Popover): void {

@@ -4,7 +4,7 @@ import { Route, RouterLink, Routes } from '@angular/router';
 import { searchDestinations } from './navigation';
 import { ButtonDirective } from './shared/ui/ui-primitives';
 import { ModuleUnavailableComponent, moduleGuard } from './platform/module-access';
-import { companyAdminGuard, platformOwnerGuard, superAdminGuard, workspaceGuard } from './auth/auth.guards';
+import { companyAdminGuard, platformGuard, platformOwnerGuard, tenantSuperAdminGuard, workspaceGuard } from './auth/auth.guards';
 import { designSystemPath } from './core/app-paths';
 
 @Component({
@@ -23,7 +23,7 @@ class NotFoundComponent {
 const loadEmployees = () => import('./employees/employees.component').then((module) => module.EmployeesComponent);
 const loadOperations = () => import('./operations/operations.component').then((module) => module.OperationsComponent);
 const loadPlatform = () => import('./platform/platform.component').then((module) => module.PlatformComponent);
-const loadClient = () => import('./platform/client.component').then((module) => module.ClientComponent);
+const loadCustomerAccount = () => import('./platform/customer-account.component').then((module) => module.CustomerAccountComponent);
 const loadOnboarding = () => import('./platform/company-onboarding.component').then((module) => module.CompanyOnboardingComponent);
 const loadCompanyDirectory = () => import('./platform/company-directory.component').then(module => module.CompanyDirectoryComponent);
 const loadSuperAdmins = () => import('./platform/super-admins.component').then(module => module.SuperAdminsComponent);
@@ -44,29 +44,42 @@ const loadLogin = () => import('./auth/login.component').then((module) => module
 export const routes: Routes = [
   // Company users start here; the workspace pages below redirect to it when nobody is signed in.
   { path: 'login', title: 'Sign in', data: { mode: 'client' }, loadComponent: loadLogin },
-  // Super admin console: its own sign-in and its own guard. Company sign-ins never open it.
-  { path: 'superadmin/login', title: 'Super admin sign-in', data: { mode: 'superadmin' }, loadComponent: loadLogin },
+  // The two administrative portals have different identities and never share a sign-in route.
+  { path: 'platform/login', title: 'Platform Owner sign-in', data: { mode: 'platform' }, loadComponent: loadLogin },
+  { path: 'superadmin/login', title: 'Superadmin sign-in', data: { mode: 'superadmin' }, loadComponent: loadLogin },
   {
     path: designSystemPath.slice(1),
     title: 'Design System & Component Library',
-    canActivate: [superAdminGuard, platformOwnerGuard],
-    loadComponent: () => import('./design-system/design-system.component').then(module => module.DesignSystemComponent),
+    redirectTo: 'platform/design-system',
+  },
+  {
+    path: 'platform',
+    canActivateChild: [platformGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'overview' },
+      { path: 'overview', title: 'Platform overview', loadComponent: () => import('./platform/platform-overview.component').then(module => module.PlatformOverviewComponent) },
+      { path: 'accounts', title: 'Customer accounts', loadComponent: loadPlatform },
+      { path: 'accounts/new', title: 'Add customer account', loadComponent: loadCustomerAccount },
+      { path: 'accounts/:id', title: 'Customer account', loadComponent: loadCustomerAccount },
+      { path: 'support', title: 'Support', loadComponent: () => import('./platform/support.component').then(module => module.SupportComponent) },
+      { path: 'admins', title: 'Platform administrators', loadComponent: loadSuperAdmins },
+      { path: 'design-system', title: 'Design System & Component Library', canActivate: [platformOwnerGuard], loadComponent: () => import('./design-system/design-system.component').then(module => module.DesignSystemComponent) },
+      { path: ':section', title: 'Platform', loadComponent: loadPlatform },
+    ],
   },
   {
     path: 'superadmin',
-    canActivateChild: [superAdminGuard],
+    canActivateChild: [tenantSuperAdminGuard],
     children: [
       { path: '', title: 'Companies', loadComponent: loadCompanyDirectory },
       { path: 'companies/new', title: 'Onboard company', loadComponent: loadOnboarding },
       { path: 'companies/:companyId', title: 'Company information', canActivate: [companyAdminGuard], loadComponent: loadOnboarding },
-      { path: 'overview', title: 'Platform overview', canActivate: [platformOwnerGuard], loadComponent: () => import('./platform/platform-overview.component').then(module => module.PlatformOverviewComponent) },
-      { path: 'support', title: 'Support', canActivate: [platformOwnerGuard], loadComponent: () => import('./platform/support.component').then(module => module.SupportComponent) },
-      { path: 'admins', title: 'Super admins', canActivate: [platformOwnerGuard], loadComponent: loadSuperAdmins },
-      { path: 'clients/new', redirectTo: '/superadmin/companies/new' },
-      { path: 'clients/:id/companies/new', redirectTo: '/superadmin/companies/new' },
-      { path: 'clients/:id/companies/:companyId', redirectTo: '/superadmin/companies/:companyId' },
-      { path: 'clients/:id', title: 'Subscription', canActivate: [platformOwnerGuard], loadComponent: loadClient },
-      { path: ':section', title: 'Super admin', canActivate: [platformOwnerGuard], loadComponent: loadPlatform },
+      // Legacy platform URLs intentionally leave the tenant portal rather than exposing platform data.
+      { path: 'overview', redirectTo: '/platform/overview' },
+      { path: 'support', redirectTo: '/platform/support' },
+      { path: 'admins', redirectTo: '/platform/admins' },
+      { path: 'clients/:id', redirectTo: '/platform/accounts/:id' },
+      { path: 'clients', redirectTo: '/platform/accounts' },
     ],
   },
   {

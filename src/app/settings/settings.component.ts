@@ -68,7 +68,7 @@ export class SettingsComponent {
     const admins = new Set(['super-admin', 'hr-admin']);
     const noTwoStep = users.filter(user => user.status === 'Active' && user.signIn === 'Password only');
     return {
-      licensed: this.workspace.client().seats,
+      licensed: this.workspace.subscription().seats,
       used: users.filter(user => user.status !== 'Disabled').length,
       active: users.filter(user => user.status === 'Active').length,
       invited: users.filter(user => user.status === 'Invited').length,
@@ -128,7 +128,7 @@ export class SettingsComponent {
 
   protected requestDisableUser(user: WorkspaceUser): void {
     if (user.roles.includes('super-admin') && this.state().users.filter(item => item.status === 'Active' && item.roles.includes('super-admin')).length <= 1) {
-      this.error.set('Keep at least one active Super Admin.');
+      this.error.set('Keep at least one active Company administrator.');
       return;
     }
     this.pendingConfirm.set({ kind: 'disable-user', user });
@@ -137,7 +137,7 @@ export class SettingsComponent {
 
   protected setUserStatus(user: WorkspaceUser, status: WorkspaceUser['status']): void {
     if (status === 'Disabled' && user.roles.includes('super-admin') && this.state().users.filter(item => item.status === 'Active' && item.roles.includes('super-admin')).length <= 1) {
-      this.error.set('Keep at least one active Super Admin.');
+      this.error.set('Keep at least one active Company administrator.');
       return;
     }
     this.persist(state => ({ ...state, users: state.users.map(item => item.id === user.id ? { ...item, status } : item) }),
@@ -178,7 +178,7 @@ export class SettingsComponent {
     const isOnlyActiveSuperAdmin = user.status === 'Active' && user.roles.includes('super-admin')
       && this.state().users.filter(item => item.status === 'Active' && item.roles.includes('super-admin')).length <= 1;
     const problem = !draft.roles.length ? 'Pick at least one role.'
-      : isOnlyActiveSuperAdmin && !draft.roles.includes('super-admin') ? 'Keep at least one active Super Admin.'
+      : isOnlyActiveSuperAdmin && !draft.roles.includes('super-admin') ? 'Keep at least one active Company administrator.'
       : draft.employeeId && this.state().users.some(item => item.id !== user.id && item.employeeId === draft.employeeId)
         ? 'That employee is already linked to another user.'
         : '';

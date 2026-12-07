@@ -10,7 +10,7 @@
 
 <aside class="sidebar" id="workspace-navigation" [class.sidebar-open]="sidebarOpen()" [attr.role]="sidebarOpen() ? 'dialog' : null" [attr.aria-modal]="sidebarOpen() ? 'true' : null" aria-label="Workspace sidebar">
   <div class="brand-row">
-    <a class="brand" [routerLink]="consoleMode() ? '/superadmin' : '/overview'" [attr.aria-label]="brand.name + (consoleMode() ? ' super admin console' : ' overview')" (click)="closeSidebarForNavigation()">
+    <a class="brand" [routerLink]="platformMode() ? '/platform/overview' : superadminMode() ? '/superadmin' : '/overview'" [attr.aria-label]="brand.name + (consoleMode() ? ' administration portal' : ' overview')" (click)="closeSidebarForNavigation()">
       <app-brand-logo [size]="28" />
       <strong>{{ brand.lead }} <span>{{ brand.accent }}</span></strong>
     </a>
@@ -18,7 +18,7 @@
   </div>
 
   @if (consoleMode()) {
-    <div class="console-badge"><span class="console-icon"><app-icon name="shield" /></span><span><strong>{{ isPlatformOwner() ? 'Platform owner' : 'Super admin' }}</strong><small>{{ isPlatformOwner() ? 'All companies' : 'Your companies' }}</small></span></div>
+    <div class="console-badge"><span class="console-icon"><app-icon [name]="platformMode() ? 'shield' : 'building'" /></span><span><strong>{{ platformMode() ? 'Platform Owner' : 'Superadmin' }}</strong><small>{{ platformMode() ? 'All customer accounts' : 'Your customer account' }}</small></span></div>
   } @else {
   <div class="company-control" data-shell-popover="company">
     <button class="company-button" type="button" aria-label="Switch company" [attr.aria-description]="'Current company: ' + company().name" aria-controls="company-options" [attr.aria-expanded]="popover() === 'company'" (click)="togglePopover('company')">
@@ -83,7 +83,7 @@
           (click)="toggleDesktopNavigation()"><app-icon name="panel-left" /></button>
         <nav class="breadcrumbs" aria-label="Breadcrumb">
           @if (consoleMode()) {
-            <a class="root-crumb" routerLink="/superadmin" aria-label="Super admin console"><app-icon name="shield" /><span>Super admin</span></a>
+            <a class="root-crumb" [routerLink]="platformMode() ? '/platform/overview' : '/superadmin'" [attr.aria-label]="platformMode() ? 'Platform Owner console' : 'Superadmin portal'"><app-icon [name]="platformMode() ? 'shield' : 'building'" /><span>{{ platformMode() ? 'Platform Owner' : 'Superadmin' }}</span></a>
           } @else {
             <a class="root-crumb" routerLink="/overview" aria-label="Workspace overview"><app-icon name="home" /><span>Workspace</span></a>
           }
@@ -141,9 +141,9 @@
             <div class="popover profile-popover" id="account-panel" [inert]="popover() !== 'profile'">
               <div class="profile-menu-heading"><strong>{{ user().name }}</strong><small>{{ user().email }}</small>@if (!consoleMode()) { <small>{{ client().name }} · {{ company().shortName }}</small> }</div>
               @if (consoleMode()) {
-                <button type="button" (click)="signOut('superadmin')"><app-icon name="log-in" /> Sign out</button>
+                <button type="button" (click)="signOut(platformMode() ? 'platform' : 'superadmin')"><app-icon name="log-in" /> Sign out</button>
               } @else if (supportAccess()) {
-                <button type="button" (click)="endSupport()"><app-icon name="arrow-left" /> Back to super admin</button>
+                <button type="button" (click)="endSupport()"><app-icon name="arrow-left" /> Back to portal</button>
               } @else {
                 <a routerLink="/self-service" (click)="popover.set(null)"><app-icon name="user" /> Employee self-service</a>
                 <a routerLink="/settings" (click)="popover.set(null)"><app-icon name="settings" /> Workspace settings</a>
@@ -157,8 +157,8 @@
 
   <main #mainContent id="main-content" class="page-content" tabindex="-1">
     @if (supportAccess() && !consoleMode()) {
-      <app-alert class="support-banner" tone="brand" role="status" icon="shield"><strong>Support access.</strong> You’re viewing {{ client().name }}’s workspace as the super admin. Changes are logged on the client.
-        <button alertAction type="button" appButton="secondary" (click)="endSupport()"><app-icon name="arrow-left" /> Back to super admin</button>
+      <app-alert class="support-banner" tone="brand" role="status" icon="shield"><strong>Company access.</strong> You’re viewing {{ client().name }}’s workspace as {{ user().role }}. Changes are logged on the customer account.
+        <button alertAction type="button" appButton="secondary" (click)="endSupport()"><app-icon name="arrow-left" /> Back to portal</button>
       </app-alert>
     }
     @if (clientNotice(); as notice) {

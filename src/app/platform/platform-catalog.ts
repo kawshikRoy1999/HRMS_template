@@ -60,6 +60,7 @@ export interface PlatformPlan {
   /** Price per licensed employee per month, in rupees. */
   pricePerSeat: number;
   minimumSeats: number;
+  /** @deprecated Company-count entitlement belongs to the customer account policy, not a plan. */
   maximumCompanies: number;
   storageGb: number;
   support: string;
@@ -69,10 +70,10 @@ export interface PlatformPlan {
 const core: readonly ModuleKey[] = ['core-hr', 'attendance', 'leave', 'self-service', 'reports'];
 
 export const platformPlans: readonly PlatformPlan[] = [
-  { id: 'starter', name: 'Starter', summary: 'Core HR for a single company.', pricePerSeat: 49, minimumSeats: 25, maximumCompanies: 1, storageGb: 10, support: 'Email, next business day', modules: core },
-  { id: 'professional', name: 'Professional', summary: 'Core HR with the initial-rollout modules for growing groups.', pricePerSeat: 89, minimumSeats: 50, maximumCompanies: 5, storageGb: 50, support: 'Email and phone, 8 business hours',
+  { id: 'starter', name: 'Starter', summary: 'Core HR for one independently billed company.', pricePerSeat: 49, minimumSeats: 25, maximumCompanies: 1, storageGb: 10, support: 'Email, next business day', modules: core },
+  { id: 'professional', name: 'Professional', summary: 'Core HR with initial-rollout modules for one independently billed company.', pricePerSeat: 89, minimumSeats: 50, maximumCompanies: 1, storageGb: 50, support: 'Email and phone, 8 business hours',
     modules: [...core, 'recruitment', 'onboarding', 'documents', 'exit', 'assets', 'helpdesk'] },
-  { id: 'enterprise', name: 'Enterprise', summary: 'Every module, dedicated data options and priority support.', pricePerSeat: 139, minimumSeats: 200, maximumCompanies: 25, storageGb: 250, support: 'Priority, 4 hours, named manager',
+  { id: 'enterprise', name: 'Enterprise', summary: 'Every module, dedicated data options and priority support for one independently billed company.', pricePerSeat: 139, minimumSeats: 200, maximumCompanies: 1, storageGb: 250, support: 'Priority, 4 hours, named manager',
     modules: platformModules.map(module => module.key) },
 ];
 

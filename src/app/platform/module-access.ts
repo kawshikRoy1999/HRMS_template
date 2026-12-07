@@ -7,7 +7,7 @@ import { IconComponent } from '../shared/icon.component';
 import { ButtonDirective, PanelDirective } from '../shared/ui/ui-primitives';
 import { moduleByKey, moduleForRoute, planById } from './platform-catalog';
 
-/** Blocks workspace pages whose module isn't in the current client's subscription. */
+/** Blocks workspace pages whose module isn't in the selected company's subscription. */
 export const moduleGuard: CanActivateFn = route => {
   const module = moduleForRoute(route.routeConfig?.path ?? '');
   if (!module || inject(WorkspaceService).entitled(module.key)) return true;
@@ -26,7 +26,7 @@ export const moduleGuard: CanActivateFn = route => {
           <p>It isn’t available in this version yet. Everything else in your plan works as normal.</p>
         } @else {
           <h1 id="not-included-title">{{ module()?.label ?? 'This module' }} isn’t part of your subscription</h1>
-          <p>{{ client().name }} is on the {{ plan()?.name ?? 'current' }} plan, which doesn’t include {{ module()?.label ?? 'this module' }}. Contact your {{ brandName }} account manager to add it to your subscription.</p>
+          <p>{{ company().name }} is on the {{ plan()?.name ?? 'current' }} plan, which doesn’t include {{ module()?.label ?? 'this module' }}. Contact your {{ brandName }} account manager to add it to this company’s subscription.</p>
         }
         <div class="actions">
           <a appButton="primary" routerLink="/overview"><app-icon name="home" /> Go to overview</a>
@@ -46,10 +46,10 @@ export class ModuleUnavailableComponent {
   private readonly workspace = inject(WorkspaceService);
   private readonly params = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
   protected readonly brandName = brand.name;
-  protected readonly client = this.workspace.client;
+  protected readonly company = this.workspace.company;
   protected readonly module = computed(() => {
     const key = this.params().get('module') ?? '';
     return moduleByKey(key) ?? moduleForRoute(key);
   });
-  protected readonly plan = computed(() => planById(this.client().planId));
+  protected readonly plan = computed(() => planById(this.company().subscription.planId));
 }

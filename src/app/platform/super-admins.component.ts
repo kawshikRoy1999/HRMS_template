@@ -51,7 +51,7 @@ export class SuperAdminsComponent {
     event.preventDefault();
     if (this.busy()) return;
     if (!name.value.trim()) {
-      this.error.set('Enter the super admin’s name.');
+      this.error.set('Enter the platform administrator’s name.');
       name.focus();
       return;
     }

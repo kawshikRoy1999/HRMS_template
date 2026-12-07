@@ -1,11 +1,11 @@
 <header appPageHeader class="page-heading">
-  <div><h1>Super admins</h1><p>Add platform staff who can onboard and manage their own companies.</p></div>
-  @if (!creating()) { <button appButton="primary" type="button" (click)="start()">Add super admin</button> }
+  <div><h1>Platform administrators</h1><p>Add delegated staff for the Platform Owner portal. Customer-account Superadmins are managed inside each customer account.</p></div>
+  @if (!creating()) { <button appButton="primary" type="button" (click)="start()">Add platform administrator</button> }
 </header>
 
 @if (creating()) {
   <section appPanel class="plan-card" aria-labelledby="add-superadmin-title">
-    <h2 id="add-superadmin-title">Add super admin</h2>
+    <h2 id="add-superadmin-title">Add platform administrator</h2>
     <form (submit)="save($event, adminName, adminEmail)">
       <div class="ui-form-grid">
         <div class="ui-field"><label for="platform-admin-name">Full name <span class="ui-required">*</span></label><input appControl #adminName id="platform-admin-name" required maxlength="80" autocomplete="off"></div>
@@ -14,7 +14,7 @@
       @if (error()) { <app-alert tone="danger" role="alert">{{ error() }}</app-alert> }
       <div class="collection-toolbar">
         <button appButton="secondary" type="button" [disabled]="busy()" (click)="creating.set(false)">Cancel</button>
-        <button appButton="primary" type="submit" [disabled]="busy()">{{ busy() ? 'Creating…' : 'Create super admin' }}</button>
+        <button appButton="primary" type="submit" [disabled]="busy()">{{ busy() ? 'Creating…' : 'Create platform administrator' }}</button>
       </div>
     </form>
   </section>
@@ -22,8 +22,8 @@
 
 @if (created(); as account) {
   <section appPanel class="plan-card" aria-labelledby="created-account-title">
-    <h2 id="created-account-title">Super admin created</h2>
-    <p role="status">{{ account.email }} can sign in to the super admin console using this demo access code. Copy it now.</p>
+    <h2 id="created-account-title">Platform administrator created</h2>
+    <p role="status">{{ account.email }} can sign in at <code>/platform/login</code> using this demo access code. Copy it now.</p>
     <div class="ui-field"><label for="platform-admin-code">Demo access code</label><input #codeInput appControl id="platform-admin-code" readonly [value]="account.code"></div>
     <div class="filters">
       <button appButton="primary" type="button" (click)="copyCode(codeInput)">
@@ -35,9 +35,9 @@
 }
 
 <section appPanel aria-labelledby="superadmin-list-title">
-  <div class="collection-toolbar"><h2 id="superadmin-list-title">Delegated super admins <span class="count">{{ admins().length }}</span></h2></div>
+  <div class="collection-toolbar"><h2 id="superadmin-list-title">Delegated platform administrators <span class="count">{{ admins().length }}</span></h2></div>
   @if (admins().length) {
-    <app-data-table label="Delegated super admins" minWidth="510px">
+    <app-data-table label="Delegated platform administrators" minWidth="510px">
       <table>
         <thead><tr><th scope="col">Name</th><th scope="col">Work email</th><th scope="col">Status</th><th scope="col">Added</th></tr></thead>
         <tbody>@for (admin of admins(); track admin.email) {
@@ -45,5 +45,5 @@
         }</tbody>
       </table>
     </app-data-table>
-  } @else { <div class="empty"><strong>No delegated super admins yet</strong></div> }
+  } @else { <div class="empty"><strong>No delegated platform administrators yet</strong></div> }
 </section>

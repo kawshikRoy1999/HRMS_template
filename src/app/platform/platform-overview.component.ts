@@ -17,7 +17,7 @@ const compactRupees = new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1,
 });
 
-/** Platform owner's landing page: revenue, growth and the clients that need attention. */
+/** Platform Owner landing page: revenue, growth and the independently billed companies that need attention. */
 @Component({
   selector: 'app-platform-overview',
   imports: [PageHeaderDirective, RouterLink, IconComponent, ButtonDirective, ControlDirective, PanelDirective, SelectFieldComponent, ChartComponent],
@@ -34,20 +34,21 @@ export class PlatformOverviewComponent {
   protected readonly revenueMonths = signal(12);
   protected readonly selectedMonth = signal<string | null>(null);
 
-  private readonly clients = computed(() => this.tenants.clients().map(client => ({
-    client,
-    mrr: client.status === 'Active' ? monthlyRevenue(client.planId, client.seats, client.billingCycle) : 0,
-    employees: this.people.seatsUsed(client.companies.map(company => company.id)),
+  private readonly companies = computed(() => this.tenants.companies().map(({ client: account, company }) => ({
+    account, company, subscription: company.subscription,
+    mrr: company.subscription.status === 'Active' ? monthlyRevenue(company.subscription.planId, company.subscription.seats, company.subscription.billingCycle) : 0,
+    employees: this.people.seatsUsed([company.id]),
   })));
 
   protected readonly metrics = computed(() => {
-    const rows = this.clients();
-    const renewals = rows.filter(row => row.client.status === 'Active' && row.client.renewalDate && daysUntil(row.client.renewalDate) >= 0 && daysUntil(row.client.renewalDate) <= 30);
+    const rows = this.companies();
+    const renewals = rows.filter(row => row.subscription.status === 'Active' && row.subscription.renewalDate && daysUntil(row.subscription.renewalDate) >= 0 && daysUntil(row.subscription.renewalDate) <= 30);
     return {
       mrr: rows.reduce((sum, row) => sum + row.mrr, 0),
-      paying: rows.filter(row => row.client.status === 'Active').length,
-      trials: rows.filter(row => row.client.status === 'Trial').length,
-      companies: rows.reduce((sum, row) => sum + row.client.companies.length, 0),
+      paying: rows.filter(row => row.subscription.status === 'Active').length,
+      trials: rows.filter(row => row.subscription.status === 'Trial').length,
+      companies: rows.length,
+      accounts: new Set(rows.map(row => row.account.id)).size,
       employees: rows.reduce((sum, row) => sum + row.employees, 0),
       renewals: renewals.length,
       renewalValue: renewals.reduce((sum, row) => sum + row.mrr * 12, 0),
@@ -55,14 +56,14 @@ export class PlatformOverviewComponent {
     };
   });
 
-  /** Revenue by month from each client's start date. A sample shape until billing data is connected. */
+  /** Revenue by month from each company's start date. A sample shape until billing data is connected. */
   protected readonly trend = computed(() => {
     const now = new Date();
     const months = Array.from({ length: 12 }, (_, index) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11 + index, 1)));
     const values = months.map(month => {
       const key = month.toISOString().slice(0, 7);
-      return this.clients().filter(row => row.client.startDate && row.client.startDate.slice(0, 7) <= key && row.client.status === 'Active')
-        .reduce((sum, row) => sum + monthlyRevenue(row.client.planId, row.client.seats, row.client.billingCycle), 0);
+      return this.companies().filter(row => row.subscription.startDate && row.subscription.startDate.slice(0, 7) <= key && row.subscription.status === 'Active')
+        .reduce((sum, row) => sum + monthlyRevenue(row.subscription.planId, row.subscription.seats, row.subscription.billingCycle), 0);
     });
     return months.map((month, index) => ({
       key: month.toISOString().slice(0, 7), label: shortMonthDescription.format(month),
@@ -99,11 +100,11 @@ export class PlatformOverviewComponent {
     this.selectedMonth.set(null);
   }
 
-  protected readonly attention = computed(() => this.clients().flatMap(({ client, employees }) => {
-    const items: { id: string; name: string; text: string; tone: 'warning' | 'danger' }[] = [];
-    if (client.status === 'Trial' && client.trialEndsOn && daysUntil(client.trialEndsOn) <= 14) items.push({ id: client.id, name: client.name, text: daysUntil(client.trialEndsOn) < 0 ? 'Trial ended' : `Trial ends in ${daysUntil(client.trialEndsOn)} d`, tone: 'warning' });
-    if (client.status === 'Suspended') items.push({ id: client.id, name: client.name, text: `Suspended: ${client.statusReason || 'no reason recorded'}`, tone: 'danger' });
-    if (employees > client.seats) items.push({ id: client.id, name: client.name, text: `${employees} employees on ${client.seats} seats`, tone: 'danger' });
+  protected readonly attention = computed(() => this.companies().flatMap(({ account, company, subscription, employees }) => {
+    const items: { id: string; accountId: string; name: string; text: string; tone: 'warning' | 'danger' }[] = [];
+    if (subscription.status === 'Trial' && subscription.trialEndsOn && daysUntil(subscription.trialEndsOn) <= 14) items.push({ id: company.id, accountId: account.id, name: company.name, text: daysUntil(subscription.trialEndsOn) < 0 ? 'Trial ended' : `Trial ends in ${daysUntil(subscription.trialEndsOn)} d`, tone: 'warning' });
+    if (subscription.status === 'Suspended') items.push({ id: company.id, accountId: account.id, name: company.name, text: `Suspended: ${subscription.statusReason || 'no reason recorded'}`, tone: 'danger' });
+    if (employees > subscription.seats) items.push({ id: company.id, accountId: account.id, name: company.name, text: `${employees} employees on ${subscription.seats} seats`, tone: 'danger' });
     return items;
   }));
 

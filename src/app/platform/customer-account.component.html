@@ -1,0 +1,102 @@
+<header appPageHeader class="page-heading">
+  <div>
+    <a appButton="quiet" routerLink="/platform/accounts"><app-icon name="arrow-left" /> Customer accounts</a>
+    <h1>{{ isNew() ? 'Add customer account' : account()?.name || 'Customer account' }}</h1>
+    <p>{{ isNew() ? 'Create the commercial parent, then its Superadmin can onboard independently billed companies.' : 'Account policy controls company creation; each company below has its own plan, seats and billing.' }}</p>
+  </div>
+  @if (!isNew() && account(); as current) { <app-status tone="brand">{{ current.companies.length }} {{ current.companies.length === 1 ? 'company' : 'companies' }}</app-status> }
+</header>
+
+@if (feedback()) { <app-alert tone="success" role="status">{{ feedback() }}</app-alert> }
+@if (error()) { <app-alert tone="danger" role="alert">{{ error() }}</app-alert> }
+@if (!isNew() && !account()) { <app-alert tone="danger" role="alert">This customer account could not be found.</app-alert> }
+
+@if (isNew() || account()) {
+  <form (submit)="saveAccount($event)" novalidate>
+    <section appPanel aria-labelledby="account-details-title">
+      <div class="collection-toolbar"><div><h2 id="account-details-title">Customer account</h2><p class="note">This is the commercial parent. It does not have a pooled plan or pooled employee seats.</p></div></div>
+      <div class="ui-field-grid">
+        <div class="ui-field"><label for="account-name">Account name <span class="ui-required">*</span></label><input appControl id="account-name" [ngModel]="draft().name" (ngModelChange)="patch({ name: $event })" name="account-name" autocomplete="organization"></div>
+        <div class="ui-field"><label for="account-code">Account code <span class="ui-required">*</span></label><input appControl id="account-code" [ngModel]="draft().code" (ngModelChange)="patch({ code: $event })" name="account-code" maxlength="16" placeholder="ACME"></div>
+        <div class="ui-field span-2"><label for="account-legal-name">Legal name <span class="ui-required">*</span></label><input appControl id="account-legal-name" [ngModel]="draft().legalName" (ngModelChange)="patch({ legalName: $event })" name="account-legal-name"></div>
+        <div class="ui-field"><label for="account-billing-contact">Billing contact</label><input appControl id="account-billing-contact" [ngModel]="draft().billingContact" (ngModelChange)="patch({ billingContact: $event })" name="account-billing-contact"></div>
+        <div class="ui-field"><label for="account-billing-email">Billing email <span class="ui-required">*</span></label><input appControl id="account-billing-email" type="email" [ngModel]="draft().billingEmail" (ngModelChange)="patch({ billingEmail: $event })" name="account-billing-email"></div>
+      </div>
+    </section>
+
+    <section appPanel aria-labelledby="policy-title">
+      <div class="collection-toolbar"><div><h2 id="policy-title">Company creation entitlement</h2><p class="note">This controls whether this account’s Superadmin can create legal companies. It never controls or pools company user seats.</p></div><app-status tone="info">{{ creationLabel() }}</app-status></div>
+      <div class="ui-field-grid">
+        <label class="ui-checkbox"><input appControl type="checkbox" [ngModel]="draft().companyPolicy.canCreateCompanies" (ngModelChange)="setCompanyCreation($event)" name="company-creation-enabled"> Allow Superadmin to create companies</label>
+        <div class="ui-field"><label for="company-limit">Maximum companies</label><app-select-field><select appControl id="company-limit" [disabled]="!draft().companyPolicy.canCreateCompanies" [ngModel]="accountLimit()" (ngModelChange)="setCompanyLimit($event)" name="company-limit">@for (limit of limits; track limit.value) { <option [value]="limit.value">{{ limit.label }}</option> }</select></app-select-field></div>
+      </div>
+    </section>
+
+    @if (isNew()) {
+      <section appPanel aria-labelledby="first-superadmin-title">
+        <div class="collection-toolbar"><div><h2 id="first-superadmin-title">First Superadmin</h2><p class="note">This person signs in at <code>/superadmin/login</code> and administers this account’s companies.</p></div></div>
+        <div class="ui-field-grid">
+          <div class="ui-field"><label for="first-superadmin-name">Name <span class="ui-required">*</span></label><input appControl id="first-superadmin-name" [ngModel]="firstSuperadmin().name" (ngModelChange)="firstSuperadmin.set({ ...firstSuperadmin(), name: $event })" name="first-superadmin-name"></div>
+          <div class="ui-field"><label for="first-superadmin-email">Work email <span class="ui-required">*</span></label><input appControl id="first-superadmin-email" type="email" [ngModel]="firstSuperadmin().email" (ngModelChange)="firstSuperadmin.set({ ...firstSuperadmin(), email: $event })" name="first-superadmin-email"></div>
+        </div>
+      </section>
+    }
+
+    <footer class="page-actions">
+      <a appButton="secondary" routerLink="/platform/accounts">Cancel</a>
+      <button appButton="primary" type="submit"><app-icon name="save" /> {{ isNew() ? 'Create customer account' : 'Save account policy' }}</button>
+    </footer>
+  </form>
+}
+
+@if (!isNew() && account(); as current) {
+  <section appPanel aria-labelledby="superadmins-title">
+    <div class="collection-toolbar"><div><h2 id="superadmins-title">Account Superadmins</h2><p class="note">They can use only this customer account at <code>/superadmin/login</code>.</p></div></div>
+    <app-data-table label="Account Superadmins" minWidth="620px">
+      <table>
+        <thead><tr><th scope="col">Superadmin</th><th scope="col">MFA</th><th scope="col">Last sign-in</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          @for (person of current.superAdmins; track person.id) {
+            <tr><th scope="row"><span class="client-avatar ui-tone">{{ initials(person.name) }}</span> {{ person.name }}<small class="sub">{{ person.email }}</small></th><td>{{ person.mfaEnrolled ? 'Enrolled' : 'Not enrolled' }}</td><td>{{ person.lastSignIn ? formatDate(person.lastSignIn) : '—' }}</td><td><app-status [status]="person.status" /></td><td><button appButton="quiet" type="button" (click)="toggleSuperadmin(person)">{{ person.status === 'Disabled' ? 'Enable' : 'Disable' }}</button></td></tr>
+          }
+        </tbody>
+      </table>
+    </app-data-table>
+    <div class="ui-field-grid" style="margin-top: var(--space-4)">
+      <div class="ui-field"><label for="add-superadmin-name">Add Superadmin</label><input appControl id="add-superadmin-name" [ngModel]="addSuperadmin().name" (ngModelChange)="addSuperadmin.set({ ...addSuperadmin(), name: $event })" name="add-superadmin-name" placeholder="Full name"></div>
+      <div class="ui-field"><label for="add-superadmin-email">Work email</label><input appControl id="add-superadmin-email" type="email" [ngModel]="addSuperadmin().email" (ngModelChange)="addSuperadmin.set({ ...addSuperadmin(), email: $event })" name="add-superadmin-email" placeholder="name@company.com"></div>
+      <div class="ui-field ui-field-action"><label class="visually-hidden" for="add-superadmin">Add</label><button appButton="secondary" id="add-superadmin" type="button" (click)="addAccountSuperadmin()"><app-icon name="plus" /> Add Superadmin</button></div>
+    </div>
+  </section>
+
+  <section appPanel aria-labelledby="subscriptions-title">
+    <div class="collection-toolbar"><div><h2 id="subscriptions-title">Company subscriptions</h2><p class="note">Every company is charged separately by its own plan and licensed seat count.</p></div><a appButton="secondary" routerLink="/superadmin/login" title="Superadmins onboard companies in their own portal"><app-icon name="building" /> Superadmin portal</a></div>
+    @if (subscriptionRows().length) {
+      <app-data-table label="Company subscriptions" minWidth="860px">
+        <table>
+          <thead><tr><th scope="col">Company</th><th scope="col">Plan</th><th scope="col">Status</th><th scope="col">Seats</th><th scope="col">Renews</th><th scope="col">MRR</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            @for (row of subscriptionRows(); track row.company.id) {
+              <tr><th scope="row">{{ row.company.name }}<small class="sub">{{ row.company.code }}</small></th><td>{{ row.plan }}<small class="sub">{{ row.company.subscription.billingCycle }}</small></td><td><app-status [status]="row.company.subscription.status" /></td><td [class.over]="row.used > row.company.subscription.seats">{{ row.used }} / {{ row.company.subscription.seats }}</td><td>{{ formatDate(row.company.subscription.status === 'Trial' ? row.company.subscription.trialEndsOn : row.company.subscription.renewalDate) }}</td><td>@if (row.mrr) { {{ rupees.format(row.mrr) }} } @else { — }</td><td><button appButton="quiet" type="button" (click)="editSubscription(row.company)">Manage</button></td></tr>
+            }
+          </tbody>
+        </table>
+      </app-data-table>
+    } @else { <div class="empty"><strong>No companies yet</strong><p>The account Superadmin can add a company when its company-creation entitlement is enabled.</p></div> }
+  </section>
+
+  @if (subscriptionDraft(); as edit) {
+    <section appPanel aria-labelledby="subscription-editor-title">
+      <div class="collection-toolbar"><div><h2 id="subscription-editor-title">Manage company subscription</h2><p class="note">Plan, seats and billing apply only to this company.</p></div><button appButton="quiet" type="button" (click)="subscriptionDraft.set(null)"><app-icon name="x" /> Close</button></div>
+      <div class="ui-field-grid">
+        <div class="ui-field"><label for="subscription-plan">Plan</label><app-select-field><select appControl id="subscription-plan" [ngModel]="edit.terms.planId" (ngModelChange)="patchSubscription({ planId: $event })" name="subscription-plan">@for (plan of plans; track plan.id) { <option [value]="plan.id">{{ plan.name }} · {{ rupees.format(plan.pricePerSeat) }} / seat / month</option> }</select></app-select-field></div>
+        <div class="ui-field"><label for="subscription-cycle">Billing cycle</label><app-select-field><select appControl id="subscription-cycle" [ngModel]="edit.terms.billingCycle" (ngModelChange)="patchSubscription({ billingCycle: $event })" name="subscription-cycle">@for (cycle of cycles; track cycle.cycle) { <option [value]="cycle.cycle">{{ cycle.cycle }}</option> }</select></app-select-field></div>
+        <div class="ui-field"><label for="subscription-seats">Licensed seats</label><input appControl id="subscription-seats" type="number" min="1" [ngModel]="edit.terms.seats" (ngModelChange)="patchSubscription({ seats: +$event })" name="subscription-seats"></div>
+        <div class="ui-field"><label for="subscription-status">Subscription status</label><app-select-field><select appControl id="subscription-status" [ngModel]="edit.terms.status" (ngModelChange)="patchSubscription({ status: $event })" name="subscription-status">@for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }</select></app-select-field></div>
+        @if (edit.terms.status === 'Trial') { <div class="ui-field"><label for="subscription-trial-end">Trial end</label><app-date-picker id="subscription-trial-end" [ngModel]="edit.terms.trialEndsOn" (ngModelChange)="patchSubscription({ trialEndsOn: $event, renewalDate: $event })" name="subscription-trial-end" /></div> }
+        <div class="ui-field"><label for="subscription-renewal">Renewal date</label><app-date-picker id="subscription-renewal" [ngModel]="edit.terms.renewalDate" (ngModelChange)="patchSubscription({ renewalDate: $event })" name="subscription-renewal" /></div>
+      </div>
+      <footer class="page-actions"><button appButton="secondary" type="button" (click)="subscriptionDraft.set(null)">Cancel</button><button appButton="primary" type="button" (click)="saveSubscription()"><app-icon name="save" /> Save company subscription</button></footer>
+    </section>
+  }
+}

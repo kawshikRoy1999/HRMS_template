@@ -50,7 +50,7 @@ const all = (allowed: readonly Permission[] = permissions) => Object.fromEntries
 function seed(): SettingsState {
   return {
     roles: [
-      { id: 'super-admin', name: 'Super Admin', description: 'Company owner. Every module, billing, users and settings.', builtIn: true, scope: 'Whole company', grants: all() },
+      { id: 'super-admin', name: 'Company administrator', description: 'Company-level owner. Every workspace module, users and settings; distinct from the customer-account Superadmin.', builtIn: true, scope: 'Whole company', grants: all() },
       { id: 'hr-admin', name: 'HR Admin', description: 'Runs HR end to end: people, time, leave, onboarding, exit.', builtIn: true, scope: 'Whole company', grants: { ...all(), settings: ['view'] } },
       { id: 'hr-executive', name: 'HR Executive', description: 'Branch HR. Day-to-day records, no settings.', builtIn: false, scope: 'Own branch', grants: { ...all(['view', 'create', 'edit', 'export']), settings: [], reports: ['view'] } },
       { id: 'manager', name: 'Manager', description: 'Approves leave, attendance and claims for their team.', builtIn: true, scope: 'Own team', grants: { employees: ['view'], attendance: ['view', 'approve'], shifts: ['view', 'approve'], leave: ['view', 'approve'], claims: ['view', 'approve'], reports: ['view'] } },

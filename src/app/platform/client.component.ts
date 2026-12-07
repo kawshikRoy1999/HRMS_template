@@ -21,7 +21,7 @@ import {
 import { dueLabel } from './subscription-presentation';
 import { OnboardingStatus, onboardingStatus } from './company-onboarding';
 import { MasterStore } from '../masters/master-store';
-import { Client, ClientAdmin, ClientCompany, ClientSecurity, TenantStore, addDays, adminCompanyIds, addMonths, blankClient, initialsOf, planModules, today } from './tenant.store';
+import { Client, ClientAdmin, ClientCompany, ClientSecurity, TenantStore, addDays, adminCompanyIds, addMonths, blankClient, companySubscription, initialsOf, planModules, today } from './tenant.store';
 
 type TabId = 'profile' | 'subscription' | 'modules' | 'companies' | 'admins' | 'security' | 'activity';
 type StatusAction = 'convert' | 'extend' | 'suspend' | 'reactivate' | 'cancel';
@@ -328,7 +328,7 @@ export class ClientComponent {
     // A new client gets its first company from the client details.
     if (!client.companies.length && client.name && CODE.test(client.code)) {
       const shortName = client.name.split(/\s+/)[0];
-      client.companies = [{ id: this.tenants.uniqueCompanyId(client.subdomain || client.code), name: client.legalName || client.name, shortName, code: client.code, initials: initialsOf(shortName).charAt(0), accent: 'brand', createdOn: today() }];
+      client.companies = [{ id: this.tenants.uniqueCompanyId(client.subdomain || client.code), name: client.legalName || client.name, shortName, code: client.code, initials: initialsOf(shortName).charAt(0), accent: 'brand', createdOn: today(), subscription: companySubscription({ status: client.status, statusReason: client.statusReason, planId: client.planId, billingCycle: client.billingCycle, seats: client.seats, startDate: client.startDate, trialEndsOn: client.trialEndsOn, renewalDate: client.renewalDate, autoRenew: client.autoRenew, paymentMethod: client.paymentMethod, modules: client.modules }) }];
     }
     return client;
   }

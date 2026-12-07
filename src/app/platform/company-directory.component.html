@@ -1,17 +1,22 @@
 <header appPageHeader class="page-heading">
-  <div><h1>Companies</h1><p>{{ owner() ? 'Onboard and manage companies across the platform.' : 'Onboard a company or open a company you onboarded.' }}</p></div>
-  <a appButton="primary" routerLink="/superadmin/companies/new"><app-icon name="plus" /> Onboard company</a>
+  <div><h1>Companies</h1><p>{{ account()?.name || 'Customer account' }} · every company has its own plan, seats and billing.</p></div>
+  @if (canCreate()) {
+    <a appButton="primary" routerLink="/superadmin/companies/new"><app-icon name="plus" /> Onboard company</a>
+  } @else {
+    <button appButton="secondary" type="button" disabled [title]="creationLabel()"><app-icon name="lock" /> Company creation unavailable</button>
+  }
 </header>
 
 @if (accessMessage()) { <app-alert tone="warning" role="status">{{ accessMessage() }}</app-alert> }
 @if (feedback()) { <app-alert tone="success" role="status">{{ feedback() }}</app-alert> }
+@if (!canCreate()) { <app-alert tone="warning" role="status" icon="lock">{{ creationLabel() }}. {{ account()?.companyPolicy?.canCreateCompanies ? 'Contact the Platform Owner to increase the limit.' : 'Contact the Platform Owner to enable it.' }}</app-alert> }
 
 @if (drafts().length) {
   <section appPanel aria-labelledby="drafts-title" class="drafts-panel">
     <div class="collection-toolbar"><h2 id="drafts-title">Drafts <span class="count">{{ drafts().length }}</span></h2></div>
     <app-data-table label="Onboarding drafts" minWidth="650px">
       <table>
-        <thead><tr><th scope="col">Company</th><th scope="col">Status</th><th scope="col">Plan</th><th scope="col">Saved</th>@if (owner()) { <th scope="col">Super admin</th> }<th scope="col">Actions</th></tr></thead>
+        <thead><tr><th scope="col">Company</th><th scope="col">Status</th><th scope="col">Plan</th><th scope="col">Saved</th><th scope="col">Actions</th></tr></thead>
         <tbody>
           @for (draft of drafts(); track draft.id) {
             <tr>
@@ -19,7 +24,6 @@
               <td><app-status tone="neutral">Draft</app-status></td>
               <td>{{ planName(draft.plan.planId) }} · {{ draft.plan.seats }} seats</td>
               <td>{{ formatDate(draft.savedOn) }}</td>
-              @if (owner()) { <td>{{ draft.savedBy }}</td> }
               <td class="row-actions">
                 <a appButton="quiet" routerLink="/superadmin/companies/new" [queryParams]="{ draft: draft.id }" [attr.aria-label]="'Resume draft for ' + (draft.name || 'untitled company')">Resume</a>
                 <button appButton="quiet" type="button" (click)="requestDiscardDraft(draft.id, draft.name)" [attr.aria-label]="'Discard draft for ' + (draft.name || 'untitled company')">Discard</button>
@@ -38,16 +42,17 @@
     <app-search-field class="client-search"><input appControl type="search" aria-label="Search companies" placeholder="Search by company name or code" [value]="search()" (input)="search.set($any($event.target).value)"></app-search-field>
   </div>
   @if (filtered().length) {
-    <app-data-table label="Companies" minWidth="650px">
+    <app-data-table label="Companies" minWidth="800px">
       <table>
-        <thead><tr><th scope="col">Company</th><th scope="col">Onboarding</th><th scope="col">Onboarded</th>@if (owner()) { <th scope="col">Super admin</th> }<th scope="col">Actions</th></tr></thead>
+        <thead><tr><th scope="col">Company</th><th scope="col">Subscription</th><th scope="col">Seats</th><th scope="col">Onboarding</th><th scope="col">Renews</th><th scope="col">Actions</th></tr></thead>
         <tbody>
           @for (row of filtered(); track row.company.id) {
             <tr>
               <th scope="row"><a class="row-link" [routerLink]="['/superadmin/companies', row.company.id]">{{ row.company.name }}</a><small class="sub">{{ row.company.code }}</small></th>
+              <td>{{ planName(row.company.subscription.planId) }}<small class="sub"><app-status [status]="row.company.subscription.status" /></small></td>
+              <td>{{ row.company.subscription.seats }} seats</td>
               <td><app-status [tone]="row.status.done === 3 ? 'success' : 'warning'">{{ row.status.done === 3 ? 'Complete' : row.status.done + ' of 3 complete' }}</app-status></td>
-              <td>{{ formatDate(row.company.createdOn) }}</td>
-              @if (owner()) { <td>{{ row.company.onboardedBy || '—' }}</td> }
+              <td>{{ formatDate(row.company.subscription.status === 'Trial' ? row.company.subscription.trialEndsOn : row.company.subscription.renewalDate) }}</td>
               <td><button appButton="quiet" type="button" (click)="openWorkspace(row.client, row.company)" [attr.aria-label]="'Open workspace for ' + row.company.name">Open workspace</button></td>
             </tr>
           }
@@ -57,7 +62,7 @@
   } @else if (search().trim()) {
     <div class="empty"><strong>No matching companies</strong><button appButton="secondary" type="button" (click)="search.set('')">Clear search</button></div>
   } @else {
-    <div class="empty"><strong>No companies yet</strong><a appButton="secondary" routerLink="/superadmin/companies/new">Onboard your first company</a></div>
+    <div class="empty"><strong>No companies yet</strong>@if (canCreate()) { <a appButton="secondary" routerLink="/superadmin/companies/new">Onboard your first company</a> }</div>
   }
 </section>
 

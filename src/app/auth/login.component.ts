@@ -19,12 +19,20 @@ const copy = {
     panelPoints: ['Your organisation’s companies, employees and masters', 'Attendance, leave and self-service in your plan', 'Every change recorded in the audit log'],
     home: '/overview',
   },
-  superadmin: {
+  platform: {
     eyebrow: `${brand.name} platform`,
-    title: 'Super admin sign-in',
-    lead: `Sign in as a ${brand.name} platform owner or super admin.`,
-    panelTitle: 'Super admin console',
-    panelPoints: ['Onboard companies directly', 'Manage the companies you onboard', 'Open company workspaces for support'],
+    title: 'Platform Owner sign-in',
+    lead: `Manage customer accounts, company subscriptions and platform operations for ${brand.name}.`,
+    panelTitle: 'Platform Owner console',
+    panelPoints: ['View every customer account and company', 'Monitor independent company subscriptions', 'Manage platform support and governance'],
+    home: '/platform/overview',
+  },
+  superadmin: {
+    eyebrow: `${brand.name} customer account`,
+    title: 'Superadmin sign-in',
+    lead: `Manage the companies belonging to your customer account.`,
+    panelTitle: 'Superadmin portal',
+    panelPoints: ['Create companies when your account allows it', 'Choose a separate plan and seat count for every company', 'Open and administer your own company workspaces'],
     home: '/superadmin',
   },
 } as const;
@@ -46,7 +54,9 @@ export class LoginComponent {
   protected readonly theme = inject(ThemeService);
 
   protected readonly brand = brand;
-  protected readonly mode: SessionKind = this.route.snapshot.data['mode'] === 'superadmin' ? 'superadmin' : 'client';
+  protected readonly mode: SessionKind = this.route.snapshot.data['mode'] === 'platform'
+    ? 'platform'
+    : this.route.snapshot.data['mode'] === 'superadmin' ? 'superadmin' : 'client';
   protected readonly text = copy[this.mode];
   protected readonly email = signal('');
   protected readonly password = signal('');
@@ -60,9 +70,9 @@ export class LoginComponent {
   protected readonly canSubmit = computed(() => !this.busy());
 
   constructor() {
-    const session = this.mode === 'superadmin' ? this.auth.adminSession() : this.auth.clientSession();
-    if (session?.kind === 'client') {
-      const problem = this.auth.accessProblem(session);
+    const clientSession = this.auth.clientSession();
+    if (this.mode === 'client' && clientSession) {
+      const problem = this.auth.accessProblem(clientSession);
       if (problem) {
         this.auth.signOut('client');
         this.info.set(accessMessages[problem]);
@@ -70,12 +80,15 @@ export class LoginComponent {
         return;
       }
     }
+    const session = this.mode === 'platform'
+      ? this.auth.platformSession()
+      : this.mode === 'superadmin' ? this.auth.superAdminSession() : clientSession;
     if (session) void this.router.navigateByUrl(this.returnUrl(), { replaceUrl: true });
   }
 
-  protected useDemo(asOwner = false): void {
+  protected useDemo(): void {
     const account = this.mode === 'client' ? { email: DEMO_CLIENT_EMAIL, password: DEMO_CLIENT_PASSWORD }
-      : asOwner ? DEMO_PLATFORM_OWNER : DEMO_SUPER_ADMIN;
+      : this.mode === 'platform' ? DEMO_PLATFORM_OWNER : DEMO_SUPER_ADMIN;
     this.email.set(account.email);
     this.password.set(account.password);
     this.error.set('');
@@ -86,8 +99,10 @@ export class LoginComponent {
     this.error.set('');
     this.errorField.set(null);
     this.infoTone.set('warning');
-    this.info.set(this.mode === 'superadmin'
-      ? 'Use the demo account buttons or the demo access code provided by your platform owner.'
+    this.info.set(this.mode === 'platform'
+      ? 'Use the Platform Owner demo account or the credentials issued for your platform team.'
+      : this.mode === 'superadmin'
+        ? 'Use the Superadmin demo account or the credentials issued for your customer account.'
       : 'Use the demo account button or sign in with the email your administrator activated in this browser.');
   }
 
@@ -101,7 +116,11 @@ export class LoginComponent {
     this.busy.set(true);
     let result;
     try {
-      result = this.mode === 'superadmin' ? await this.auth.signInSuperAdmin(email, this.password()) : this.auth.signInClient(email, this.password());
+      result = this.mode === 'platform'
+        ? await this.auth.signInPlatform(email, this.password())
+        : this.mode === 'superadmin'
+          ? await this.auth.signInSuperAdmin(email, this.password())
+          : this.auth.signInClient(email, this.password());
     } catch {
       return this.show('This browser could not verify your sign-in. Reload and try again.', null);
     } finally {
@@ -125,8 +144,13 @@ export class LoginComponent {
     const target = this.route.snapshot.queryParamMap.get('returnUrl') ?? '';
     const path = target.split(/[?#]/, 1)[0];
     const safe = target.startsWith('/') && !target.startsWith('//') && !target.includes('\\');
-    const platform = path === designSystemPath || path === '/superadmin' || path.startsWith('/superadmin/');
-    const inArea = this.mode === 'superadmin' ? platform && path !== '/superadmin/login' : !platform && path !== '/login';
+    const platform = path === designSystemPath || path === '/platform' || path.startsWith('/platform/');
+    const superadmin = path === '/superadmin' || path.startsWith('/superadmin/');
+    const inArea = this.mode === 'platform'
+      ? platform && path !== '/platform/login'
+      : this.mode === 'superadmin'
+        ? superadmin && path !== '/superadmin/login'
+        : !platform && !superadmin && path !== '/login';
     return safe && inArea ? target : this.text.home;
   }
 

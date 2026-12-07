@@ -1,12 +1,12 @@
 <header appPageHeader class="page-heading">
-  <div><h1>Platform overview</h1><p>All client companies: revenue, growth and what needs attention.</p></div>
-  <a appButton="primary" routerLink="/superadmin/companies/new"><app-icon name="plus" /> Onboard company</a>
+  <div><h1>Platform overview</h1><p>All customer accounts and independently billed companies: revenue, growth and what needs attention.</p></div>
+  <a appButton="primary" routerLink="/platform/accounts/new"><app-icon name="plus" /> Add customer account</a>
 </header>
 
 @let m = metrics();
 <div class="ui-analytics-metrics" aria-label="Platform summary" role="region">
   <article appPanel class="ui-metric"><span class="ui-tone" data-tone="brand"><app-icon name="wallet" /></span><div><h2>Monthly recurring revenue</h2><strong>{{ rupees.format(m.mrr) }}</strong><p>Active subscriptions, excl. GST</p></div></article>
-  <article appPanel class="ui-metric"><span class="ui-tone" data-tone="success"><app-icon name="building" /></span><div><h2>Paying clients</h2><strong>{{ m.paying }}</strong><p>+ {{ m.trials }} on free trial · {{ m.companies }} companies</p></div></article>
+  <article appPanel class="ui-metric"><span class="ui-tone" data-tone="success"><app-icon name="building" /></span><div><h2>Paying companies</h2><strong>{{ m.paying }}</strong><p>+ {{ m.trials }} on trial · {{ m.accounts }} customer accounts</p></div></article>
   <article appPanel class="ui-metric"><span class="ui-tone" data-tone="info"><app-icon name="users" /></span><div><h2>Employees on platform</h2><strong>{{ m.employees }}</strong><p>Across all companies</p></div></article>
   <article appPanel class="ui-metric"><span class="ui-tone" data-tone="warning"><app-icon name="calendar" /></span><div><h2>Renewals in 30 days</h2><strong>{{ m.renewals }}</strong><p>{{ rupees.format(m.renewalValue) }} up for renewal</p></div></article>
 </div>
@@ -39,16 +39,16 @@
     @if (attention().length) {
       <ul class="plain-list">
         @for (item of attention(); track item.id + item.text) {
-          <li><span class="dot" [attr.data-tone]="item.tone"></span><span><a class="row-link" [routerLink]="['/superadmin/clients', item.id]">{{ item.name }}</a><small class="sub">{{ item.text }}</small></span></li>
+          <li><span class="dot" [attr.data-tone]="item.tone"></span><span><a class="row-link" [routerLink]="['/platform/accounts', item.accountId]">{{ item.name }}</a><small class="sub">{{ item.text }}</small></span></li>
         }
       </ul>
     } @else { <p class="empty-note">Nothing needs attention.</p> }
-    <a class="panel-link" routerLink="/superadmin/support"><app-icon name="circle-help" /> {{ m.openTickets }} open support {{ m.openTickets === 1 ? 'ticket' : 'tickets' }}</a>
+    <a class="panel-link" routerLink="/platform/support"><app-icon name="circle-help" /> {{ m.openTickets }} open support {{ m.openTickets === 1 ? 'ticket' : 'tickets' }}</a>
   </section>
 </div>
 
 <section appPanel aria-labelledby="recent-title">
-  <div class="collection-toolbar"><h2 id="recent-title">Recent platform activity</h2><a class="row-link" routerLink="/superadmin/activity">View all</a></div>
+  <div class="collection-toolbar"><h2 id="recent-title">Recent platform activity</h2><a class="row-link" routerLink="/platform/activity">View all</a></div>
   <ul class="plain-list">
     @for (entry of recent(); track entry.id) { <li><span class="dot"></span><span><strong>{{ entry.client }}</strong> · {{ entry.text }}<small class="sub">{{ entry.actor }} · {{ formatDate(entry.at.slice(0, 10)) }}</small></span></li> }
   </ul>

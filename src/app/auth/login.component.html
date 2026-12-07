@@ -3,7 +3,8 @@
     <div class="panel-brand"><app-brand-logo [size]="34" /><strong>{{ brand.lead }} <span>{{ brand.accent }}</span></strong></div>
     <div class="panel-content">
       <div class="panel-copy">
-        @if (mode === 'superadmin') { <span class="panel-tag"><app-icon name="shield" /> Platform staff only</span> }
+        @if (mode === 'platform') { <span class="panel-tag"><app-icon name="shield" /> Platform team only</span> }
+        @if (mode === 'superadmin') { <span class="panel-tag"><app-icon name="building" /> Customer account only</span> }
         <h2>{{ text.panelTitle }}</h2>
         <ul>
           @for (point of text.panelPoints; track point) { <li>{{ point }}</li> }
@@ -23,7 +24,7 @@
     <form class="login-card" novalidate (submit)="submit($event)" aria-labelledby="login-title">
       <div class="mobile-brand"><app-brand-logo [size]="28" /><strong>{{ brand.lead }} <span>{{ brand.accent }}</span></strong></div>
       <header class="form-heading">
-        <p class="eyebrow">@if (mode === 'superadmin') { <app-icon name="shield" /> } {{ text.eyebrow }}</p>
+        <p class="eyebrow">@if (mode !== 'client') { <app-icon [name]="mode === 'platform' ? 'shield' : 'building'" /> } {{ text.eyebrow }}</p>
         <h1 id="login-title">{{ text.title }}</h1>
         <p class="lead">{{ text.lead }}</p>
       </header>
@@ -55,9 +56,10 @@
       <div class="demo">
         <span>Demo build</span>
         <div class="demo-actions">
-          @if (mode === 'superadmin') {
-            <button type="button" appButton="quiet" (click)="useDemo()">Use super admin demo</button>
-            <button type="button" appButton="quiet" (click)="useDemo(true)">Use platform owner demo</button>
+          @if (mode === 'platform') {
+            <button type="button" appButton="quiet" (click)="useDemo()">Use Platform Owner demo</button>
+          } @else if (mode === 'superadmin') {
+            <button type="button" appButton="quiet" (click)="useDemo()">Use Superadmin demo</button>
           } @else {
             <button type="button" appButton="quiet" (click)="useDemo()">Use demo account</button>
           }

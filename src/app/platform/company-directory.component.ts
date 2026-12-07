@@ -13,7 +13,7 @@ import { WorkspaceService } from '../shared/workspace.service';
 import { onboardingStatus } from './company-onboarding';
 import { OnboardingDraftStore } from './onboarding-drafts';
 import { planById } from './platform-catalog';
-import { Client, ClientCompany, TenantStore } from './tenant.store';
+import { Client, ClientCompany, TenantStore, companyCreationLabel } from './tenant.store';
 
 @Component({
   selector: 'app-company-directory',
@@ -35,27 +35,30 @@ export class CompanyDirectoryComponent {
   protected readonly pendingDiscard = signal<{ id: string; name: string } | null>(null);
   protected readonly feedback = signal('');
 
-  protected readonly owner = this.auth.isPlatformOwner;
+  protected readonly account = computed(() => this.tenants.client(this.auth.superAdminSession()?.clientId));
+  protected readonly canCreate = computed(() => this.auth.canCreateCompany(this.account()));
+  protected readonly creationLabel = computed(() => this.account() ? companyCreationLabel(this.account()!) : 'Account unavailable');
   protected readonly accessMessage = computed(() => {
     switch (this.query().get('access')) {
-      case 'owner-required': return 'This page is available to the platform owner.';
       case 'company-unavailable': return 'This company is unavailable to your account.';
       default: return '';
     }
   });
   protected readonly search = signal('');
   protected readonly formatDate = formatDate;
-  protected readonly rows = computed(() => this.tenants.companies()
-    .filter(({ company }) => this.auth.canManageCompany(company))
-    .map(({ company, client }) => ({ company, client, status: onboardingStatus(this.masters, client, company) }))
-    .sort((left, right) => left.company.name.localeCompare(right.company.name)));
+  protected readonly rows = computed(() => {
+    const client = this.account();
+    return (client?.companies ?? [])
+    .map(company => ({ company, client: client!, status: onboardingStatus(this.masters, client!, company) }))
+    .sort((left, right) => left.company.name.localeCompare(right.company.name));
+  });
   protected readonly filtered = computed(() => {
     const query = this.search().trim().toLowerCase();
     return this.rows().filter(({ company }) => `${company.name} ${company.code} ${company.shortName}`.toLowerCase().includes(query));
   });
 
-  /** Drafts are kept per browser; delegates see only their own. */
-  protected readonly drafts = computed(() => this.draftStore.drafts().filter(draft => this.owner() || draft.savedBy === this.auth.adminSession()?.email));
+  /** Drafts are kept per browser and are scoped to the signed-in Superadmin. */
+  protected readonly drafts = computed(() => this.draftStore.drafts().filter(draft => draft.savedBy === this.auth.superAdminSession()?.email));
   protected readonly planName = (id: string) => planById(id)?.name ?? id;
 
   protected requestDiscardDraft(id: string, name: string): void {
@@ -73,7 +76,7 @@ export class CompanyDirectoryComponent {
 
   protected openWorkspace(client: Client, company: ClientCompany): void {
     if (!this.auth.canManageCompany(company) || !this.workspace.openClient(client.id, company.id)) return;
-    this.tenants.log(client.id, `Support access opened for ${company.name}.`, this.auth.adminSession()?.name);
+    this.tenants.log(client.id, `Company access opened for ${company.name}.`, this.auth.superAdminSession()?.name);
     void this.router.navigate(['/overview']);
   }
 }

@@ -1,9 +1,9 @@
 <header appPageHeader class="page-heading">
   <div>
-    <h1>{{ section() === 'plans' ? 'Plans & modules' : section() === 'activity' ? 'Platform activity' : 'Subscriptions' }}</h1>
-    <p>Client organisations, subscriptions and modules across the {{ brand.name }} platform.</p>
+    <h1>{{ section() === 'plans' ? 'Plans & modules' : section() === 'activity' ? 'Platform activity' : 'Customer accounts' }}</h1>
+    <p>Customer accounts and independently billed company subscriptions across the {{ brand.name }} platform.</p>
   </div>
-  <a appButton="primary" routerLink="/superadmin/companies/new"><app-icon name="plus" /> Onboard company</a>
+  <a appButton="primary" routerLink="/platform/accounts/new"><app-icon name="plus" /> Add customer account</a>
 </header>
 
 @if (feedback) { <app-alert tone="success" role="status">{{ feedback }}</app-alert> }
@@ -13,11 +13,11 @@
   @let m = metrics();
   <article class="ui-metric">
     <span class="ui-tone" data-tone="success"><app-icon name="building" /></span>
-    <div><h2>Active clients</h2><strong>{{ m.active }}</strong><p>{{ m.trials }} on trial</p></div>
+    <div><h2>Active subscriptions</h2><strong>{{ m.active }}</strong><p>{{ m.trials }} company trials</p></div>
   </article>
   <article class="ui-metric">
     <span class="ui-tone" data-tone="brand"><app-icon name="users" /></span>
-    <div><h2>Seats in use</h2><strong>{{ m.seatsUsed }}<small> / {{ m.seatsLicensed }}</small></strong><p>Active and trial clients</p></div>
+    <div><h2>Seats in use</h2><strong>{{ m.seatsUsed }}<small> / {{ m.seatsLicensed }}</small></strong><p>Active and trial companies</p></div>
   </article>
   <article class="ui-metric">
     <span class="ui-tone" data-tone="info"><app-icon name="wallet" /></span>
@@ -34,9 +34,9 @@
     @case ('clients') {
       <section appPanel aria-labelledby="clients-title">
         <div class="collection-toolbar clients-toolbar">
-          <h2 id="clients-title">Clients <span class="count">{{ filtered().length }}@if (filtered().length !== clientCount()) { <span> of {{ clientCount() }}</span> }</span></h2>
-          <div class="filters" role="search" aria-label="Filter clients">
-            <app-search-field class="client-search"><input appControl type="search" aria-label="Search clients" placeholder="Search clients" appTooltip="Search by name, code or contact" [value]="search()" (input)="search.set($any($event.target).value)"></app-search-field>
+          <h2 id="clients-title">Company subscriptions <span class="count">{{ filtered().length }}@if (filtered().length !== subscriptionCount()) { <span> of {{ subscriptionCount() }}</span> }</span></h2>
+          <div class="filters" role="search" aria-label="Filter company subscriptions">
+            <app-search-field class="client-search"><input appControl type="search" aria-label="Search company subscriptions" placeholder="Search account or company" appTooltip="Search by account, company, code or contact" [value]="search()" (input)="search.set($any($event.target).value)"></app-search-field>
             <app-select-field><select appControl aria-label="Filter by status" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)" [appSelectOptions]="statuses">
               <option value="">All statuses</option></select></app-select-field>
             <app-select-field><select appControl aria-label="Filter by plan" [value]="planFilter()" (change)="planFilter.set($any($event.target).value)">
@@ -47,38 +47,38 @@
           </div>
         </div>
         @if (filtered().length) {
-          <app-data-table label="Clients" minWidth="900px">
+          <app-data-table label="Company subscriptions" minWidth="1000px">
             <table class="clients-table">
               <thead><tr>
-                <th scope="col">Client</th><th scope="col">Plan</th><th scope="col">Status</th><th scope="col" class="numeric">Companies</th>
+                <th scope="col">Customer account</th><th scope="col">Company</th><th scope="col">Plan</th><th scope="col">Status</th>
                 <th scope="col" class="numeric">Seats used</th><th scope="col">Trial ends / renews</th><th scope="col" class="numeric">MRR</th>
               </tr></thead>
               <tbody>
-                @for (row of filtered(); track row.client.id) {
+                @for (row of filtered(); track row.company.id) {
                   <tr>
                     <td>
                       <div class="client-cell">
-                        <span class="client-avatar ui-tone" aria-hidden="true">{{ initials(row.client.name) }}</span>
-                        <div><a class="row-link" [routerLink]="['/superadmin/clients', row.client.id]">{{ row.client.name }}</a><small class="sub">{{ row.client.code }} · {{ row.client.subdomain }}.{{ brand.domain }}</small></div>
+                        <span class="client-avatar ui-tone" aria-hidden="true">{{ initials(row.account.name) }}</span>
+                        <div><a class="row-link" [routerLink]="['/platform/accounts', row.account.id]">{{ row.account.name }}</a><small class="sub">{{ row.account.code }} · {{ row.account.subdomain }}.{{ brand.domain }}</small></div>
                       </div>
                     </td>
-                    <td>{{ row.plan }}<small class="sub">{{ row.client.billingCycle }}</small></td>
-                    <td><app-status [status]="row.client.status" /></td>
-                    <td class="numeric">{{ row.client.companies.length }}</td>
+                    <td>{{ row.company.name }}<small class="sub">{{ row.company.code }}</small></td>
+                    <td>{{ row.plan }}<small class="sub">{{ row.subscription.billingCycle }}</small></td>
+                    <td><app-status [status]="row.subscription.status" /></td>
                     <td class="numeric">
-                      <span [class.over]="row.overSeats">{{ row.used }} <span class="muted">/ {{ row.client.seats }}</span></span>
-                      <span class="seat-bar" aria-hidden="true"><span [class.over]="row.overSeats" [style.width.%]="seatPercent(row.used, row.client.seats)"></span></span>
+                      <span [class.over]="row.overSeats">{{ row.used }} <span class="muted">/ {{ row.subscription.seats }}</span></span>
+                      <span class="seat-bar" aria-hidden="true"><span [class.over]="row.overSeats" [style.width.%]="seatPercent(row.used, row.subscription.seats)"></span></span>
                       @if (row.overSeats) { <small class="sub over">Over licence</small> }
                     </td>
                     <td>{{ row.due.date }}@if (row.due.detail) { <small class="sub" [class.urgent]="row.due.urgent">{{ row.due.detail }}</small> }</td>
-                    <td class="numeric">@if (row.mrr) { <strong>{{ rupees.format(row.mrr) }}</strong> } @else { <span class="muted" [title]="row.client.status === 'Trial' ? 'No charge during the trial' : 'Not billed while ' + row.client.status.toLowerCase()">—</span> }</td>
+                    <td class="numeric">@if (row.mrr) { <strong>{{ rupees.format(row.mrr) }}</strong> } @else { <span class="muted" [title]="row.subscription.status === 'Trial' ? 'No charge during the trial' : 'Not billed while ' + row.subscription.status.toLowerCase()">—</span> }</td>
                   </tr>
                 }
               </tbody>
             </table>
           </app-data-table>
         } @else {
-          <div class="empty"><strong>No matching clients</strong><button type="button" appButton="secondary" (click)="clearFilters()">Clear filters</button></div>
+          <div class="empty"><strong>No matching company subscriptions</strong><button type="button" appButton="secondary" (click)="clearFilters()">Clear filters</button></div>
         }
       </section>
     }
@@ -91,10 +91,10 @@
             <strong class="price">{{ rupees.format(plan.pricePerSeat) }}<small> per employee / month</small></strong>
             <dl class="ui-detail-list">
               <div><dt>Minimum seats</dt><dd>{{ plan.minimumSeats }}</dd></div>
-              <div><dt>Companies</dt><dd>Up to {{ plan.maximumCompanies }}</dd></div>
+              <div><dt>Billing scope</dt><dd>Per company</dd></div>
               <div><dt>Storage</dt><dd>{{ plan.storageGb }} GB</dd></div>
               <div><dt>Support</dt><dd>{{ plan.support }}</dd></div>
-              <div><dt>Clients on plan</dt><dd>{{ planClients().get(plan.id) }}</dd></div>
+              <div><dt>Companies on plan</dt><dd>{{ planCompanies().get(plan.id) }}</dd></div>
             </dl>
           </article>
         }
@@ -123,9 +123,9 @@
     }
     @case ('activity') {
       <section appPanel aria-labelledby="activity-title">
-        <div class="collection-toolbar"><h2 id="activity-title">Platform activity <span class="count">{{ activity().length }}</span></h2><p class="note">Subscription, status, module and support-access changes for every client.</p></div>
+        <div class="collection-toolbar"><h2 id="activity-title">Platform activity <span class="count">{{ activity().length }}</span></h2><p class="note">Customer-account, company subscription, status and company-access changes.</p></div>
         <ng-template #activityDate let-entry><span class="nowrap">{{ when(entry.at) }}</span></ng-template>
-        <ng-template #activityClient let-entry><a class="row-link" [routerLink]="['/superadmin/clients', entry.client.id]">{{ entry.client.name }}</a></ng-template>
+        <ng-template #activityClient let-entry><a class="row-link" [routerLink]="['/platform/accounts', entry.client.id]">{{ entry.client.name }}</a></ng-template>
         <app-data-table label="Platform activity" minWidth="700px" [rows]="activity()" [columns]="activityColumns()" [rowKey]="activityKey" />
       </section>
     }

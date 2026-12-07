@@ -6,7 +6,7 @@ import { AuthService } from './auth.service';
 
 /**
  * Company workspace pages: need a signed-in company user whose organisation and account are active,
- * or a super admin in a support session. The workspace always shows the signed-in user's own client.
+ * or a platform user / tenant Superadmin in a company-access session. The workspace always shows the signed-in user's own customer account.
  */
 export const workspaceGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
@@ -18,7 +18,7 @@ export const workspaceGuard: CanActivateFn = (_route, state) => {
   }
   const session = auth.clientSession();
   if (!session?.clientId) return router.createUrlTree(['/login'], { queryParams: state.url && state.url !== '/' && state.url !== '/overview' ? { returnUrl: state.url } : {} });
-  const problem = auth.accessProblem(session);
+  const problem = auth.accessProblem(session, workspace.company()?.id);
   if (problem) {
     auth.signOut('client');
     return router.createUrlTree(['/login'], { queryParams: { reason: problem } });
@@ -28,14 +28,23 @@ export const workspaceGuard: CanActivateFn = (_route, state) => {
   return true;
 };
 
-/** Super admin console: needs the separate super admin sign-in. */
-export const superAdminGuard: CanActivateFn = (_route, state) => {
-  if (inject(AuthService).adminSession()) return true;
+/** Tenant Superadmin portal: scoped to the customer account carried in the Superadmin session. */
+export const tenantSuperAdminGuard: CanActivateFn = (_route, state) => {
+  if (inject(AuthService).superAdminSession()) return true;
   return inject(Router).createUrlTree(['/superadmin/login'], { queryParams: state.url !== '/superadmin' ? { returnUrl: state.url } : {} });
 };
 
+/** Backward-compatible name for tenant Superadmin-only screens. */
+export const superAdminGuard = tenantSuperAdminGuard;
+
+/** Platform Owner / delegated platform staff portal. It is separate from the tenant portal. */
+export const platformGuard: CanActivateFn = (_route, state) => {
+  if (inject(AuthService).platformSession()) return true;
+  return inject(Router).createUrlTree(['/platform/login'], { queryParams: state.url !== '/platform' ? { returnUrl: state.url } : {} });
+};
+
 export const platformOwnerGuard: CanActivateFn = () => inject(AuthService).isPlatformOwner()
-  || inject(Router).createUrlTree(['/superadmin'], { queryParams: { access: 'owner-required' } });
+  || inject(Router).createUrlTree(['/platform'], { queryParams: { access: 'owner-required' } });
 
 export const companyAdminGuard: CanActivateFn = route => {
   const auth = inject(AuthService);

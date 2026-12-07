@@ -1,7 +1,39 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { AdminRole, AdminStatus, BillingCycle, ClientStatus, ModuleKey, planById, platformModules } from './platform-catalog';
 
-/** A company (legal entity) inside a client's workspace. Its id keys all of that company's HR data. */
+/** A billable subscription. Each legal company owns one; subscriptions are never pooled at account level. */
+export interface CompanySubscription {
+  status: ClientStatus;
+  statusReason: string;
+  planId: string;
+  billingCycle: BillingCycle;
+  seats: number;
+  startDate: string;
+  trialEndsOn: string;
+  renewalDate: string;
+  autoRenew: boolean;
+  paymentMethod: string;
+  modules: ModuleKey[];
+}
+
+/** Controls whether a customer account's Superadmin may add more legal companies. */
+export interface CompanyCreationPolicy {
+  canCreateCompanies: boolean;
+  /** null means unlimited. This is a company-count entitlement, not a pooled user limit. */
+  maxCompanies: number | null;
+}
+
+/** The account-level operator who can create and manage this account's companies. */
+export interface TenantSuperAdmin {
+  id: string;
+  name: string;
+  email: string;
+  status: AdminStatus;
+  mfaEnrolled: boolean;
+  lastSignIn: string;
+}
+
+/** A company (legal entity) inside a customer's workspace. Its id keys all of that company's HR data. */
 export interface ClientCompany {
   id: string;
   name: string;
@@ -11,6 +43,7 @@ export interface ClientCompany {
   accent: 'brand' | 'info' | 'warm';
   createdOn: string;
   onboardedBy?: string;
+  subscription: CompanySubscription;
 }
 
 export interface ClientAdmin {
@@ -57,7 +90,7 @@ export interface ClientSecurity {
   apiRateLimit: number;
 }
 
-/** A client organisation (tenant) that subscribes to the product. */
+/** A customer account / tenant. It owns companies and its Superadmins, but has no pooled subscription. */
 export interface Client {
   id: string;
   code: string;
@@ -75,6 +108,12 @@ export interface Client {
   billingPhone: string;
   accountManager: string;
   notes: string;
+  companyPolicy: CompanyCreationPolicy;
+  superAdmins: TenantSuperAdmin[];
+  /**
+   * Legacy account-level subscription fields retained only to hydrate browsers that used an older
+   * template build. New code must use `company.subscription`.
+   */
   status: ClientStatus;
   statusReason: string;
   planId: string;
@@ -141,11 +180,51 @@ export function planModules(planId: string): ModuleKey[] {
   return platformModules.filter(module => module.locked || (module.available && included.has(module.key))).map(module => module.key);
 }
 
+/** Creates a company's independent billing terms. The caller may override any generated default. */
+export function companySubscription(input: Partial<CompanySubscription> = {}): CompanySubscription {
+  const startDate = input.startDate ?? today();
+  const billingCycle = input.billingCycle ?? 'Monthly';
+  const planId = input.planId ?? 'starter';
+  const status = input.status ?? 'Trial';
+  const months = billingCycle === 'Annual' ? 12 : billingCycle === 'Quarterly' ? 3 : 1;
+  const trialEndsOn = input.trialEndsOn ?? (status === 'Trial' ? addDays(startDate, 30) : '');
+  return {
+    status,
+    statusReason: input.statusReason ?? '',
+    planId,
+    billingCycle,
+    seats: input.seats ?? planById(planId)?.minimumSeats ?? 1,
+    startDate,
+    trialEndsOn,
+    renewalDate: input.renewalDate ?? (trialEndsOn || addMonths(startDate, months)),
+    autoRenew: input.autoRenew ?? true,
+    paymentMethod: input.paymentMethod ?? 'Bank transfer (invoice)',
+    modules: input.modules ? [...new Set(input.modules)] : planModules(planId),
+  };
+}
+
+export function companyCreationRemaining(client: Client): number | null {
+  if (!client.companyPolicy.canCreateCompanies) return 0;
+  return client.companyPolicy.maxCompanies === null ? null : Math.max(0, client.companyPolicy.maxCompanies - client.companies.length);
+}
+
+export function canCreateCompany(client: Client): boolean {
+  const remaining = companyCreationRemaining(client);
+  return remaining === null || remaining > 0;
+}
+
+export function companyCreationLabel(client: Client): string {
+  if (!client.companyPolicy.canCreateCompanies) return 'Company creation is disabled';
+  if (client.companyPolicy.maxCompanies === null) return 'Unlimited companies';
+  return `${client.companies.length} of ${client.companyPolicy.maxCompanies} companies used`;
+}
+
 export function blankClient(): Client {
   const start = today();
   return {
     id: '', code: '', name: '', legalName: '', industry: '', size: '', country: 'IN', timeZone: 'Asia/Kolkata', subdomain: '', gstin: '', address: '',
     billingContact: '', billingEmail: '', billingPhone: '', accountManager: '', notes: '',
+    companyPolicy: { canCreateCompanies: true, maxCompanies: 1 }, superAdmins: [],
     status: 'Trial', statusReason: '', planId: 'starter', billingCycle: 'Monthly', seats: 25, startDate: start, trialEndsOn: addDays(start, 30),
     renewalDate: addDays(start, 30), autoRenew: true, paymentMethod: 'Bank transfer (invoice)', modules: planModules('starter'),
     companies: [], admins: [], security: defaultSecurity(), activity: [], createdOn: start,
@@ -156,12 +235,14 @@ const seedClients: Client[] = [
   {
     id: 'acme-group', code: 'ACME', name: 'Acme Group', legalName: 'Acme Group Holdings Private Limited', industry: 'Information technology', size: '201–500', country: 'IN', timeZone: 'Asia/Kolkata',
     subdomain: 'acme', gstin: '29ABCDE1234F1Z5', address: '4th Floor, Prestige Tower, Residency Road, Bengaluru 560025',
-    billingContact: 'Ananya Sharma', billingEmail: 'billing@acme.example', billingPhone: '080 4123 4567', accountManager: 'Rahul Verma', notes: 'Group with two operating companies. Payroll go-live planned for Phase 2.',
+    billingContact: 'Ananya Sharma', billingEmail: 'billing@acme.example', billingPhone: '080 4123 4567', accountManager: 'Rahul Verma', notes: 'Group with two independently billed operating companies. Payroll go-live planned for Phase 2.',
+    companyPolicy: { canCreateCompanies: true, maxCompanies: null },
+    superAdmins: [{ id: 'sa-acme-1', name: 'Acme Superadmin', email: 'superadmin@acme.example', status: 'Active', mfaEnrolled: true, lastSignIn: '2026-12-04' }],
     status: 'Active', statusReason: '', planId: 'enterprise', billingCycle: 'Annual', seats: 250, startDate: '2026-04-01', trialEndsOn: '', renewalDate: '2027-03-31', autoRenew: true, paymentMethod: 'NACH auto-debit',
     modules: planModules('enterprise'),
     companies: [
-      { id: 'acme', name: 'Acme Technologies', shortName: 'Acme', initials: 'A', code: 'ACME', accent: 'brand', createdOn: '2026-04-01' },
-      { id: 'northstar', name: 'Northstar Services', shortName: 'Northstar', initials: 'N', code: 'NORTHSTAR', accent: 'info', createdOn: '2026-04-01' },
+      { id: 'acme', name: 'Acme Technologies', shortName: 'Acme', initials: 'A', code: 'ACME', accent: 'brand', createdOn: '2026-04-01', subscription: companySubscription({ status: 'Active', planId: 'enterprise', billingCycle: 'Annual', seats: 250, startDate: '2026-04-01', renewalDate: '2027-03-31', paymentMethod: 'NACH auto-debit' }) },
+      { id: 'northstar', name: 'Northstar Services', shortName: 'Northstar', initials: 'N', code: 'NORTHSTAR', accent: 'info', createdOn: '2026-04-01', subscription: companySubscription({ status: 'Active', planId: 'professional', billingCycle: 'Annual', seats: 75, startDate: '2026-04-01', renewalDate: '2027-03-31', paymentMethod: 'NACH auto-debit' }) },
     ],
     admins: [
       { id: 'adm-1', name: 'Ananya Sharma', email: 'ananya.sharma@acme.example', role: 'Client owner', status: 'Active', mfaEnrolled: true, lastSignIn: '2026-12-04' },
@@ -181,9 +262,11 @@ const seedClients: Client[] = [
     id: 'meridian-retail', code: 'MERIDIAN', name: 'Meridian Retail', legalName: 'Meridian Retail Private Limited', industry: 'Retail', size: '51–200', country: 'IN', timeZone: 'Asia/Kolkata',
     subdomain: 'meridian', gstin: '27AAKCM4321Q1Z2', address: 'Unit 12, Phoenix Market City, LBS Marg, Mumbai 400070',
     billingContact: 'Farhan Qureshi', billingEmail: 'accounts@meridian.example', billingPhone: '022 6600 1200', accountManager: 'Rahul Verma', notes: 'Evaluating attendance with biometric devices across 6 stores.',
+    companyPolicy: { canCreateCompanies: true, maxCompanies: 5 },
+    superAdmins: [{ id: 'sa-meridian-1', name: 'Farhan Qureshi', email: 'superadmin@meridian.example', status: 'Active', mfaEnrolled: true, lastSignIn: '2026-12-02' }],
     status: 'Trial', statusReason: '', planId: 'starter', billingCycle: 'Monthly', seats: 40, startDate: '2026-11-18', trialEndsOn: '2026-12-18', renewalDate: '2026-12-18', autoRenew: false, paymentMethod: 'Bank transfer (invoice)',
     modules: planModules('starter'),
-    companies: [{ id: 'meridian', name: 'Meridian Retail', shortName: 'Meridian', initials: 'M', code: 'MERIDIAN', accent: 'warm', createdOn: '2026-11-18' }],
+    companies: [{ id: 'meridian', name: 'Meridian Retail', shortName: 'Meridian', initials: 'M', code: 'MERIDIAN', accent: 'warm', createdOn: '2026-11-18', subscription: companySubscription({ status: 'Trial', planId: 'starter', billingCycle: 'Monthly', seats: 40, startDate: '2026-11-18', trialEndsOn: '2026-12-18', renewalDate: '2026-12-18', autoRenew: false }) }],
     admins: [{ id: 'adm-1', name: 'Farhan Qureshi', email: 'farhan.qureshi@meridian.example', role: 'Client owner', status: 'Active', mfaEnrolled: true, lastSignIn: '2026-12-02' }],
     security: { ...defaultSecurity(), lastBackup: '2026-12-04 02:00' },
     activity: [{ id: 'act-1', at: '2026-11-18T15:20:00', actor: PLATFORM_ACTOR, text: '30-day trial started on the Starter plan.' }],
@@ -193,9 +276,11 @@ const seedClients: Client[] = [
     id: 'harbor-logistics', code: 'HARBOR', name: 'Harbor Logistics', legalName: 'Harbor Logistics LLP', industry: 'Logistics', size: '201–500', country: 'IN', timeZone: 'Asia/Kolkata',
     subdomain: 'harbor', gstin: '33AAHFH7788K1Z9', address: 'Plot 7, SIPCOT Industrial Park, Chennai 602105',
     billingContact: 'Lakshmi Iyer', billingEmail: 'finance@harbor.example', billingPhone: '044 2715 3300', accountManager: 'Divya Menon', notes: '',
+    companyPolicy: { canCreateCompanies: false, maxCompanies: 1 },
+    superAdmins: [{ id: 'sa-harbor-1', name: 'Lakshmi Iyer', email: 'superadmin@harbor.example', status: 'Active', mfaEnrolled: false, lastSignIn: '2026-10-14' }],
     status: 'Suspended', statusReason: 'Invoice INV-2026-0912 is 45 days overdue.', planId: 'professional', billingCycle: 'Quarterly', seats: 120, startDate: '2026-06-01', trialEndsOn: '', renewalDate: '2026-12-31', autoRenew: true, paymentMethod: 'Bank transfer (invoice)',
     modules: planModules('professional'),
-    companies: [{ id: 'harbor', name: 'Harbor Logistics', shortName: 'Harbor', initials: 'H', code: 'HARBOR', accent: 'info', createdOn: '2026-06-01' }],
+    companies: [{ id: 'harbor', name: 'Harbor Logistics', shortName: 'Harbor', initials: 'H', code: 'HARBOR', accent: 'info', createdOn: '2026-06-01', subscription: companySubscription({ status: 'Suspended', statusReason: 'Invoice INV-2026-0912 is 45 days overdue.', planId: 'professional', billingCycle: 'Quarterly', seats: 120, startDate: '2026-06-01', renewalDate: '2026-12-31', paymentMethod: 'Bank transfer (invoice)' }) }],
     admins: [{ id: 'adm-1', name: 'Lakshmi Iyer', email: 'lakshmi.iyer@harbor.example', role: 'Client owner', status: 'Active', mfaEnrolled: false, lastSignIn: '2026-10-14' }],
     security: { ...defaultSecurity(), lastBackup: '2026-12-04 02:00' },
     activity: [
@@ -206,14 +291,40 @@ const seedClients: Client[] = [
   },
 ];
 
+/**
+ * Browsers that used a previous template build have subscriptions stored on the account. Keep their
+ * data usable by copying those terms onto each company once, then let every company evolve separately.
+ */
+function hydrateClient(raw: Client): Client {
+  const legacyTerms = companySubscription({
+    status: raw.status ?? 'Trial', statusReason: raw.statusReason ?? '', planId: raw.planId ?? 'starter',
+    billingCycle: raw.billingCycle ?? 'Monthly', seats: raw.seats ?? 25, startDate: raw.startDate ?? today(),
+    trialEndsOn: raw.trialEndsOn ?? '', renewalDate: raw.renewalDate ?? '', autoRenew: raw.autoRenew ?? true,
+    paymentMethod: raw.paymentMethod ?? 'Bank transfer (invoice)', modules: raw.modules?.length ? raw.modules : planModules(raw.planId ?? 'starter'),
+  });
+  const owners = (raw.admins ?? []).filter(admin => admin.role === 'Client owner' && admin.status !== 'Disabled');
+  const migrationSuperAdmins: TenantSuperAdmin[] = [
+    ...(raw.id === 'acme-group' ? [{ id: 'sa-acme-demo', name: 'Acme Superadmin', email: 'superadmin@acme.example', status: 'Active' as const, mfaEnrolled: true, lastSignIn: '' }] : []),
+    ...owners.map(owner => ({ id: `superadmin-${owner.id}`, name: owner.name, email: owner.email, status: owner.status, mfaEnrolled: owner.mfaEnrolled, lastSignIn: owner.lastSignIn })),
+  ];
+  return {
+    ...raw,
+    companyPolicy: raw.companyPolicy ?? { canCreateCompanies: true, maxCompanies: null },
+    superAdmins: raw.superAdmins?.length
+      ? raw.superAdmins
+      : migrationSuperAdmins,
+    companies: (raw.companies ?? []).map(company => ({ ...company, subscription: company.subscription ?? { ...legacyTerms, modules: [...legacyTerms.modules] } })),
+  };
+}
+
 function readClients(): Client[] {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
-    if (Array.isArray(parsed) && parsed.length) return parsed as Client[];
+    if (Array.isArray(parsed) && parsed.length) return (parsed as Client[]).map(hydrateClient);
   } catch {
     // Fall back to the demo clients.
   }
-  return seedClients;
+  return seedClients.map(hydrateClient);
 }
 
 /**

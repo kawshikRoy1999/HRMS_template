@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ModuleKey, moduleByKey } from '../platform/platform-catalog';
-import { Client, ClientCompany, TenantStore } from '../platform/tenant.store';
+import { Client, ClientCompany, CompanySubscription, TenantStore } from '../platform/tenant.store';
 
 /** A company workspace. Company ids key all HR data (employees, masters) for that legal entity. */
 export type Company = ClientCompany;
@@ -9,7 +9,7 @@ const clientKey = 'hr-xpert.selected-client';
 const companyKey = 'hr-xpert.selected-company';
 const supportKey = 'hr-xpert.support-access';
 
-/** Where to return when a super admin support session ends: the workspace that was open before it. */
+/** Where to return when a platform user or Superadmin company-access session ends. */
 interface SupportSession { clientId: string; companyId?: string; returnClientId: string; returnCompanyId: string }
 
 function readSupport(): SupportSession | null {
@@ -42,8 +42,9 @@ function writeKey(key: string, value: string | null): void {
 }
 
 /**
- * The signed-in client (tenant) and the company being worked on. Only the current client's companies are
- * ever listed, so one client's users never see another client's companies or data.
+ * The signed-in customer account and the company being worked on. Only the current account's companies are
+ * ever listed, so one account's users never see another account's data. Billing and modules come from the
+ * selected company, never from a pooled account subscription.
  */
 @Injectable({ providedIn: 'root' })
 export class WorkspaceService {
@@ -57,7 +58,7 @@ export class WorkspaceService {
   readonly client = computed<Client>(() => this.tenants.client(this.clientId())
     ?? this.tenants.clientForCompany(this.companyId() ?? '')
     ?? this.tenants.clients()[0]);
-  /** True while a super admin is viewing this client's workspace for support. */
+  /** True while a platform user or Superadmin is viewing a company workspace through the portal. */
   readonly supportAccess = computed(() => this.support()?.clientId === this.client().id);
   readonly companies = computed(() => {
     const supportCompany = this.supportAccess() ? this.support()?.companyId : undefined;
@@ -65,7 +66,8 @@ export class WorkspaceService {
     return allowed ? this.client().companies.filter(company => allowed.includes(company.id)) : this.client().companies;
   });
   readonly company = computed<Company>(() => this.companies().find(company => company.id === this.companyId()) ?? this.companies()[0]);
-  private readonly modules = computed(() => new Set<string>(this.client().modules));
+  readonly subscription = computed<CompanySubscription>(() => this.company().subscription);
+  private readonly modules = computed(() => new Set<string>(this.subscription().modules));
 
   /** Limits the workspace to the administrator's companies (null: all). Moves off a company that is no longer allowed. */
   restrict(companyIds: readonly string[] | null): void {
@@ -74,7 +76,7 @@ export class WorkspaceService {
     if (!this.companies().some(company => company.id === current) && this.companies()[0]) this.select(this.companies()[0]);
   }
 
-  /** Whether the current client's subscription includes a module. Core HR is always on. */
+  /** Whether the selected company's subscription includes a module. Core HR is always on. */
   entitled(key: ModuleKey | undefined): boolean {
     if (!key) return true;
     const module = moduleByKey(key);
@@ -98,7 +100,7 @@ export class WorkspaceService {
     this.restrict(companyIds);
   }
 
-  /** Super admin support access: opens a client's workspace and remembers the workspace to return to. */
+  /** Portal company access: opens a company workspace and remembers the workspace to return to. */
   openClient(clientId: string, companyId?: string): boolean {
     const client = this.tenants.client(clientId);
     const company = companyId === undefined ? client?.companies[0] : client?.companies.find(item => item.id === companyId);

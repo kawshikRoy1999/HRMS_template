@@ -1,4 +1,3 @@
-import { designSystemPath } from './core/app-paths';
 export interface Destination {
   readonly label: string;
   readonly path: string;
@@ -51,26 +50,38 @@ export const searchDestinations: readonly Destination[] = [
 ];
 
 /**
- * Super admin console (platform operator). Kept apart from client workspaces: a client's users never see
- * these pages, and the super admin console never shows a client's company menu.
+ * Platform Owner console. Kept apart from both customer Superadmins and company workspaces.
  */
 export const platformNavigation: ReadonlyArray<{ label: string; items: readonly Destination[] }> = [
   {
-    label: 'Super admin',
+    label: 'Platform Owner',
     items: [
-      { label: 'Dashboard', path: '/superadmin/overview', icon: 'grid', keywords: 'MRR revenue renewals platform overview', ownerOnly: true },
-      { label: 'Companies', path: '/superadmin', icon: 'building', keywords: 'company directory workspaces onboarding' },
-      { label: 'Super admins', path: '/superadmin/admins', icon: 'shield', keywords: 'add administrator platform staff', ownerOnly: true },
-      { label: 'Subscriptions', path: '/superadmin/clients', icon: 'briefcase', keywords: 'clients tenants billing seats', ownerOnly: true },
-      { label: 'Plans & modules', path: '/superadmin/plans', icon: 'layers', keywords: 'pricing subscription plan module matrix', ownerOnly: true },
-      { label: 'Support & announcements', path: '/superadmin/support', icon: 'circle-help', keywords: 'tickets help announcements broadcast', ownerOnly: true },
-      { label: 'Platform activity', path: '/superadmin/activity', icon: 'activity', keywords: 'audit log changes support access', ownerOnly: true },
-      { label: 'Design system', path: designSystemPath, icon: 'layers', keywords: 'components tokens colors patterns', ownerOnly: true },
+      { label: 'Dashboard', path: '/platform/overview', icon: 'grid', keywords: 'MRR revenue renewals platform overview' },
+      { label: 'Customer accounts', path: '/platform/accounts', icon: 'building', keywords: 'tenants customer account companies superadmins' },
+      { label: 'Platform team', path: '/platform/admins', icon: 'shield', keywords: 'administrator platform staff' },
+      { label: 'Plans & modules', path: '/platform/plans', icon: 'layers', keywords: 'pricing subscription plan module matrix' },
+      { label: 'Support & announcements', path: '/platform/support', icon: 'circle-help', keywords: 'tickets help announcements broadcast' },
+      { label: 'Platform activity', path: '/platform/activity', icon: 'activity', keywords: 'audit log changes support access' },
+      { label: 'Design system', path: '/platform/design-system', icon: 'layers', keywords: 'components tokens colors patterns', ownerOnly: true },
     ],
   },
 ];
 
 export const platformSearchDestinations: readonly Destination[] = [
   ...platformNavigation.flatMap((group) => group.items),
-  { label: 'Onboard company', path: '/superadmin/companies/new', icon: 'plus', keywords: 'new company provision workspace' },
+];
+
+/** Customer-account portal. A Superadmin can only see companies belonging to their own account. */
+export const superadminNavigation: ReadonlyArray<{ label: string; items: readonly Destination[] }> = [
+  {
+    label: 'Superadmin',
+    items: [
+      { label: 'Companies', path: '/superadmin', icon: 'building', keywords: 'company directory independent plans seats subscriptions' },
+      { label: 'Onboard company', path: '/superadmin/companies/new', icon: 'plus', keywords: 'new company plan seats billing subscription' },
+    ],
+  },
+];
+
+export const superadminSearchDestinations: readonly Destination[] = [
+  ...superadminNavigation.flatMap((group) => group.items),
 ];
